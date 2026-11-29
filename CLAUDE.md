@@ -98,6 +98,12 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   dosya) → test dosyaları sürücüde kalır. İki çiftin adı aynı olabilir: geliştirme `veri/gelistirme/<gün>/`, test
   `veri/test/<gün>/`. Test dosyasında geliştirme kaydı kalırsa test sonucu şişer: kesitlerine bakıp kullanıcıya sor.
   Adımlar "Geliştirme Sürüşü Listesi" sayfasında.
+  **29 Kasım:** 28 Kasım gecesi test sürülmedi; test sokakları **ayrı bir günde** sürülecek → dosyalar kendiliğinden
+  ayrı, silme / taşıma gerekmez. O gün yalnız test sokakları sürülür (geliştirme geçişi eklenirse karışma geri gelir).
+  **Sürücü referanstır, algoritmanın davranışına kör kalır:** test sürüşleri bitene kadar kullanıcıya işaret başına
+  isabet / kaçırma ve basış gecikmesi bulguları gösterilmez (veri kalitesi geri bildirimi serbest); işaretleme 28 Kasım'daki
+  gibi sürer. Ayrıntılı geliştirme raporu test sürüşlerinden sonra; eşik ve basış gecikmesi payı kararı ondan sonra,
+  dondurma iki karardan sonra (gecikme payı dondurulan sürümün parçası).
 - **Çukur tanımı:** ani sarsıntı hissi veren her şey (çukur, kasis, ray, rögar, kot farkı vb.). Arnavut kaldırımı gibi sürekli
   pürüzlü zeminde her taşa değil, yalnızca zeminden belirgin ayrılan sarsıntılara basılır.
 - İşaret doğrulama sürüşlerinde **kulaklık / Bluetooth kumanda** ile verilir (ekran ve telefon tuşu telefonu sarsar;
