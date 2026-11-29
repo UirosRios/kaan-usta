@@ -104,6 +104,11 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   isabet / kaçırma ve basış gecikmesi bulguları gösterilmez (veri kalitesi geri bildirimi serbest); işaretleme 28 Kasım'daki
   gibi sürer. Ayrıntılı geliştirme raporu test sürüşlerinden sonra; eşik ve basış gecikmesi payı kararı ondan sonra,
   dondurma iki karardan sonra (gecikme payı dondurulan sürümün parçası).
+  **Kararlar (29 Kasım, kullanıcı onayladı, hiçbir mesafe sonucu görülmeden):** eşik **10 m** (`veri/test/esik.json`;
+  gerekçe: Android doğruluğu %68 yarıçapı, geliştirmede %95'i ≤ 6,0 m → %95 güven ≈ 9,7 m); basış gecikmesi payı
+  **yok** (Claude noktası darbe anında, çukurun yerinde; tepki süresi raporda bulgu); raporda **şans düzeyi** (aynı
+  geçişte rastgele konan noktalarla beklenen eşleşme, kappa benzeri; yalnız analiz). Algoritma test sürüşünden önce
+  kurulup dondurulacak (kullanıcı "başla" dedi).
 - **Çukur tanımı:** ani sarsıntı hissi veren her şey (çukur, kasis, ray, rögar, kot farkı vb.). Arnavut kaldırımı gibi sürekli
   pürüzlü zeminde her taşa değil, yalnızca zeminden belirgin ayrılan sarsıntılara basılır.
 - İşaret doğrulama sürüşlerinde **kulaklık / Bluetooth kumanda** ile verilir (ekran ve telefon tuşu telefonu sarsar;

@@ -20,8 +20,10 @@ konmasına izin verdi.
      denetler; aynı gönderimde giderlerse o gün kalıcı olarak reddedilir (yalnızca git geçmişini yeniden yazmak düzeltir).
      Bu yüzden test günlerinde dosyalar tek tek eklenir (`git add -A` değil) ve insan dosyası Claude gönderimi bitene kadar
      depo klasörüne konmaz.
-  - Eşik: `test/esik.json` (`{"esik_m": 6.5}`). Kullanıcı ve arkadaşı geliştirme sürüşlerinden sonra belirler; ilk test
-    gününün insan dosyasından önce GitHub'a konur.
+  - Eşik: `test/esik.json`. **29 Kasım 2026: 10 m** (kullanıcı onayladı; mesafe sonuçları görülmeden, yalnız GPS
+    doğruluğuna bakarak). Gerekçe: Android'in doğruluğu %68 güven yarıçapıdır; geliştirme gününde %95'i ≤ 6,0 m,
+    %95 güvene çevirince (×~1,6) ≈ 9,7 m. Aynı kararla basış gecikmesi payı **verilmez** (Claude noktası darbe anında)
+    ve raporda şans düzeyi (rastgele konan noktalarla beklenen eşleşme) verilir. 5 ve 15 m yan tabloda.
 
 Claude, bir test gününün insan dosyasını o günün Claude dosyası GitHub'a gönderilmeden açmaz (bağımsızlık kuralı).
 Kurallar ve komutlar: `algoritma/README.md`.
