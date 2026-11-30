@@ -123,8 +123,10 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   "Sokak dışarıda bırakılarak" satırı yalnız ayar değerleri için dürüst (sinyal / pencere / ızgara bütün veriyle seçildi).
   Kullanıcıya ilerleme mesajlarında da geliştirme bulgusu verme (şans oranı, zemin farkı vb.); 10 m eşik yeniden
   açılmaz (5/10/15 m sonuçları görüldü; değişiklik sonradan olur, düzeltilmiş sütun cevaptır).
+  **Dondurma commit'i (sürüm 1.0): `a1b3b50b5d0f6d4e48ea420a3b4c0cbc10a0a95f`** (main'e gönderildi 2026-11-30 00:07 UTC; test dosyalarının `baslangic_yerel`'i ile
+  karşılaştırılarak sıra görülür).
   **Test günü (Claude için):** test ham dosyasıyla `uret.py` çalıştırmadan önce donmuş kodu kanıtla:
-  `git diff <dondurma> -- algoritma/tespit.py algoritma/uret.py algoritma/okuma.py algoritma/ortak.py qgis/gpkg.py
+  `git diff a1b3b50b5d0f -- algoritma/tespit.py algoritma/uret.py algoritma/okuma.py algoritma/ortak.py qgis/gpkg.py
   qgis/sozluk.py` boş olmalı; `python3 -m unittest discover -s algoritma/testler` ve `python3 algoritma/ayar.py --denetle`
   geçmeli (bekçiler Claude dosyasını donmuş koda bağlamaz; tek kanıt bu). `karsilastir.py` sonradan değişirse raporda söyle.
 - **Çukur tanımı:** ani sarsıntı hissi veren her şey (çukur, kasis, ray, rögar, kot farkı vb.). Arnavut kaldırımı gibi sürekli
