@@ -18,9 +18,11 @@ Kural (README'de ayrıntı):
 """
 
 import argparse
+import bisect
 import json
 import math
 import os
+import random
 import subprocess
 import sys
 
@@ -178,6 +180,69 @@ def dislama(isaretler, noktalar):
         else:
             dahil_c.append(b)
     return dahil_i, dahil_c, disi_i, disi_c
+
+
+SANS_TEKRAR = 1000
+SANS_TOHUM = 1
+
+
+def hareket_izi(gps, hareket=HAREKET_KMH):
+    """Kaydın hareket halindeki ham GPS izi (hızı >= hareket olan ilk ve son nokta arası): (birikimli mesafe m, noktalar).
+    Hareket yoksa bütün iz; tek nokta varsa o nokta."""
+    hiz = [i for i, g in enumerate(gps) if (g["hiz_kmh"] or 0) >= hareket]
+    parca = gps[hiz[0]: hiz[-1] + 1] if hiz else gps
+    if not parca:
+        return None
+    birikim = [0.0]
+    for a, b in zip(parca, parca[1:]):
+        birikim.append(birikim[-1] + mesafe_m(a["enlem"], a["boylam"], b["enlem"], b["boylam"]))
+    return birikim, parca
+
+
+def iz_noktasi(iz, s):
+    """İz boyunca s metredeki nokta (iki GPS noktası arasında doğrusal)."""
+    birikim, parca = iz
+    j = min(max(bisect.bisect_right(birikim, s), 1), len(parca) - 1) if len(parca) > 1 else 0
+    if len(parca) == 1 or birikim[j] == birikim[j - 1]:
+        g = parca[j]
+        return g["enlem"], g["boylam"]
+    a, b = parca[j - 1], parca[j]
+    f = (s - birikim[j - 1]) / (birikim[j] - birikim[j - 1])
+    return a["enlem"] + f * (b["enlem"] - a["enlem"]), a["boylam"] + f * (b["boylam"] - a["boylam"])
+
+
+def sans_duzeyi(gunler, esikler, tekrar=SANS_TEKRAR, tohum=SANS_TOHUM):
+    """Şans düzeyi (yalnız analiz): her kayıtta Claude'un nokta sayısı kadar nokta, o kaydın hareket halindeki ham GPS izi
+    boyunca (yol boyunca düzgün dağılımla) rastgele konsaydı kaç işaret eşleşirdi? Her tekrarda aynı rastgele noktalar
+    bütün eşiklerde kullanılır. Döner: {eşik: {'gozlenen', 'beklenen', 'p'}}; p = (1 + gözlenen kadar ya da daha çok
+    doğru veren tekrar) / (tekrar + 1)."""
+    rng = random.Random(tohum)
+    kayitlar = []
+    for g in gunler:
+        for n, k in g["gun"].kayitlar.items():
+            isaret = [a for a in g["dahil_i"] if a["kayit_no"] == n]
+            m = sum(1 for b in g["dahil_c"] if b["kayit_no"] == n)
+            iz = hareket_izi(k.gps)
+            if isaret and m and iz:
+                kayitlar.append((n, isaret, m, iz))
+    I = [a for g in gunler for a in g["dahil_i"]]
+    C = [b for g in gunler for b in g["dahil_c"]]
+    gozlenen = {e: len(eslestir(I, C, e)[0]) for e in esikler}
+    sayac = {e: [] for e in esikler}
+    for _ in range(tekrar):
+        dogru = {e: 0 for e in esikler}
+        for n, isaret, m, iz in kayitlar:
+            uzunluk = iz[0][-1]
+            rastgele = []
+            for _ in range(m):
+                enlem, boylam = iz_noktasi(iz, rng.random() * uzunluk)
+                rastgele.append({"kayit_no": n, "enlem": enlem, "boylam": boylam})
+            for e in esikler:
+                dogru[e] += len(eslestir(isaret, rastgele, e)[0])
+        for e in esikler:
+            sayac[e].append(dogru[e])
+    return {e: {"gozlenen": gozlenen[e], "beklenen": sum(sayac[e]) / tekrar,
+                "p": (1 + sum(1 for x in sayac[e] if x >= gozlenen[e])) / (tekrar + 1)} for e in esikler}
 
 
 def en_yakin(isaretler, noktalar):
@@ -478,6 +543,21 @@ def rapor(gunler, esikler, secilen, tur):
         isim = f"**{sayi(e)} m (seçilen)**" if e == secilen else f"{sayi(e)} m"
         s.append(f"| {isim} | {t['dogru']} | {t['kacirilan']} | {t['fazladan']} | {yuzde(t['duyarlilik'])} | "
                  f"{yuzde(t['kesinlik'])} |")
+    s.append("")
+    s.append("## Şans düzeyi\n")
+    sans = sans_duzeyi(gunler, esikler)
+    s.append(f"Claude'un noktaları aynı sayıda, aynı kaydın hareket halindeki GPS izi boyunca rastgele konsaydı kaç işaret "
+             f"tesadüfen eşleşirdi ({SANS_TEKRAR} tekrar, tohum {SANS_TOHUM}). Düzeltilmiş duyarlılık = (gözlenen − "
+             "beklenen) / (işaret − beklenen), kappa'daki şans düzeltmesi gibi; p = rastgele yerleştirmelerin gözlenen "
+             "kadar ya da daha çok doğru verme oranı.\n")
+    s.append("| Eşik | Gözlenen doğru | Şansla beklenen | Şansla duyarlılık | Düzeltilmiş duyarlılık | p |")
+    s.append("|---|---|---|---|---|---|")
+    for e in esikler:
+        z = sans[e]
+        duz = oran(z["gozlenen"] - z["beklenen"], len(I) - z["beklenen"]) if len(I) > z["beklenen"] else None
+        isim = f"**{sayi(e)} m (seçilen)**" if e == secilen else f"{sayi(e)} m"
+        s.append(f"| {isim} | {z['gozlenen']} | {sayi(z['beklenen'])} | {yuzde(oran(z['beklenen'], len(I)))} | "
+                 f"{yuzde(duz)} | {sayi(z['p'], 4)} |")
     s.append("")
     s.append("## Eşik kararı için\n")
     dog = [p["dogruluk_m"] for g in gunler for k in g["gun"].kayitlar.values() for p in k.gps

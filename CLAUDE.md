@@ -51,7 +51,7 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   sürüşlerinden karar verilir. Geçişleri birleştirme (bir sürüşün tahmini başka sürüşlere bağlı olur) ayrı bir karardır.
   **Altyapı kuruldu (27 Kasım, danışmanla planlandı; ayrıntı `algoritma/README.md`):** `algoritma/` (Python, yalnız
   standart kütüphane): `uret.py` (ham → claude), `karsilastir.py` (rapor + `<gün>_karsilastirma.gpkg`), `tespit.py`
-  (algoritma; şimdilik **yer tutucu `0-altyapi`**: örnek dosyadaki / v1 darbe kuralı ve v1 puan formülü, ayarlanmadı),
+  (algoritma; 27 Kasım'da yer tutucu `0-altyapi`, 29 Kasım'dan beri **sürüm 1.0**, aşağıya bkz.),
   `testler/` (sınamalar). Kararlar: konum iki tarafa da aynı kural (`konum_at` = Dart `konumAt`, t_s'ye doğrusal ara
   değer); **GPS gecikmesi hiçbir tarafa uygulanmaz** (aynı izde iki tarafa aynı kaydırma mesafeyi değiştirmez); dosyadaki
   konumlar kurala 1 cm içinde uymazsa karşılaştırma durur; Claude noktası darbe anında (basış gecikmesi payı verilip
@@ -71,7 +71,7 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   olur; dosya yereldeyken geçer (o zaman kanıt, Claude gönderiminin zamanı ile kullanıcının dosyayı gönderdiği andır). `uret.py` `qgis/` altına yazmaz (bir kez onaylı örneğin üstüne yazılmıştı, `ornek_uret.py` ile geri
   üretildi). Belirlenimcilik içerik özetiyle (`icerik_ozeti`, sıralı satırlar) denetlenir: dosya baytları SQLite
   sürümüne göre değişebilir. Veri: `veri/gelistirme/<gün>/`, `veri/test/<gün>/` (`veri/README.md`).
-  Python sınamaları (40, 27 Kasım; mühür ve sıra yolu geçici git deposunda, sığ klon dahil); yeni dosyalar GDAL (pyogrio) ile okundu, boş katmanlar dahil;
+  Python sınamaları (40, 27 Kasım; 30 Kasım'da 50; mühür ve sıra yolu geçici git deposunda, sığ klon dahil); yeni dosyalar GDAL (pyogrio) ile okundu, boş katmanlar dahil;
   QGIS'te denenmedi; Windows'ta çalıştırılmadı (git yolu `/` ile). Sözlük tek kaynak: `qgis/sozluk.py` (örnek üretici ve `uret.py` ortak); örnek Claude noktaları artık gecikmesiz
   (yeniden üretildi; ham ve insan örneklerinde yalnız açıklama metinleri değişti).
   **27 Kasım, kullanıcı:** `*_karsilastirma.gpkg` biçimi **onaylandı** (örnek `qgis/ornek/ornek_20261120_karsilastirma.gpkg`);
@@ -109,6 +109,24 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   **yok** (Claude noktası darbe anında, çukurun yerinde; tepki süresi raporda bulgu); raporda **şans düzeyi** (aynı
   geçişte rastgele konan noktalarla beklenen eşleşme, kappa benzeri; yalnız analiz). Algoritma test sürüşünden önce
   kurulup dondurulacak (kullanıcı "başla" dedi).
+  **Algoritma 1.0 (29-30 Kasım):** `tespit.py` (çukur: |dikey| tepesi ≥ 30 m/s² ve tepe / ±5 sn taban ortancası ≥ 7,5,
+  1 sn ayrım, hız ≥ 3 km/h, nokta darbe anında; puan: hareketli 1 sn blok RMS × (15/hız)^1,05 → 9,89 − 3,43·ln, 1-5).
+  `ayar.py` değerleri veri/gelistirme'den yeniden seçer (10 m F1, sokak dışarıda bırakma) ve `tespit.PARAMETRELER` ile
+  aynılığını denetler (sınaması var). `karsilastir.py` raporuna şans düzeyi eklendi (1000 tekrar, tohum 1; gpkg biçimi
+  değişmedi). Sınamalar 50. **Geliştirme sonuçları (sayılar, eşleşmeler) kullanıcıya test sürüşlerinden sonra
+  gösterilir; o zamana kadar depoya konmadı** (yeniden üretmek: `python3 algoritma/ayar.py`; `uret.py` + `karsilastir.py`
+  veri/gelistirme'nin bir kopyasında).
+  `ayar.py` 1.0'ın günlerine sabit (`AYAR_GUNLERI` = 20261125, 20261128); **yeni geliştirme günü 1.0'ı değiştirmez**, yeni
+  değerler yeni sürüm adıyla ve yeni test verisiyle (`--tum`). Denenip bırakılan: hıza göre düzeltilmiş tepe, 0,1 sn RMS,
+  üç eksen vektörü, yalnız hareketli taban (danışmanın önerisi: fazladanların yarısı geçiş uçlarının 5 sn'sinde; değişiklik
+  uçtakileri azaltmadı, sokak dışarıda bırakmayı kötüleştirdi → geri alındı, bilinen sınır olarak yazıldı).
+  "Sokak dışarıda bırakılarak" satırı yalnız ayar değerleri için dürüst (sinyal / pencere / ızgara bütün veriyle seçildi).
+  Kullanıcıya ilerleme mesajlarında da geliştirme bulgusu verme (şans oranı, zemin farkı vb.); 10 m eşik yeniden
+  açılmaz (5/10/15 m sonuçları görüldü; değişiklik sonradan olur, düzeltilmiş sütun cevaptır).
+  **Test günü (Claude için):** test ham dosyasıyla `uret.py` çalıştırmadan önce donmuş kodu kanıtla:
+  `git diff <dondurma> -- algoritma/tespit.py algoritma/uret.py algoritma/okuma.py algoritma/ortak.py qgis/gpkg.py
+  qgis/sozluk.py` boş olmalı; `python3 -m unittest discover -s algoritma/testler` ve `python3 algoritma/ayar.py --denetle`
+  geçmeli (bekçiler Claude dosyasını donmuş koda bağlamaz; tek kanıt bu). `karsilastir.py` sonradan değişirse raporda söyle.
 - **Çukur tanımı:** ani sarsıntı hissi veren her şey (çukur, kasis, ray, rögar, kot farkı vb.). Arnavut kaldırımı gibi sürekli
   pürüzlü zeminde her taşa değil, yalnızca zeminden belirgin ayrılan sarsıntılara basılır.
 - İşaret doğrulama sürüşlerinde **kulaklık / Bluetooth kumanda** ile verilir (ekran ve telefon tuşu telefonu sarsar;

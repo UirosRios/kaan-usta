@@ -23,6 +23,16 @@
 | 10,0 m | 4 | 2 | 3 | %67 | %57 |
 | 15,0 m | 4 | 2 | 3 | %67 | %57 |
 
+## Şans düzeyi
+
+Claude'un noktaları aynı sayıda, aynı kaydın hareket halindeki GPS izi boyunca rastgele konsaydı kaç işaret tesadüfen eşleşirdi (1000 tekrar, tohum 1). Düzeltilmiş duyarlılık = (gözlenen − beklenen) / (işaret − beklenen), kappa'daki şans düzeltmesi gibi; p = rastgele yerleştirmelerin gözlenen kadar ya da daha çok doğru verme oranı.
+
+| Eşik | Gözlenen doğru | Şansla beklenen | Şansla duyarlılık | Düzeltilmiş duyarlılık | p |
+|---|---|---|---|---|---|
+| 5,0 m | 1 | 0,4 | %7 | %11 | 0,3257 |
+| 10,0 m | 4 | 0,8 | %13 | %61 | 0,0050 |
+| 15,0 m | 4 | 1,2 | %19 | %59 | 0,0110 |
+
 ## Eşik kararı için
 
 - GPS doğruluğu (`dogruluk_m`, hareket halindeki noktalar, m): en küçük 3,8, ortanca 4,6, %68 5,0, %90 5,9, %95 6,2, en büyük 7,3 (n = 297)

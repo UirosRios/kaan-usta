@@ -84,7 +84,7 @@ def uret(ham_yol, cikti=None, surum=tespit.SURUM, parametreler=tespit.PARAMETREL
             enlem, boylam, hiz = konum_at(k.gps, t_s)
             satir.append((nokta(boylam, enlem), k.kayit_no, k.oz["kesit"], t_s,
                           yerel_yazim(bas + timedelta(seconds=t_s)) if bas else None,
-                          None if hiz is None else round(hiz, 2), round(tespit.guven(oran, parametreler), 2),
+                          None if hiz is None else round(hiz, 2), round(tespit.guven(tepe, oran, parametreler), 2),
                           round(tepe, 2), surum))
         if satir:
             gp.ekle("claude_cukurlar", satir)

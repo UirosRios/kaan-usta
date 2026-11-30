@@ -7,6 +7,7 @@ Veri:
 - qgis/ornek: Python örnek üreticisinin yapay günü (çukur yerleri biliniyor).
 """
 
+import math
 import os
 import shutil
 import sqlite3
@@ -18,6 +19,7 @@ import unittest
 BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(BURASI))
 
+import ayar  # noqa: E402
 import karsilastir as K  # noqa: E402
 import tespit  # noqa: E402
 import uret as U  # noqa: E402
@@ -213,7 +215,7 @@ class UctanUca(unittest.TestCase):
         self.assertEqual(icerik_ozeti(a + "_claude.gpkg", tablolar), icerik_ozeti(b + "_claude.gpkg", tablolar))
 
     def test_hic_tespit_yok(self):
-        p = dict(tespit.PARAMETRELER, en_az_ms2=1e9)
+        p = dict(tespit.PARAMETRELER, tepe_ms2=1e9)
         h, g = self.calistir(DART, "bos", parametreler=p)
         self.assertEqual(len(g["noktalar"]), 0)
         s = K.sayilar(g["dahil_i"], g["dahil_c"], 10.0)
@@ -417,6 +419,103 @@ class TestGunuMuhru(unittest.TestCase):
         self.assertEqual(K.tur_bul(os.path.join(baglanti, "mikromobilite_20261201")), "test")
 
 
+class _Kayit:
+    def __init__(self, gps):
+        self.gps = gps
+
+
+class Algoritma(unittest.TestCase):
+    """Sürüm 1.0 kuralları, yapay sinyalle: z ekseninde yerçekimi + sabit desenli titreşim + tek örneklik darbeler."""
+
+    def gps(self, hiz=15.0, sure=20):
+        return [{"t": float(s), "enlem": kuzeye(41.0, s * hiz / 3.6), "boylam": 29.0, "hiz_kmh": hiz}
+                for s in range(sure + 1)]
+
+    def ivme(self, taban=2.0, darbeler=(), sure=20, hz=125):
+        t, x, y, z = [], [], [], []
+        for i in range(sure * hz):
+            ti = i / hz
+            t.append(ti)
+            x.append(0.0)
+            y.append(0.0)
+            z.append(9.81 + taban * math.sin(2 * math.pi * 7.3 * ti) + sum(g for td, g in darbeler if abs(ti - td) < 1e-9))
+        return t, x, y, z
+
+    def bul(self, taban=2.0, darbeler=(), hiz=15.0):
+        return tespit.hesapla(_Kayit(self.gps(hiz)), self.ivme(taban, darbeler))
+
+    def test_darbe_bulunur(self):
+        d, puan = self.bul(darbeler=[(10.0, 40.0)])
+        self.assertEqual([round(x[0], 3) for x in d], [10.0])  # nokta darbe anında (gecikme payı yok)
+        self.assertGreaterEqual(d[0][1], tespit.PARAMETRELER["tepe_ms2"])
+        self.assertIsNotNone(puan)
+
+    def test_esik_alti_ve_puruzlu_zemin_sayilmaz(self):
+        self.assertEqual(self.bul(darbeler=[(10.0, 25.0)])[0], [])  # tepe 30'un altında
+        self.assertEqual(self.bul(taban=8.0, darbeler=[(10.0, 40.0)])[0], [])  # zeminden yeterince ayrılmıyor
+
+    def test_durusta_sayilmaz(self):
+        self.assertEqual(self.bul(darbeler=[(10.0, 40.0)], hiz=2.0)[0], [])
+
+    def test_bir_saniye_icinde_tek_darbe(self):
+        d = self.bul(darbeler=[(10.0, 40.0), (10.4, 50.0), (12.0, 45.0)])[0]
+        self.assertEqual([round(x[0], 3) for x in d], [10.4, 12.0])  # 1 sn içinde büyüğü kalır
+
+    def test_konfor_hiz_duzeltmesi(self):
+        a = self.bul(hiz=15.0)[1]
+        b = self.bul(hiz=30.0)[1]
+        self.assertAlmostEqual(a["rms_ms2"], b["rms_ms2"])
+        self.assertAlmostEqual(b["indeks_ms2"] / a["indeks_ms2"], 0.5 ** tespit.PARAMETRELER["hiz_ussu"])
+        p = tespit.PARAMETRELER
+        self.assertAlmostEqual(a["puan_ondalik"], min(5.0, max(1.0, p["puan_a"] + p["puan_b"] * math.log(a["indeks_ms2"]))))
+        self.assertLess(self.bul(taban=8.0)[1]["puan_ondalik"], a["puan_ondalik"])  # pürüzlü zemin daha düşük
+
+    def test_guven(self):
+        p = tespit.PARAMETRELER
+        self.assertEqual(tespit.guven(p["tepe_ms2"], p["oran"]), 0.5)
+        self.assertEqual(tespit.guven(2 * p["tepe_ms2"], 2 * p["oran"]), 1.0)
+        self.assertEqual(tespit.guven(10 * p["tepe_ms2"], math.inf), 1.0)
+
+    def test_ayar_yalniz_gelistirme_verisi(self):
+        for klasor in (U.TEST_KLASORU, os.path.join(KOK, "qgis", "ornek"), tempfile.gettempdir()):
+            with self.assertRaisesRegex(VeriHatasi, "geliştirme"):
+                ayar.gun_dosyalari(klasor)
+        with self.assertRaisesRegex(VeriHatasi, "ayar günü bulunamadı"):
+            ayar.gun_dosyalari(ayar.GELISTIRME_KLASORU, ("20990101",))
+        self.assertEqual({g for g, _, _ in ayar.gun_dosyalari(ayar.GELISTIRME_KLASORU)}, set(ayar.AYAR_GUNLERI))
+
+    def test_ayar_degerleri_tespitle_ayni(self):
+        _, secilen = ayar.rapor(ayar.yukle(ayar.GELISTIRME_KLASORU))
+        self.assertEqual(secilen, {k: tespit.PARAMETRELER[k] for k in secilen})
+
+
+class SansDuzeyi(unittest.TestCase):
+    def test_iz_noktasi(self):
+        gps = [{"t": float(s), "enlem": kuzeye(41.0, 10 * s), "boylam": 29.0, "hiz_kmh": 0.0 if s in (0, 5) else 36.0}
+               for s in range(6)]
+        iz = K.hareket_izi(gps)
+        self.assertEqual(len(iz[1]), 4)  # baştaki ve sondaki duruş dışarıda
+        self.assertAlmostEqual(iz[0][-1], 30.0, delta=0.1)
+        self.assertAlmostEqual(K.iz_noktasi(iz, 0.0)[0], kuzeye(41.0, 10))
+        self.assertAlmostEqual(K.iz_noktasi(iz, iz[0][-1])[0], kuzeye(41.0, 40))
+        self.assertAlmostEqual(K.iz_noktasi(iz, 15.0)[0], kuzeye(41.0, 25), places=6)
+
+    def test_belirlenimci_ve_sinirlar(self):
+        u = UctanUca()
+        u.setUp()
+        try:
+            _, g = u.calistir(DART, "sans")
+            a = K.sans_duzeyi([g], [5.0, 10.0], tekrar=200)
+            self.assertEqual(a, K.sans_duzeyi([g], [5.0, 10.0], tekrar=200))
+            kusursuz = dict(g, dahil_c=[dict(x) for x in g["dahil_i"]])  # Claude noktaları tam işaretlerin üstünde
+            b = K.sans_duzeyi([kusursuz], [10.0], tekrar=200)[10.0]
+            self.assertEqual(b["gozlenen"], len(g["dahil_i"]))
+            self.assertLessEqual(b["beklenen"], b["gozlenen"])
+            self.assertGreaterEqual(b["p"], 1 / 201)
+        finally:
+            u.tearDown()
+
+
 class Sozluk(unittest.TestCase):
     def test_sozluk_json_python_ile_ayni(self):
         """qgis/sozluk.json (Dart testi bununla karşılaştırır: test/sozluk_test.dart) qgis/sozluk.py'den üretilmiş
@@ -443,7 +542,7 @@ class Bekciler(unittest.TestCase):
     def test_test_verisine_yer_tutucu_yazilmaz(self):
         cikti = os.path.join(U.TEST_KLASORU, "20990101", "x_claude.gpkg")
         with self.assertRaisesRegex(VeriHatasi, "yer tutucu"):
-            U.uret(DART + "_ham.gpkg", cikti=cikti)
+            U.uret(DART + "_ham.gpkg", cikti=cikti, surum="0-altyapi")
         self.assertFalse(os.path.exists(os.path.dirname(cikti)))
 
     def test_muhurlu_test_gunu_atlanir(self):

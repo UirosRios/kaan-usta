@@ -4,9 +4,12 @@ Bu klasör, telefonun ham dosyasından (`*_ham.gpkg`) Claude'un çukur noktalar�
 (`*_claude.gpkg`) ve bunları sürücünün işaret ve puanlarıyla (`*_insan.gpkg`) karşılaştırır. Yalnızca Python'un standart
 kütüphanesi kullanılır (Python 3.9+; Windows'ta düz Python ile de çalışır).
 
-**Durum (27 Kasım 2026):** altyapı hazır, algoritma **yer tutucu** (sürüm `0-altyapi`). Çukur kuralı ve puan formülü
-eski sürümden ve örnek dosyadan alındı; hiçbir değer gerçek geliştirme verisiyle ayarlanmadı. Gerçek algoritma
-geliştirme sürüşleri gelince kurulur ve yeni sürüm adı alır.
+**Durum (30 Kasım 2026):** algoritma **sürüm 1.0**, geliştirme verisiyle (veri/gelistirme: 25 ve 28 Kasım; 19 geçiş,
+8 sokak, 51 işaret) `ayar.py` ile ayarlandı ve 30 Kasım'da donduruldu (GitHub'a gönderim zamanı git geçmişinde; test
+dosyalarındaki `baslangic_yerel` sürüşlerin zamanını gösterir). Test günleri bu sürümle değerlendirilir; algoritma bir
+test gününe bakılarak değiştirilmez (değişirse yeni sürüm ve yeni test verisi). Yeni geliştirme günü de 1.0'ı değiştirmez:
+`ayar.py` 1.0'ın günlerine sabittir (`--tum` yeni sürüm içindir).
+Kararlar (kullanıcı, 29 Kasım, hiçbir mesafe sonucu görülmeden): eşik 10 m, basış gecikmesi payı yok, raporda şans düzeyi.
 
 ## Hocanın düzeni
 
@@ -24,10 +27,34 @@ geliştirme sürüşleri gelince kurulur ve yeni sürüm adı alır.
 python3 algoritma/uret.py veri/gelistirme            # klasördeki her *_ham.gpkg için *_claude.gpkg
 python3 algoritma/karsilastir.py veri/gelistirme     # rapor + her gün için *_karsilastirma.gpkg
 python3 algoritma/karsilastir.py veri/gelistirme --esik 6
+python3 algoritma/ayar.py                           # ayar değerlerini geliştirme verisinden yeniden seçer + geliştirme raporu
 python3 -m unittest discover -s algoritma/testler    # sınamalar
 ```
 
 `uret.py` her dosya için bir içerik özeti (SHA-256) yazdırır: aynı ham dosya her zaman aynı özeti verir.
+
+## Algoritma (sürüm 1.0, `tespit.py`)
+
+Yalnızca ivmeölçer ve GPS (jiroskop kullanılmaz).
+
+- **Çukur:** dikey sarsıntının (uygulamadaki `dikeySarsinti` ile aynı) yerel tepeleri; 1 sn'den yakın tepeler aynı darbe
+  sayılır, büyüğü kalır (uygulama da 1 sn içindeki ikinci basışı saymaz). Taban = tepenin ±5 sn çevresindeki |dikey|
+  ortancası (kendi ±0,5 sn'si hariç). Çukur: **tepe ≥ 30 m/s² ve tepe / taban ≥ 7,5**, tepe anında GPS hızı ≥ 3 km/h.
+  Nokta darbe anındadır (`konum_at`), gecikme payı yoktur. `guven` = 0,5 × (iki eşiğe göre küçük kat), en çok 1.
+- **Konfor puanı:** hareket halindeki 1 sn'lik blokların dikey sarsıntı RMS'i; indeks = RMS × (15 / ortalama hız)^1,05;
+  puan = 9,89 − 3,43 × ln(indeks), 1-5 arasına sıkıştırılır, yarım yukarı yuvarlanır.
+- **Ayar (`ayar.py`):** iki çukur değeri ızgarada (tepe 10-60, oran 3-20), ölçüt karşılaştırmanın kendi bire bir
+  eşleştiricisiyle 10 m'de F1. Hız üssü aynı sokağın farklı hızdaki geçişlerinden; puan doğrusu en küçük kareler. Her
+  sokak, öteki sokaklarla seçilmiş değerlerle de sınanır (ayar değerleri her katmanda yeniden seçilir). Bu kestirim
+  yalnız ayar değerleri için dürüsttür: sinyal türü, pencereler ve ızgara bütün veriye bakılarak seçildi, yani yine
+  iyimserdir. Betik seçtiği değerlerin `tespit.PARAMETRELER` ile aynı olduğunu denetler (sınaması var). Yalnız
+  `veri/gelistirme` okunur.
+- Denenen ve bırakılan (hepsi geliştirme verisinde): hıza göre düzeltilmiş tepe (ızgarada seçilmedi; ilk çalıştırmadan
+  sonra ızgaradan çıkarıldı), 0,1 sn RMS ve üç eksen vektörü (daha iyi değil), tabanı yalnız hareketli örneklerden
+  hesaplamak (geçiş uçlarındaki fazladanlar için denendi; azaltmadı, daha kötü). Geliştirme raporu (sayılar) test
+  sürüşlerinden sonra paylaşılır: sürücü referanstır, algoritmanın davranışına kör kalır.
+- Bilinen sınır: fazladan noktalar geçişin ilk ve son 5 saniyesinde yoğunlaşıyor (kaldırım kenarı, frenleme, sokağa giriş
+  gibi işaretlenmeyen gerçek darbeler olabilir).
 
 ## Kurallar
 
@@ -48,6 +75,9 @@ python3 -m unittest discover -s algoritma/testler    # sınamalar
   - Doğru: eşleşen işaret. Kaçırılan: eşleşmeyen işaret. Fazladan: eşleşmeyen Claude noktası.
   - Duyarlılık = doğru / işaret. Kesinlik = doğru / Claude noktası.
   - Ek tablo 5, 10 ve 15 m eşikleri için verilir.
+  - **Şans düzeyi** (yalnız analiz, raporda): her kayıtta Claude'un nokta sayısı kadar nokta, o kaydın hareket halindeki
+    GPS izi boyunca rastgele konur (1000 tekrar, tohum 1); beklenen doğru, düzeltilmiş duyarlılık (gözlenen − beklenen) /
+    (işaret − beklenen) ve p. Çukuru sık sokaklarda geniş eşik tesadüfi eşleşmeye izin verdiği için.
 - **Dışlananlar:** ekran ve telefon tuşu işaretleri basışta telefonu sarsar; algoritma basışın kendisini "çukur" diye
   bulabilir. Bu yüzden bu işaretler ve onlara 1 sn'den yakın Claude noktaları sayılmaz; sayıları raporlanır.
   Kumanda ve kulaklık işaretleri sayılır.
@@ -94,6 +124,7 @@ Her eşik için ayrı satırlar vardır. QGIS'te katmana sağ tık → Süz (Fil
 - `ortak.py`: GeoPackage okuma, `konum_at`, `dikey_sarsinti` (uygulamadakiyle aynı), mesafe, saat, yüzdelik.
 - `okuma.py`: ham, insan ve Claude dosyalarını okur (alanlar adıyla; 2.0 dosyalarındaki fazla alanlar yok sayılır).
 - `tespit.py`: algoritma (sürüm adı, parametreler, `hesapla`).
+- `ayar.py`: ayar değerlerini geliştirme verisinden seçer, geliştirme raporunu yazar.
 - `uret.py`, `karsilastir.py`: komutlar.
 - `testler/`: sınamalar. `testler/veri/dart21_*` uygulamanın (Dart, 2.1) yazdığı yapay bir gün (`test/donusturucu_test.dart`,
   "çeviri" testi; boyut için jiroskop satırları silindi): konum kuralının Dart ile Python'da aynı olduğunu sınar.
