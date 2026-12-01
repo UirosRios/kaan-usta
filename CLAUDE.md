@@ -440,5 +440,9 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
   `veri/test/<gün>/`'e koy, ayrı commit, `karsilastir.py veri/test`, ek analizler, geliştirme raporu, birleşiği insan +
   karşılaştırma katmanlarıyla yeniden üret. İnsan dosyası gelmeden Claude'un puan / nokta sayısı kullanıcıya söylenmez
   (uygulamada puan sonradan değiştirilebilir).
+  **Sonra (1 Aralık):** kullanıcı insan dosyasını göndermedi; kendileri QGIS'te üst üste koyacak, puanları değiştirmeyeceklerini
+  söyledi. Claude'un analizi gönderildi: `veri/test/claude_analizi_20261201-02.md` (test tahminleri sokak başına + geliştirme
+  sonuçları; geliştirme raporları artık depoda: `veri/gelistirme/ayar_raporu.md`, `karsilastirma_raporu.md`). İki günün tam ham
+  verisi (ivme + jiroskop dahil, 22 MB) birleştirilip sohbette verildi (depoya konmadı; `birlestir.py --sensor` ile yeniden üretilir).
 - Kesit listesi (arkadaş + hoca, gözle, tüm zemin türleri) hazırlanacak; geliştirme ve test kesitleri ayrı sokaklar.
 - İstenirse: arkadaşın GPS'siz cihazlarda ağ konumuna düşme değişikliği.
