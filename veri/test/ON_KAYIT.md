@@ -36,3 +36,6 @@ Ek analizler birincil sonucun yerini almaz; yalnız raporda yan yana verilir.
 `birlesik/mikromobilite_20261201-02_birlesik.gpkg`: iki günün ham özet katmanları (kayitlar, gps_noktalari) ve Claude
 katmanları tek dosyada (`algoritma/birlestir.py`; ivme ve jiroskop gün dosyalarında). Yalnız QGIS'te bakmak için;
 algoritma ve karşılaştırma gün dosyalarıyla çalışır.
+
+Ek (1 Aralık, kullanıcı isteği): `birlesik/mikromobilite_20261201-02_claude_birlesik.gpkg` yalnız Claude katmanlarını içerir
+(tam ham birleşikle birlikte açılınca güzergâh ve GPS noktaları iki kez görünmesin).
