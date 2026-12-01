@@ -18,6 +18,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   oturumun geçici klasöründeydi; güncellemek için sayfayı `Artifact read` ile okuyup aynı URL'ye yayımla.
   27 Kasım: "Geliştirme Sürüşü Listesi" https://claude.ai/artifact/QXXimPjx9s6vTSDtVfyHhr (telefonda açılan kontrol
   listesi: geçiş adımları, işaret kuralları, 6 sokak × 3 geçiş takibi; işaretler yalnız o telefonda saklanır).
+  2 Aralık: Sistem Özeti (sürüm 3) ve Veri Sözlüğü (sürüm 5) algoritma 1.0, kararlar, geliştirme sonuçları ve ilk test gecesiyle güncellendi.
 - Örnek dosyaları / biçimleri **kullanıcı ve arkadaşı** onaylar (hoca değil).
 
 ## Tez tasarımı (24 Kasım 2026'da değişti)
