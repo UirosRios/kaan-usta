@@ -125,6 +125,7 @@ Her eşik için ayrı satırlar vardır. QGIS'te katmana sağ tık → Süz (Fil
 - `okuma.py`: ham, insan ve Claude dosyalarını okur (alanlar adıyla; 2.0 dosyalarındaki fazla alanlar yok sayılır).
 - `tespit.py`: algoritma (sürüm adı, parametreler, `hesapla`).
 - `ayar.py`: ayar değerlerini geliştirme verisinden seçer, geliştirme raporunu yazar.
+- `birlestir.py`: birkaç GeoPackage'ı QGIS'te bakmak için tek dosyada birleştirir (gösterim; karşılaştırma gün dosyalarıyla).
 - `uret.py`, `karsilastir.py`: komutlar.
 - `testler/`: sınamalar. `testler/veri/dart21_*` uygulamanın (Dart, 2.1) yazdığı yapay bir gün (`test/donusturucu_test.dart`,
   "çeviri" testi; boyut için jiroskop satırları silindi): konum kuralının Dart ile Python'da aynı olduğunu sınar.

@@ -20,6 +20,8 @@ konmasına izin verdi.
      denetler; aynı gönderimde giderlerse o gün kalıcı olarak reddedilir (yalnızca git geçmişini yeniden yazmak düzeltir).
      Bu yüzden test günlerinde dosyalar tek tek eklenir (`git add -A` değil) ve insan dosyası Claude gönderimi bitene kadar
      depo klasörüne konmaz.
+  - `20261201` + `20261202`: ilk test gecesi (gece yarısı yeni gün dosyası açıldı; 31 kayıt, 18 kesit). Ön kayıt ve
+    ek analiz kuralları: `test/ON_KAYIT.md`. Gösterim için iki gün tek dosyada: `test/birlesik/`.
   - Eşik: `test/esik.json`. **29 Kasım 2026: 10 m** (kullanıcı onayladı; mesafe sonuçları görülmeden, yalnız GPS
     doğruluğuna bakarak). Gerekçe: Android'in doğruluğu %68 güven yarıçapıdır; geliştirme gününde %95'i ≤ 6,0 m,
     %95 güvene çevirince (×~1,6) ≈ 9,7 m. Aynı kararla basış gecikmesi payı **verilmez** (Claude noktası darbe anında)

@@ -433,5 +433,12 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
   ayrı olmalı. **Durum (30 Kasım):** algoritma 1.0 donduruldu (bkz. Sürüş protokolü); kullanıcı test sürüşünden sonra
   YALNIZ ham dosyayı gönderecek → donmuş kodu kanıtla, `veri/test/<gün>/`'e koy, `uret.py`, ham + Claude dosyasını yoluyla
   ekleyip gönder, sonra insan dosyasını iste, karşılaştır; geliştirme raporunu ondan sonra paylaş.
+  **1 Aralık:** ilk test gecesi geldi (`veri/test/20261201` 25 kayıt + `20261202` 6 kayıt, gece yarısı bölündü; 18 kesit
+  K11-K31, K11/K16/K19 tek geçiş). Donmuş kod kanıtlandı, Claude dosyaları üretilip ham + Claude + `ON_KAYIT.md` (ek analiz
+  kuralları: K11/K16/K17 hariç; geliştirme izine 15 m yakın noktalar hariç) insan dosyalarından ÖNCE gönderildi. Gösterim
+  için birleşik dosya `veri/test/birlesik/` (`algoritma/birlestir.py`, kullanıcı istedi). İnsan dosyaları gelince:
+  `veri/test/<gün>/`'e koy, ayrı commit, `karsilastir.py veri/test`, ek analizler, geliştirme raporu, birleşiği insan +
+  karşılaştırma katmanlarıyla yeniden üret. İnsan dosyası gelmeden Claude'un puan / nokta sayısı kullanıcıya söylenmez
+  (uygulamada puan sonradan değiştirilebilir).
 - Kesit listesi (arkadaş + hoca, gözle, tüm zemin türleri) hazırlanacak; geliştirme ve test kesitleri ayrı sokaklar.
 - İstenirse: arkadaşın GPS'siz cihazlarda ağ konumuna düşme değişikliği.
