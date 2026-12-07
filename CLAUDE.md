@@ -19,6 +19,9 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   27 Kasım: "Geliştirme Sürüşü Listesi" https://claude.ai/artifact/QXXimPjx9s6vTSDtVfyHhr (telefonda açılan kontrol
   listesi: geçiş adımları, işaret kuralları, 6 sokak × 3 geçiş takibi; işaretler yalnız o telefonda saklanır).
   2 Aralık: Sistem Özeti (sürüm 3) ve Veri Sözlüğü (sürüm 5) algoritma 1.0, kararlar, geliştirme sonuçları ve ilk test gecesiyle güncellendi.
+  7 Aralık (hoca algoritmayı sordu): "Kaan Usta Algoritması" https://claude.ai/artifact/DDG3bHYTwkQt2NzuU52DnH (beş adım,
+  25 Kasım K01 gidiş sinyali + karar eşiği + yıldız / üçgen, konfor formülü ve saçılım, ayar yöntemi, geliştirme sonuçları,
+  sınırlar, körlük sırası). Kaynak oturumun geçici klasöründe; güncellemek için `Artifact read`.
 - Örnek dosyaları / biçimleri **kullanıcı ve arkadaşı** onaylar (hoca değil).
 
 ## Tez tasarımı (24 Kasım 2026'da değişti)
