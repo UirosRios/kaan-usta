@@ -5,6 +5,31 @@ Tezin sahibi kullanıcının arkadaşı (YTÜ Harita Mühendisliği); kullanıc�
 Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıfırdan kurulur, `~/.claude` altındaki notlar kaybolur.
 Önemli bir karar veya durum değişince burayı güncelle.
 
+## Güncel durum (18 Aralık 2026) — yeni oturum buradan başlasın
+
+- **Uygulama:** 2.1 (pubspec `2.1.0+6`), telefonda kurulu ve kullanılan derleme **43** (27 Kasım). O günden beri `lib/` /
+  `android/` değişmedi; yeni APK yok.
+- **Algoritma 1.0 donmuş** (commit `a1b3b50`, 30 Kasım). Eşik 10 m, basış gecikmesi payı yok, oturtma yok, raporda şans düzeyi.
+  Ayrıntı: "Tez tasarımı" altındaki "Algoritma 1.0" paragrafı ve `algoritma/README.md`.
+- **Geliştirme verisi:** `veri/gelistirme/20261125` (deneme) + `20261128` (Moda, 5 sokak × 3 geçiş). Raporlar depoda:
+  `veri/gelistirme/ayar_raporu.md`, `karsilastirma_raporu.md`.
+- **İlk test gecesi (1-2 Aralık):** `veri/test/20261201` + `20261202` (31 geçiş, 18 sokak K11-K31). Ham + Claude dosyaları ve
+  `veri/test/ON_KAYIT.md` (önceden bildirilen ek analizler) GitHub'da mühürlü (commit `cceb8e8`, 1 Aralık 21:31 UTC).
+  Claude'un analizi `veri/test/claude_analizi_20261201-02.md`; gösterim dosyaları `veri/test/birlesik/` (`_claude_birlesik`:
+  yalnız Claude katmanları; `_birlesik`: + güzergâh / GPS). Tam ham birleşik (22 MB) yalnız sohbette verildi
+  (`python3 algoritma/birlestir.py <çıktı> <ham1> <ham2> --sensor`).
+- **Bekleyen:** kullanıcı ve arkadaşı test sonuçlarını kendileri QGIS'te karşılaştırıyor; **insan dosyaları
+  (`*_insan.gpkg`) gönderilmedi** (kullanıcı puanları değiştirmeyeceğini söyledi). Gelirse: `veri/test/<gün>/`'e koy, ayrı commit
+  ve gönderim (ham/Claude ile aynı commit'e girmesin), `python3 algoritma/karsilastir.py veri/test` (eşik esik.json'dan, mühür ve
+  sıra denetimi kendiliğinden), sonra `ON_KAYIT.md`'deki iki ek analiz (K11/K16/K17 hariç; geliştirme izine 15 m yakın noktalar
+  hariç; bunlar için betik yok, yazılacak) ve birleşik dosyayı insan + karşılaştırma katmanlarıyla yeniden üret.
+- **Sürücü körlüğü artık yok:** kullanıcı geliştirme sonuçlarını (gecikme 0,75 sn, şans düzeyi vb.) 1 Aralık'ta gördü. Yeni test
+  sürüşü yapılırsa bunu sınır olarak yaz.
+- **Hocaya sayfalar** (aşağıda "Kullanıcı ve çalışma tercihleri"): Sistem Özeti, Veri Sözlüğü, Algoritma (7 Aralık; "Basitçe"
+  bölümü + "Teknik ayrıntı"). Kaynak HTML'ler oturumun geçici klasöründeydi, kayboldu: güncellemek için `Artifact read` ile oku,
+  yeni dosyaya yaz, aynı URL'ye yayımla.
+- **GitHub:** GitHub MCP araçları kaldırıldı; `gh api` (REST) çalışır, `gh pr/issue` (GraphQL) çalışmaz. Doğrudan `main`.
+
 ## Kullanıcı ve çalışma tercihleri
 
 - Kullanıcıyla **Türkçe** konuşulur, uzun raporlar dahil her mesaj (iki kez unutuldu, kullanıcı uyardı); kod, yorumlar, commit mesajları ve belgeler Türkçedir.
@@ -58,8 +83,8 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   (algoritma; 27 Kasım'da yer tutucu `0-altyapi`, 29 Kasım'dan beri **sürüm 1.0**, aşağıya bkz.),
   `testler/` (sınamalar). Kararlar: konum iki tarafa da aynı kural (`konum_at` = Dart `konumAt`, t_s'ye doğrusal ara
   değer); **GPS gecikmesi hiçbir tarafa uygulanmaz** (aynı izde iki tarafa aynı kaydırma mesafeyi değiştirmez); dosyadaki
-  konumlar kurala 1 cm içinde uymazsa karşılaştırma durur; Claude noktası darbe anında (basış gecikmesi payı verilip
-  verilmeyeceği geliştirme sonrası kullanıcı ve arkadaşın kararı); eşleştirme aynı kayıt içinde, bire bir, **olabildiğince
+  konumlar kurala 1 cm içinde uymazsa karşılaştırma durur; Claude noktası darbe anında (basış gecikmesi payı
+  yok, 29 Kasım kararı); eşleştirme aynı kayıt içinde, bire bir, **olabildiğince
   çok çift, eşitlikte toplam mesafe en küçük (Macar yöntemi; 27 Kasım ikinci incelemesinde "en yakın çift önce"nin yerini aldı,
   kaba kuvvetle sınanır)**; ekran / telefon tuşu işaretleri ve onlara 1 sn'den yakın Claude noktaları dışlanır (v1 kuralı, sayı raporlanır);
   ham ve insan kayıtları farklıysa hata; GPS'siz kayıttaki (konumsuz) işaret dışlanır ve sayılır. Test bekçileri (`veri/test/`): Claude dosyası origin/main'dekiyle aynı değilse
@@ -82,7 +107,7 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   uygulamadaki eski metinler (`lib/katmanlar.dart` veri sözlüğü, `lib/about_page.dart`) `qgis/sozluk.py` ile aynı yapıldı
   (sınama: `qgis/sozluk.json` köprüsü: `python3 qgis/sozluk.py` üretir, Python testi güncelliğini, `test/sozluk_test.dart`
   uygulamanın aynılığını denetler); Veri Sözlüğü sayfası güncellendi.
-  Gerçek algoritmaya geliştirme sürüşleri gelince ve kullanıcı "başla" deyince başlanır.
+  Algoritma 1.0 29-30 Kasım'da geliştirme sürüşleriyle kuruldu ve donduruldu (aşağıda "Algoritma 1.0").
   3 Kasım Kadıköy sürüşü geliştirme verisidir (eşikler onunla ayarlandı). **Test kesitleri geliştirme kesitlerinden ayrı sokaklar.**
 - Algoritma sohbette verilen yorum değil, depodaki koddur: aynı girdiden hep aynı sonucu üretir.
 - Gerçek sürüş güzergâhları ve verileri depoya konabilir (kullanıcı izni; depo herkese açık).
@@ -118,7 +143,8 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   `ayar.py` değerleri veri/gelistirme'den yeniden seçer (10 m F1, sokak dışarıda bırakma) ve `tespit.PARAMETRELER` ile
   aynılığını denetler (sınaması var). `karsilastir.py` raporuna şans düzeyi eklendi (1000 tekrar, tohum 1; gpkg biçimi
   değişmedi). Sınamalar 50. **Geliştirme sonuçları (sayılar, eşleşmeler) kullanıcıya test sürüşlerinden sonra
-  gösterilir; o zamana kadar depoya konmadı** (yeniden üretmek: `python3 algoritma/ayar.py`; `uret.py` + `karsilastir.py`
+  gösterilir; o zamana kadar depoya konmadı** (1 Aralık'tan beri depoda: `veri/gelistirme/ayar_raporu.md`,
+  `karsilastirma_raporu.md`, gün klasörlerinde `_claude` ve `_karsilastirma`; yeniden üretmek: `python3 algoritma/ayar.py`; `uret.py` + `karsilastir.py`
   veri/gelistirme'nin bir kopyasında).
   `ayar.py` 1.0'ın günlerine sabit (`AYAR_GUNLERI` = 20261125, 20261128); **yeni geliştirme günü 1.0'ı değiştirmez**, yeni
   değerler yeni sürüm adıyla ve yeni test verisiyle (`--tum`). Denenip bırakılan: hıza göre düzeltilmiş tepe, 0,1 sn RMS,
@@ -157,7 +183,7 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
   (2) boşalan kesitin referansı son silinen kaydınkidir (silme sırasına bağlı; tek kötü geçiş silindiyse onun uçları);
   (3) iki geçişte referans ortadır (her biri ±15 m sapmış olabilir).
 
-### Uygulama 2.0 (yazıldı 25 Kasım 2026, sürüm 2.0.0+6; telefonda DENENMEDİ)
+### Uygulama 2.0 / 2.1 (yazıldı 25 Kasım 2026; telefonda kullanılıyor, kurulu derleme 43)
 
 - **Ham kayıt:** ivmeölçer 3 eksen ve **jiroskop** (kullanıcı istedi) ~200 Hz, her GPS_PROVIDER konumu (hız, yön, doğruluk,
   yükseklik, uydu sayısı), her basış; hepsi **aynı saatle** (sensör zaman damgası). Telefonda filtre yok (yalnızca nokta
@@ -244,8 +270,11 @@ Arkadaş ve danışman hocası tezi değiştirdi. Yeni düzen:
     silme, dönüş, sapan geçiş, adlı boş kesit, JSON), `test/arka_plan_test.dart` (`sirayla`, isolate, busy_timeout). `KAAN_TEST_CIKTI=<klasör> flutter test` çıktıları kopyalar; `python3 qgis/sema_karsilastir.py qgis/ornek/..._ham.gpkg
     <çıktı>_ham.gpkg` biçimi denetler (25 Kasım: gerçek ve test, ham ve insan dosyalarının dördü de örnekle aynı; testte gerçek
     `qgis/stiller` kullanılır).
-- `algoritma/`: Claude'un algoritması (2.0 ham dosyaları için) ve karşılaştırma; `algoritma/README.md`.
-  `python3 -m unittest discover -s algoritma/testler`. `veri/`: gerçek sürüş dosyaları (`gelistirme/`, `test/`).
+- `algoritma/`: Claude'un algoritması (2.0 ham dosyaları için) ve karşılaştırma; `algoritma/README.md`. `tespit.py`
+  (algoritma 1.0), `uret.py` (ham → claude), `karsilastir.py` (rapor + karşılaştırma gpkg + şans düzeyi), `ayar.py`
+  (ayarı geliştirme verisinden yeniden üretir, `--denetle`), `birlestir.py` (gösterim için gpkg birleştirme), `okuma.py`,
+  `ortak.py`. `python3 -m unittest discover -s algoritma/testler` (50 sınama). `veri/`: gerçek sürüş dosyaları
+  (`gelistirme/`, `test/` + `test/esik.json`, `test/ON_KAYIT.md`, `test/birlesik/`; `veri/README.md`).
 - `analiz/`: v1 Python analiz betikleri (0,5 sn CSV biçimini okur; yeni ham biçim için karşılaştırma aşamasında yeniden ele alınacak).
   `surus_analizi.py` (tek sürüş), `birlestir.py` (sürüşleri birleştirme), `haritaya_oturtma.py` (OSM yollarına oturtma),
   `simulasyon.py` (gerçeği bilinen yapay sürüşlerle doğrulama). Yalnızca standart kütüphane ve matplotlib.
@@ -345,7 +374,8 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
 
 - `build-apk.yml`: yalnızca `lib/`, `android/`, `assets/`, `pubspec.*`, `analysis_options.yaml` değişince APK derler
   (Flutter 3.47.7 stable; önce `flutter analyze`). APK: Actions → "APK Derle" → Artifacts.
-- Bulut oturumunda `gh` yok; GitHub işlemleri MCP araçlarıyla. Depo herkese açık olduğundan derleme durumu
+- GitHub MCP araçları kaldırıldı (Aralık 2026): `gh api` REST ile (ör. `gh api repos/UirosRios/kaan-usta/actions/runs`).
+  Depo herkese açık olduğundan derleme durumu
   `https://api.github.com/repos/UirosRios/kaan-usta/actions/runs` adresinden curl ile de okunabilir.
 - Sürüm `pubspec.yaml`'da (`2.1.0+6`); kullanıcıya görünür özellik eklenince küçük sürümü artır. APK'nın yapı numarası CI
   çalıştırma numarasıdır (`--build-number=run_number`).
@@ -359,7 +389,7 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
 ## Açık işler / sıradaki adımlar
 
 - **Örnek GeoPackage biçimi ONAYLANDI** (25 Kasım 2026; `qgis/ornek/`, `qgis/ornek_uret.py`; GDAL ile okundu, kullanıcı
-  QGIS'te (Windows, Türkçe arayüz) açtı; resmî `validate_gpkg.py` çalıştırılamadı). Sıradaki iş: uygulama 2.0.
+  QGIS'te (Windows, Türkçe arayüz) açtı; resmî `validate_gpkg.py` çalıştırılamadı).
 - Veri aktarımı: `_ham.gpkg` (ölçüldü: dakikada ~1 MB, günde ~40 MB) sohbete yüklenir; sığmazsa Google Drive (oturumda Drive
   bağlantısı var).
   Kullanıcının QGIS stil tercihi (katmanlar renkle değil biçimle ayrılsın): `gps_noktalari` Blues
@@ -370,7 +400,8 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
   uygulanması denenmedi). Son hâli: Blues (`dikey_rms`, 5 sınıf, alt 0, üst açık), insan = kırmızı üçgen, Claude =
   gölgeli koyu kırmızı yıldız, proje KRS EPSG:5254, altlık Esri Light Gray Base. Proje dosyasında kullanıcının adı ve
   Windows yolu var: .qgz/.qgs **depoya konmaz**, yalnızca görünüm alınır. Uygulama 2.0 da aynı QML'leri gömmeli.
-- **Uygulama 2.0 telefonda denenecek** (hiçbiri denenmedi): evde test sürüşü provası (BAŞLAT → işaret → DURDUR → puan →
+- **Uygulama 2.0 ilk telefon denemeleri (25 Kasım notları; o günden beri geliştirme ve test sürüşlerinde sorunsuz kullanıldı;
+  yarım kalan kayıt kurtarma ve ekran kapalıyken kulaklık hâlâ denenmedi):** ilk plan: evde test sürüşü provası (BAŞLAT → işaret → DURDUR → puan →
   Kayıtlar → gönder → QGIS), sonra 2-3 kısa gerçek kesit: ekran kapalıyken kulaklık / kumanda, gerçek örnekleme hızı
   (`kayitlar.ivme_hz`), dosya boyutu, sohbete yükleme, kesit otomatik atama, yarım kalan kayıt kurtarma.
   **Telefonda görüldü (25 Kasım, kullanıcının ekran görüntüsü):** gerçek GPS'le 4 kısa kayıt (22-32 sn, 31-68 m); Kayıtlar
@@ -418,7 +449,8 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
 - **APK 34** (25 Kasım, 2.0.0+34): derlendi. İçinde `lib/<abi>/libsqlite3.so` (arm64-v8a, armeabi-v7a, x86_64) ve
   `assets/flutter_assets/qgis/stiller/*.qml` var (artifact indirilip bakıldı). Derleme 33, Gradle NDK indirirken bozuk dosya
   aldığı için düştü; iş akışına NDK 28.2.13676358'i önceden, 3 denemeyle kuran adım eklendi (SQLite yerel kitaplığı NDK ister).
-  İş akışı dosyası değişince derleme kendiliğinden başlamaz: `actions_run_trigger` run_workflow ile elle başlatılır.
+  İş akışı dosyası değişince derleme kendiliğinden başlamaz: elle başlatılır (`gh api -X POST repos/UirosRios/kaan-usta/actions/workflows/build-apk.yml/dispatches -f ref=main`;
+  denenmedi).
 - **25 Kasım, APK 34 ile ilk açılış:** dışarıda ~5 dk GPS konumu gelmedi (2-3 görünen, 0 kullanılan uydu; Google Haritalar
   konum buldu), sonra kendiliğinden düzeldi. Ekran GPS kodu (`kaan_usta/ham_gps`) v1.4 ile aynı; neden bulunamadı (büyük
   olasılıkla yavaş ilk konum). Tekrarlarsa: uygulamayı kapatıp açma, yeniden başlatma, güç tasarrufu, "GPS Test" ile karşılaştırma.
