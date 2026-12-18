@@ -28,9 +28,16 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   (`count(..., group_by)` = 1), çakışmalar elle (önce en çok çift, sonra en küçük toplam), 5 / 15 m baştan, puan
   Join by field value, ek analizler; önce geliştirme verisinde prova (beklenen 35 / 42 / 42; mantık programla denendi, aynı).
   Ek analiz B'nin tanımı rehberde: geliştirme `kayitlar` çizgileri (25 + 28 Kasım), 15 m tampon, içindeki noktalar çıkarılır,
-  etkilenen geçişlerde yeniden eşleştirme; betik yazılınca AYNI tanım kullanılır. İnsan dosyaları depoya henüz konmadı
-  (oturum kapanınca kopya silinir; kullanıcıya soruldu). Konduğunda: `veri/test/<gün>/`, ayrı commit, sonra `karsilastir.py
-  veri/test`, iki ek analiz ve birleşik dosyayı insan + karşılaştırma katmanlarıyla yeniden üret.
+  etkilenen geçişlerde yeniden eşleştirme; betik yazılınca AYNI tanım kullanılır. **İnsan dosyaları depoda** (kullanıcı
+  istedi; yalnız iki dosya, ayrı commit `78ffb61`, 18 Aralık 12:38 UTC; Claude dosyaları `cceb8e8`, esik.json `7e1b32e` önce:
+  sıra doğru). EN SON (kullanıcı QGIS'i bitirince): `karsilastir.py veri/test`, iki ek analiz, QGIS sonucuyla karşılaştırma,
+  birleşik dosyayı insan + karşılaştırma katmanlarıyla yeniden üret.
+  **Hocanın isteği (18 Aralık, kullanıcı iletti):** "doğru eşlenenlerin 10 m buffer içindeki GPS noktalarının grafikteki
+  dağılımı ile yanlış eşlenenlerinkini karşılaştır" (önceki görüşmede: her GPS noktasının ivmesi yazılı yakın planlar).
+  Rehberde Adım 10 (keşif amaçlı, ön kayıtta yok): merkez doğru / fazladanda Claude noktası, kaçırılanda işaret; yalnız aynı
+  geçişin GPS noktaları (Join attributes by location, one-to-many, `"kayit_no" = "o_kayit_no"`); grafiklerde olay başına
+  özet (Aggregate), havuzlanmış nokta değil; `zaman_farki` saçılımı; Atlas yakın planları, etiket çakışması "Allow overlaps
+  without penalty" (ivmesi yazmayan noktaların nedeni). Üç seçimin hocayla teyidi kullanıcıya bırakıldı.
   QGIS projesi ("1-2 aralık projesi.qgz", göreli yollar; depoya konmaz): KRS 4326, gruplar HAM VERİ (tam ham birleşik) /
   İNSAN / CLAUDE, altlık VersaTiles Graybeard; stiller değişmiş (insan pembe nokta, Claude siyah-kırmızı gölgeli); 2 Aralık
   `insan_puanlar` sınıfları bozuk (1-1, 1-3, 3-3 …: 1 Aralık'la renkler tutmuyor; kullanıcıya söylendi).
