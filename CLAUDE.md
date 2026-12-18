@@ -38,6 +38,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   geçişin GPS noktaları (Join attributes by location, one-to-many, `"kayit_no" = "o_kayit_no"`); grafiklerde olay başına
   özet (Aggregate), havuzlanmış nokta değil; `zaman_farki` saçılımı; Atlas yakın planları, etiket çakışması "Allow overlaps
   without penalty" (ivmesi yazmayan noktaların nedeni). Üç seçimin hocayla teyidi kullanıcıya bırakıldı.
+  **Prova (18 Aralık):** kullanıcı Adım 1'i yaptı (insan_5254 / claude_5254 dosyaları doğru), çakışmada takıldı; rehberde
+  çakışma adımı sadeleşti (yalnız `"secildi" = 0`, `yerel_saat`'e göre tek tık sıralama, grup: üstte geçen numara; seçim:
+  önce grupta tek satırda geçen numaralı satırların en kısası, yoksa en kısa, kullanılanları düş, tekrarla; bu kural
+  geliştirmenin 32 grubunda kesin en iyi çözümle aynı). Kullanıcının isteğiyle Claude Adım 2-4'ü QGIS 4.2.3 işleme
+  araçlarıyla yaptı (`gelistirme_prova_adim4.zip`; geçici katmanlar aynı adlı gpkg dosyalarıyla değiştirildi, `fid` atıldı,
+  ek alan `cakisma_grubu`): 165 aday, 70 aynı geçiş, 60 satır 10 m, 13 grup, D = 42; 42 çiftin hepsi `karsilastir.py`
+  geliştirme eşleşmeleriyle aynı. Kullanıcı Adım 5'ten devam ediyor.
   QGIS projesi ("1-2 aralık projesi.qgz", göreli yollar; depoya konmaz): KRS 4326, gruplar HAM VERİ (tam ham birleşik) /
   İNSAN / CLAUDE, altlık VersaTiles Graybeard; stiller değişmiş (insan pembe nokta, Claude siyah-kırmızı gölgeli); 2 Aralık
   `insan_puanlar` sınıfları bozuk (1-1, 1-3, 3-3 …: 1 Aralık'la renkler tutmuyor; kullanıcıya söylendi).
