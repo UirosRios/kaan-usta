@@ -18,9 +18,9 @@ Kaçırılan sınıfları (ilk uyan): A) o pencerede eşleşmemiş Claude noktas
 Fazladan sınıfları: A) o pencerede kaçırılan bir işaret var (sürücü bastı, ama 10 m'den uzak); B) o pencerede başka
   Claude noktasıyla eşleşmiş bir işaret var; C) sürücü basmadı: C1) geçişin ilk ya da son 5 sn'sinde, C2) ortasında.
 Ölçüler (her olayın darbesi için; doğruda eşleşen Claude noktası, fazladanda Claude noktası, kaçırılanda hissedilen darbe):
-  tepe (|dikey|, m/s²), zemin (±5 sn ortanca, kendi ±0,5 sn'si hariç; algoritmanın tabanı), oran (tepe / zemin), hız,
-  yavaş bileşen (dikey ivmenin 0,25 sn ortalamasının ±1 sn içindeki en büyük mutlak değeri: yaklaşık 2 Hz altı, bütün
-  gövdeyi oynatan yavaş hareketin kaba göstergesi) ve yavaş payı (yavaş bileşen / tepe).
+  tepe (|dikey|, m/s²), zemin (±5 sn ortanca, kendi ±0,5 sn'si hariç; algoritmanın tabanı), oran (tepe / zemin), hız.
+  İlk sürümdeki "yavaş bileşen" (0,25 sn ortalama, ±1 sn) geri çekildi: darbenin boyunu izliyordu (tepe ile Spearman 0,70).
+  Yavaş inip çıkma ayrıca sınandı: analiz/yavas_hareket.py.
 
 Kullanım: python3 analiz/neden_kacirilan_fazladan.py [veri/test]
   → veri/test/neden_kacirilan_fazladan_20261201-02.md + .csv
@@ -46,8 +46,6 @@ P = tespit.PARAMETRELER
 HISSEDILEN = (-2.0, 0.5)  # basışa göre
 AYNI_DARBE = (-5.0, 1.0)  # Claude noktası − basış
 UC_S = 5.0
-YAVAS_S = 0.25
-YAVAS_YARI = 1.0
 
 KACIRILAN_AD = {"A": "Claude darbeyi buldu ama nokta işaretten 10 m'den uzak",
                 "B": "yakındaki Claude noktası başka bir işaretle eşleşti",
@@ -55,8 +53,7 @@ KACIRILAN_AD = {"A": "Claude darbeyi buldu ama nokta işaretten 10 m'den uzak",
                 "C2": "tepe 30'u aşıyor ama çevresinden belirgin ayrılmıyor (tepe / zemin < 7,5)",
                 "C3": "iki koşul tamam ama hız 3 km/h'in altında",
                 "C4": "diğer"}
-OLCU_AD = {"tepe": "tepe (m/s²)", "zemin": "zemin (m/s²)", "oran": "tepe / zemin", "yavas": "yavaş bileşen (m/s²)",
-           "hiz": "hız (km/h)"}
+OLCU_AD = {"tepe": "tepe (m/s²)", "zemin": "zemin (m/s²)", "oran": "tepe / zemin", "hiz": "hız (km/h)"}
 FAZLADAN_AD = {"A": "sürücü bastı ama işaret 10 m'den uzak (kaçırılan olarak sayıldı)",
                "B": "sürücünün yakındaki basışı başka bir Claude noktasıyla eşleşti",
                "C1": "sürücü basmadı; nokta geçişin ilk ya da son 5 sn'sinde",
@@ -69,9 +66,6 @@ class Sinyal:
         self.t = ivme[0]
         self.d = dikey_sarsinti(*ivme)
         self.a = [abs(v) for v in self.d]
-        self.on = [0.0]  # önek toplamı (yavaş bileşen için)
-        for v in self.d:
-            self.on.append(self.on[-1] + v)
 
     def aralik(self, t0, t1):
         return bisect.bisect_left(self.t, t0), bisect.bisect_right(self.t, t1)
@@ -83,15 +77,9 @@ class Sinyal:
     def olcu(self, i):
         t, a = self.t, self.a
         zemin = tespit.taban(t, a, t[i], P["taban_yari_s"], P["taban_haric_s"])
-        j0, j1 = self.aralik(t[i] - YAVAS_YARI, t[i] + YAVAS_YARI)
-        yavas = 0.0
-        for j in range(j0, j1):
-            k0, k1 = self.aralik(t[j] - YAVAS_S / 2, t[j] + YAVAS_S / 2)
-            if k1 > k0:
-                yavas = max(yavas, abs((self.on[k1] - self.on[k0]) / (k1 - k0)))
         hiz = konum_at(self.kayit.gps, t[i])[2]
         return {"t_darbe": t[i], "tepe": a[i], "zemin": zemin, "oran": a[i] / zemin if zemin > 0 else float("inf"),
-                "hiz": hiz, "yavas": yavas, "yavas_payi": yavas / a[i] if a[i] > 0 else 0.0,
+                "hiz": hiz,
                 "uc": t[i] - t[0] < UC_S or t[-1] - t[i] < UC_S}
 
     def indeks(self, ts):
@@ -216,8 +204,8 @@ def main():
 
     # CSV
     cikti = os.path.join(klasor, "neden_kacirilan_fazladan_20261201-02")
-    alanlar = ["grup", "sinif", "kayit_no", "kesit", "t_olay", "t_darbe", "tepe", "zemin", "oran", "hiz", "yavas",
-               "yavas_payi", "uc", "ilgili_m"]
+    alanlar = ["grup", "sinif", "kayit_no", "kesit", "t_olay", "t_darbe", "tepe", "zemin", "oran", "hiz", "uc",
+               "ilgili_m"]
     with open(cikti + ".csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(alanlar)
@@ -238,19 +226,17 @@ def main():
         return "\n".join(out)
 
     def olcu_tablosu(gruplar):
-        out = ["| Grup | n | Tepe (m/s²) | Zemin (m/s²) | Tepe / zemin | Yavaş bileşen (m/s²) | Yavaş payı (%) | Hız (km/h) |",
-               "|---|---|---|---|---|---|---|---|"]
+        out = ["| Grup | n | Tepe (m/s²) | Zemin (m/s²) | Tepe / zemin | Hız (km/h) |", "|---|---|---|---|---|---|"]
         for ad, rs in gruplar:
             out.append(f"| {ad} | {len(rs)} | {ozet(r['tepe'] for r in rs)} | {ozet(r['zemin'] for r in rs)} | "
-                       f"{ozet(min(r['oran'], 999) for r in rs)} | {ozet(r['yavas'] for r in rs)} | "
-                       f"{ozet(100 * r['yavas_payi'] for r in rs)} | {ozet(r['hiz'] for r in rs)} |")
+                       f"{ozet(min(r['oran'], 999) for r in rs)} | {ozet(r['hiz'] for r in rs)} |")
         return "\n".join(out)
 
     def testler():
         out = ["| Karşılaştırma | Ölçü | Ortanca farkı | p |", "|---|---|---|---|"]
         d, k, f = grup("dogru"), grup("kacirilan"), grup("fazladan")
-        for ad, x, y, olculer in (("Fazladan − doğru", f, d, ["tepe", "zemin", "oran", "yavas", "hiz"]),
-                                  ("Kaçırılan − doğru", k, d, ["yavas", "hiz"])):
+        for ad, x, y, olculer in (("Fazladan − doğru", f, d, ["tepe", "zemin", "oran", "hiz"]),
+                                  ("Kaçırılan − doğru", k, d, ["hiz"])):
             for o in olculer:
                 fark, p = permutasyon([min(r[o], 999) for r in x], [min(r[o], 999) for r in y])
                 pm = "< 0,001" if p < 0.001 else f"{p:.3f}".replace(".", ",")
@@ -288,9 +274,9 @@ A sınıfında Claude noktası ile işaret arası (en yakın): {ozet(r["ilgili_m
 
 ## Darbe ölçüleri (ortanca, parantezde çeyrekler)
 
-Doğruda eşleşen Claude noktası, fazladanda Claude noktası, kaçırılanda hissedilen darbe. "Yavaş bileşen": dikey ivmenin
-0,25 sn ortalamasının darbenin ±1 sn'sindeki en büyük değeri (yaklaşık 2 Hz altı; bütün gövdeyi oynatan yavaş hareketin
-kaba göstergesi). "Yavaş payı" = yavaş bileşen / tepe (büyükse sarsıntı yavaş ve yayvan, küçükse ani ve kısa).
+Doğruda eşleşen Claude noktası, fazladanda Claude noktası, kaçırılanda hissedilen darbe. İlk sürümdeki "yavaş bileşen"
+ölçüsü geri çekildi: darbenin boyunu izliyordu (tepe ile Spearman 0,70), yavaş hareketi değil. Sürücünün "yavaş, gövdeyi
+indiren çökük" açıklaması ayrı bir yöntemle sınandı: `yavas_hareket_20261201-02.md` (sonuç: bu veriyle ayırt edilemiyor).
 
 {olcu_tablosu([
         ("Doğru", grup("dogru")),
@@ -307,7 +293,7 @@ zemin, oran) **kaçırılan ile doğru** arasında karşılaştırılamaz: fark 
 düşüktür çünkü algoritma oranı düşük olanı saymaz). Karşılaştırılabilir olanlar:
 - **Fazladan ile doğru**: ikisini de algoritma buldu; tek fark sürücünün basıp basmaması. Bütün ölçüler karşılaştırılabilir
   ("sürücüye neyin bastırdığı").
-- **Kaçırılan ile doğru**: ikisine de sürücü bastı; algoritmanın kullanmadığı ölçüler (yavaş bileşen, hız) karşılaştırılabilir.
+- **Kaçırılan ile doğru**: ikisine de sürücü bastı; algoritmanın kullanmadığı ölçüler (hız) karşılaştırılabilir.
 
 Permütasyon testi (ortanca farkı, iki yönlü, 10 000 tekrar, tohum 1). Keşif amaçlı; çoklu karşılaştırma düzeltmesi yok,
 olaylar bağımsız değil (aynı sokakta birden çok olay).

@@ -142,6 +142,17 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   bileşen −0,4 (p 0,09), hız farksız. Yorum: fazladan = daha küçük ve gövdeyi daha az oynatan darbe (açıklamaya uyar),
   "zemin biraz sarsıntılı" desteklenmedi; kaçırılanın çoğu tepe / zemin koşulunda takıldı (zemin 6,2 / 4,6), ama "yavaş
   çökük" yavaş bileşenle gösterilemedi; ~1/4'ü eşleştirme kaynaklı (A + B).
+  **DÜZELTME (kullanıcı sordu):** o "yavaş bileşen" (0,25 sn ortalama, ±1 sn) darbenin boyunu izliyordu (tepe ile
+  Spearman 0,70) → geri çekildi, rapordan çıkarıldı; "fazladan gövdeyi daha az oynatıyor" geçersiz (yalnız "daha küçük
+  darbe" kalır). **Yavaş hareket sınaması** (kullanıcının tanımı: 1-2 sn'de yavaşça inip çıkan çökük / tümsek):
+  `analiz/yavas_hareket.py` → `veri/test/yavas_hareket_20261201-02.md` + `.csv` + `grafikler/yavas_hareket_ornekler.png`.
+  0,2 sn kayan ortanca + 0,2 sn ortalama (kısa darbeler silinir), pencere başvuru −3 / +1 sn (fazladanda Claude + 0,6 sn),
+  yavaş ivme tepe-tepe, aynı geçişin 0,5 sn adımlı pencerelerine göre yüzdelik dilim. İlk tasarım (çift entegrasyonla
+  cm) yapay sinyalde gürültüye 6 cm verdiği için veriye bakılmadan bırakıldı. Güç denemesi: gerçek sokak gürültüsüne
+  eklenen 5 cm / 1 sn yapay çökük ortanca 53. yüzdelik (sıradan 50) → ölçü bu hareketi ayırt edemiyor; ölçü yine tepe
+  ile Spearman 0,61. Sonuç: "yavaş çökük" bu veriyle ne doğrulandı ne çürütüldü (fizik: 5 cm / 1 sn çökük ~1 m/s²,
+  telefonun yavaş dalgalanması ~4,5 m/s² tepe-tepe). Şemadaki kaçırılan grafiği fiziksel olarak tam doğru değil (yavaş
+  tümsek 30'a çıkamaz); kullanıcıya söylendi, düzeltilmedi.
   **Hocaya sayfa (18 Aralık, kullanıcı "sayfada topla"):** Claude Docs "Kaan Usta – 10 m daire grafikleri ve hata
   nedenleri" https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R (sonuç tablosu + şans düzeyi + Gemini sayılarının yerine
   geçtiği notu, okunuş, kabul edilen dört grafik, neden incelemesi tabloları, sınırlar, GitHub bağlantıları). Karşılaştırma
