@@ -371,9 +371,17 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
 
 - v1 analiz betiği değişince: `python analiz/simulasyon.py` (10 senaryo, rapor `analiz/ornek/simulasyon_raporu.md`).
   Varsayılan değişirse raporu ve `analiz/ornek*` örnek çıktılarını yeniden üret.
-- GeoPackage dosyaları: QGIS bulut oturumunda yok. GDAL ile okunarak denetlenir: oturumun geçici klasöründe
+- **QGIS 4.2.3 bulut oturumuna kurulabilir** (18 Aralık; kullanıcının sürümü): conda-forge'dan micromamba ile
+  (`api.anaconda.org/package/conda-forge/micromamba` → `bin/micromamba`; `micromamba create -p <oturum>/qgis4 -c conda-forge
+  qgis=4.2.3 python`, ~3,3 GB, birkaç dk). Paket `libdraco.so.9` istiyor, ortama draco 1.5.9 (`.so.11`) geliyor: `ln -s
+  libdraco.so.11 lib/libdraco.so.9` ile açıldı. Başsız: `QT_QPA_PLATFORM=offscreen`, `QgsApplication([], True)`. Kullanıcının
+  4.2.3 projesi okundu, katmanı değiştirilip yazıldı, baştan açılıp denetlendi, önizleme çizildi (altlık ağsız çizilmez).
+  Bununla üretildi: "gelistirme_prova.zip" (prova projesi: 1-2 Aralık projesinin stilleri, HAM VERİ grubu yok çünkü
+  25 ve 28 Kasım ham dosyalarının `kayitlar` alanları farklı (2.0 / 2.1) ve `birlestir.py` birleştirmiyor; Claude iki günü
+  `birlestir.py` ile tek dosya). Proje dosyaları kullanıcının adını içerir, depoya konmaz.
+- GeoPackage dosyaları ayrıca GDAL ile okunarak denetlenir: oturumun geçici klasöründe
   `python3 -m venv gdalenv && gdalenv/bin/pip install pyogrio numpy` (GDAL gömülü gelir), sonra `pyogrio.list_layers`,
-  `read_info` (CRS, alan türleri), `pyogrio.raw.read`. Rapor: "GDAL ile doğrulandı, QGIS'te denenmedi".
+  `read_info` (CRS, alan türleri), `pyogrio.raw.read`. Rapor: "GDAL ile doğrulandı" (QGIS kurulmadıysa "QGIS'te denenmedi").
 - Uygulama değişince: `flutter analyze` (info dahil temiz olmalı; CI'da uyarılar hata sayılır).
 - `algoritma/` veya `qgis/sozluk.py` değişince: `python3 -m unittest discover -s algoritma/testler` ve `python3 -m pyflakes
   algoritma`; sözlük değişirse `python3 qgis/sozluk.py` (sozluk.json), `python3 qgis/ornek_uret.py` ve
