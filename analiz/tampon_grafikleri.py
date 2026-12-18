@@ -20,8 +20,8 @@ Kullanım: python3 analiz/tampon_grafikleri.py [veri/test] [--cikti veri/test/gr
           test verisinden, renk = kesit, sıra kesit_profil.py ile aynı)
           [--sade]  (sade biçim, kullanıcının isteği 18 Aralık: sürücü üçgenleri, kutu / bıyık, tek tek dairelerin
           çizgi ve noktaları yok; her sırada sıfırdan ortancaya saydam yeşil çubuk; 0'ın üstünde "Sürücü bu saniyede
-          bastı" (fazladanda "Claude noktası bu saniyede"); yalnız dairenin işaretiyle eşleşen Claude noktası, turuncu
-          yıldız (yani yalnız doğru grafiğinde); dosya adı ..._sade.png)
+          bastı" (fazladanda "Claude noktası bu saniyede"); yalnız dairenin kendi Claude noktası, turuncu yıldız (doğruda
+          işaretle eşleşen, fazladanda dairenin merkezi, kaçırılanda yok); dosya adı ..._sade.png)
 Gerekir: matplotlib (algoritma/ yalnız standart kütüphane kullanır; bu betik yalnız çizim içindir).
 """
 
@@ -99,7 +99,7 @@ def oku(klasor):
                 olaylar.append(dict(a, sinif="kacirilan"))
         for b in cl:
             if ("claude", b["kayit_no"], round(b["t_s"], 3)) in eslesmeyen:
-                olaylar.append(dict(b, sinif="fazladan"))
+                olaylar.append(dict(b, sinif="fazladan", es_claude_t=round(b["t_s"], 3)))  # yıldızı kendisi
     return gps, isaretler, noktalar, olaylar, yon
 
 
@@ -115,7 +115,8 @@ def sira_konumu(zamanlar, k0, t):
 
 def daire(olay, gps, isaretler, noktalar):
     """Bir olayın dairesi: GPS noktaları [(sıra, dikey_tepe, mesafe, uzun_aralik)], sürücü işaretleri ve Claude
-    noktaları [(sıra konumu, tepe, dairenin işaretiyle eşleşen mi)]."""
+    noktaları [(sıra konumu, tepe, dairenin kendi Claude noktası mı)]. Kendi Claude noktası: doğruda işaretle eşleşen,
+    fazladanda dairenin merkezi; kaçırılanda yok."""
     iz = gps[olay["kayit_no"]]
     zamanlar = [g["t"] for g in iz]
     k0 = bisect.bisect_right(zamanlar, olay["t_s"])  # olay anından sonraki ilk GPS noktası
@@ -192,7 +193,7 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
                        clip_on=False)
     for _, _, cl, kes in kayitlar:
         for x, y, eslesik in cl:
-            if sade:  # yalnız dairenin işaretiyle eşleşen; yeşil çubuklarla karışmasın diye turuncu
+            if sade:  # yalnız dairenin kendi Claude noktası; yeşil çubuklarla karışmasın diye turuncu
                 if not eslesik:
                     continue
                 ax.scatter([x], [y], marker="*", s=70, color=TURUNCU, edgecolor="#8a3a10", linewidth=0.5, alpha=0.9,
@@ -232,7 +233,8 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
                         label="O sıradaki GPS noktalarının ortancası (en az 3 nokta olan sıralarda)")]
         if any(e for _, _, cl, _ in kayitlar for *_, e in cl):
             ogeler.append(Line2D([], [], color=TURUNCU, marker="*", linestyle="none", markersize=9,
-                                 markeredgecolor="#8a3a10", label="İşaretle eşleşen Claude noktası (kendi tepe ivmesi)"))
+                                 markeredgecolor="#8a3a10", label=("Dairenin merkezindeki Claude noktası" if sinif ==
+                                 "fazladan" else "İşaretle eşleşen Claude noktası") + " (kendi tepe ivmesi)"))
         ogeler.append(Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²"))
     else:
         ogeler = [Line2D([], [], color=MAVI, marker="o", markersize=3, linewidth=0.8, alpha=0.6,

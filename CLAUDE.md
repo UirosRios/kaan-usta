@@ -109,7 +109,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   zikzak çizdi (yorum: hata, darbenin zeminden ayırt edilebilirliğiyle açıklanıyor). Kullanıcı kararları: üçgenler,
   kutu / bıyık ve tek tek dairelerin mavi çizgi / noktaları çıktı; her sırada sıfırdan ortancaya saydam yeşil çubuk;
   0'ın üstünde "Sürücü bu saniyede bastı" (fazladanda "Claude noktası bu saniyede"); yıldız yalnız dairenin işaretiyle
-  eşleşen Claude noktası (turuncu; doğru 63, kaçırılan ve fazladanda tanım gereği yok; yıldız yüksekliği içinde olduğu
+  eşleşen Claude noktası (turuncu; doğru 63; fazladanda dairenin merkezi, 37, kullanıcı istedi; kaçırılanda yok; yıldız yüksekliği içinde olduğu
   GPS noktasının değeriyle aynı, en çok 0,4 m/s² fark). `tampon_grafikleri.py --sade` →
   `tampon_10m_{1_dogru,2_kacirilan,3_fazladan}_sade.png`. Eski grafikler bayt bayt aynı. Beş kesit sürümü yok (`--sade`
   `--kesit` ile reddedilir: yeşil çubuk kesit renkleriyle karışır).
