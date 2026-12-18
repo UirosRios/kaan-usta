@@ -18,7 +18,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Claude'un analizi `veri/test/claude_analizi_20261201-02.md`; gösterim dosyaları `veri/test/birlesik/` (`_claude_birlesik`:
   yalnız Claude katmanları; `_birlesik`: + güzergâh / GPS). Tam ham birleşik (22 MB) yalnız sohbette verildi
   (`python3 algoritma/birlestir.py <çıktı> <ham1> <ham2> --sensor`).
-- **Bekleyen (18 Aralık):** insan dosyaları geldi (zip: iki `_insan.gpkg` + QGIS projesi + ham / Claude; ham ve birleşik
+- **18 Aralık (insan dosyaları ve karşılaştırma):** insan dosyaları geldi (zip: iki `_insan.gpkg` + QGIS projesi + ham / Claude; ham ve birleşik
   Claude depodakiyle bayt bayt aynı). Denetlendi (karşılaştırma yapılmadan): 79 + 19 = 98 işaret, hepsi `kumanda`, konumsuz yok,
   konum kuralına en büyük fark 0,4 mm, 31/31 geçiş puanlı. **Kullanıcı: Gemini işleri yok sayılır; karşılaştırmayı kullanıcı ve
   arkadaşı QGIS'te yapacak, Claude kendi karşılaştırmasını (`karsilastir.py`) EN SON yapar** (o zamana kadar test sonucu
@@ -76,8 +76,15 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   kuralı testte 15 m'de iki grupta çift sayısını doğru ama toplamı büyük buldu (kare grup; tek geçen numarası uzun satırda
   olan grup) → rehbere 4. basamak eklendi (≥ 4 satırlı grupta aynı sayıda çift veren seçenekleri karşılaştır). İşlem aracı
   alan hesaplayıcısında `@row_number` 0'dan başlar (öznitelik tablosundakinde 1) → rehbere not. Gemini'nin hocaya giden
-  %82 / %73,5'i yerine kararlaştırılan yöntemle %63 / %64 (kullanıcıya söylendi). Bekleyen: `karsilastir.py veri/test`
-  resmî raporu (şans düzeyi dahil) ve birleşik dosyanın yeniden üretimi (kullanıcıya soruldu).
+  %82 / %73,5'i yerine kararlaştırılan yöntemle %63 / %64 (kullanıcıya söylendi).
+  **Resmî rapor çalıştırıldı (18 Aralık, kullanıcı "Raporu çalıştır" dedi; commit `23f5ef2`):** `karsilastir.py` dondurmadan
+  beri değişmedi, donmuş kod farkı boş, 50 sınama + `ayar.py --denetle` geçti, depo `--unshallow` edildi, bekçiler geçti.
+  `veri/test/karsilastirma_raporu.md` + gün klasörlerinde `_karsilastirma.gpkg`. Sayılar QGIS ile aynı. **Şans düzeyi:**
+  10 m'de beklenen 34,7 (%35), düzeltilmiş duyarlılık %45, p 0,001; 5 m %21 / %48; 15 m %46 / %40. Basış − darbe ortanca
+  0,59 sn (%68 ≤ 0,83 sn; uzun kuyruk, %90 4,9 sn). Ek analizler `veri/test/ek_analizler_20261201-02.md` (A programla da
+  aynı). `veri/test/birlesik/..._birlesik.gpkg` sürücü + karşılaştırma katmanlarıyla yeniden üretildi (QGIS 4.2.3'te açıldı).
+  Geliştirmeyle kıyas (iyimser, ayar verisi): duyarlılık %82 → %64, kesinlik %68 → %63, puan tam uyum %53 → %32.
+  Açık kalan: Adım 10 (hocanın tampon isteği; üç seçim hocayla teyit edilmedi), hocaya giden Gemini sayılarının düzeltilmesi.
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
