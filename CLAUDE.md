@@ -84,7 +84,16 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   0,59 sn (%68 ≤ 0,83 sn; uzun kuyruk, %90 4,9 sn). Ek analizler `veri/test/ek_analizler_20261201-02.md` (A programla da
   aynı). `veri/test/birlesik/..._birlesik.gpkg` sürücü + karşılaştırma katmanlarıyla yeniden üretildi (QGIS 4.2.3'te açıldı).
   Geliştirmeyle kıyas (iyimser, ayar verisi): duyarlılık %82 → %64, kesinlik %68 → %63, puan tam uyum %53 → %32.
-  Açık kalan: Adım 10 (hocanın tampon isteği; üç seçim hocayla teyit edilmedi), hocaya giden Gemini sayılarının düzeltilmesi.
+  Açık kalan: hocaya giden Gemini sayılarının düzeltilmesi.
+  **10 m daire grafikleri (18 Aralık; rehberin Adım 10'u yerine, kullanıcıyla netleştirildi; commit `bce90a4`):**
+  `analiz/tampon_grafikleri.py` → `veri/test/grafikler/tampon_10m_{1_dogru,2_kacirilan,3_fazladan}.png` + `tampon_10m_veri.csv`.
+  Kararlar (kullanıcı): üç grafik (doğru 63 işaret, kaçırılan 35 işaret, fazladan 37 Claude noktası; "yanlış" = kaçırılan);
+  daire doğru / kaçırılanda sürücü işaretinin, fazladanda Claude noktasının çevresinde, yalnız aynı geçiş; dikey eksen
+  `dikey_tepe`, yatay eksen GPS sırası (0 = olay anından sonraki ilk GPS noktası); ham sinyal YOK; her dairenin noktaları
+  ince çizgi + sıra başına kutu grafiği; sürücü işaretleri üst kenarda (yalnız yer), Claude noktaları kendi `tepe_ms2`
+  yüksekliğinde yıldız; 30 m/s² kesikli çizgi; üç grafikte ortak eksen (sıra −12..+9, 0-90 m/s²); grafiklerde "olay"
+  kelimesi yok (işaret / Claude noktası). QGIS projesine konmadı; harita yakın planları şimdilik istenmiyor.
+  Sistem matplotlib'i bu oturumda bozuktu (apt QGIS kurulumundan sonra); oturum klasöründe venv + `pip install matplotlib`.
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
