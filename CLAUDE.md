@@ -13,7 +13,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Ayrıntı: "Tez tasarımı" altındaki "Algoritma 1.0" paragrafı ve `algoritma/README.md`.
 - **Geliştirme verisi:** `veri/gelistirme/20261125` (deneme) + `20261128` (Moda, 5 sokak × 3 geçiş). Raporlar depoda:
   `veri/gelistirme/ayar_raporu.md`, `karsilastirma_raporu.md`.
-- **İlk test gecesi (1-2 Aralık):** `veri/test/20261201` + `20261202` (31 geçiş, 18 sokak K11-K31). Ham + Claude dosyaları ve
+- **İlk test gecesi (1-2 Aralık):** `veri/test/20261201` + `20261202` (31 geçiş, 17 kesit K11-K31; K14 ve K28 aynı caddenin iki parçası; `ON_KAYIT.md`'deki "18" yanlış). Ham + Claude dosyaları ve
   `veri/test/ON_KAYIT.md` (önceden bildirilen ek analizler) GitHub'da mühürlü (commit `cceb8e8`, 1 Aralık 21:31 UTC).
   Claude'un analizi `veri/test/claude_analizi_20261201-02.md`; gösterim dosyaları `veri/test/birlesik/` (`_claude_birlesik`:
   yalnız Claude katmanları; `_birlesik`: + güzergâh / GPS). Tam ham birleşik (22 MB) yalnız sohbette verildi
@@ -23,6 +23,12 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   ve gönderim (ham/Claude ile aynı commit'e girmesin), `python3 algoritma/karsilastir.py veri/test` (eşik esik.json'dan, mühür ve
   sıra denetimi kendiliğinden), sonra `ON_KAYIT.md`'deki iki ek analiz (K11/K16/K17 hariç; geliştirme izine 15 m yakın noktalar
   hariç; bunlar için betik yok, yazılacak) ve birleşik dosyayı insan + karşılaştırma katmanlarıyla yeniden üret.
+- **Arkadaşın Gemini analizi (PDF 17 Aralık; Claude 18 Aralık'ta denetledi, rapor yalnız sohbette):** QGIS "Distance to
+  nearest hub" ile 98 insan işareti ↔ 100 Claude noktası; 82 TP / 18 FP / 26 FN, kesinlik %82, duyarlılık %73,5 bildirildi ve
+  hocaya gönderildi. Sayıların çoğu gerçek veriyle tutuyor (koordinat, hız, tepe, güven) ama yöntem kararlaştırılandan farklı:
+  geçiş ayırmıyor (İ#39 K20 dönüş ↔ C#49 K20 gidiş; İ#20 K15 ↔ C#39 K19), bire bir değil (bire birde kesinlik en fazla %72),
+  şans düzeyi yok (bu yöntemle rastgele işaretler 10 m'de ~%50 alır), HubDist'i "GPS hatası" sanıyor, güveni olasılık sanıp
+  0,55'e çekmeyi öneriyor (testle ayar; doğru 82 → 60). Kullanıcıya önerildi: insan dosyalarını gönder, `karsilastir.py`.
 - **Sürücü körlüğü artık yok:** kullanıcı geliştirme sonuçlarını (gecikme 0,75 sn, şans düzeyi vb.) 1 Aralık'ta gördü. Yeni test
   sürüşü yapılırsa bunu sınır olarak yaz.
 - **Hocaya sayfalar** (aşağıda "Kullanıcı ve çalışma tercihleri"): Sistem Özeti, Veri Sözlüğü, Algoritma (7 Aralık; "Basitçe"
@@ -469,7 +475,7 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
   ayrı olmalı. **Durum (30 Kasım):** algoritma 1.0 donduruldu (bkz. Sürüş protokolü); kullanıcı test sürüşünden sonra
   YALNIZ ham dosyayı gönderecek → donmuş kodu kanıtla, `veri/test/<gün>/`'e koy, `uret.py`, ham + Claude dosyasını yoluyla
   ekleyip gönder, sonra insan dosyasını iste, karşılaştır; geliştirme raporunu ondan sonra paylaş.
-  **1 Aralık:** ilk test gecesi geldi (`veri/test/20261201` 25 kayıt + `20261202` 6 kayıt, gece yarısı bölündü; 18 kesit
+  **1 Aralık:** ilk test gecesi geldi (`veri/test/20261201` 25 kayıt + `20261202` 6 kayıt, gece yarısı bölündü; 17 kesit
   K11-K31, K11/K16/K19 tek geçiş). Donmuş kod kanıtlandı, Claude dosyaları üretilip ham + Claude + `ON_KAYIT.md` (ek analiz
   kuralları: K11/K16/K17 hariç; geliştirme izine 15 m yakın noktalar hariç) insan dosyalarından ÖNCE gönderildi. Gösterim
   için birleşik dosya `veri/test/birlesik/` (`algoritma/birlestir.py`, kullanıcı istedi). İnsan dosyaları gelince:
