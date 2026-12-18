@@ -22,6 +22,8 @@ Kullanım: python3 analiz/tampon_grafikleri.py [veri/test] [--cikti veri/test/gr
           çizgi ve noktaları yok; her sırada sıfırdan ortancaya saydam yeşil çubuk; 0'ın üstünde "Sürücü bu saniyede
           bastı" (fazladanda "Claude noktası bu saniyede"); yalnız dairenin kendi Claude noktası, turuncu yıldız (doğruda
           işaretle eşleşen, fazladanda dairenin merkezi, kaçırılanda yok); dosya adı ..._sade.png)
+          [--karsilastirma]  (üç grubun sıra başına ortancası tek grafikte, üç çizgi; tampon_10m_karsilastirma.png +
+          tampon_10m_karsilastirma_ortanca.csv)
 Gerekir: matplotlib (algoritma/ yalnız standart kütüphane kullanır; bu betik yalnız çizim içindir).
 """
 
@@ -264,6 +266,76 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
     plt.close(fig)
 
 
+def ortancalar(kayitlar):
+    """Her sıra için (sıra, nokta sayısı, ortanca); yalnız en az 3 noktalı sıralar (çubuklarla aynı kural)."""
+    deger = {}
+    for nk, *_ in kayitlar:
+        for s, v, *_ in nk:
+            deger.setdefault(s, []).append(v)
+    return [(s, len(v), statistics.median(v)) for s, v in sorted(deger.items()) if len(v) >= 3]
+
+
+# Karşılaştırma grafiği: grup -> (ad, renk, işaret biçimi); renkler dataviz başvuru paletinin ilk üç yuvası, sırayla.
+# Biçim ikinci kodlama: doğru daire, kaçırılan üçgen (sürücü işareti), fazladan yıldız (Claude noktası).
+KARSILASTIRMA = {"dogru": ("Doğru eşleşen", MAVI, "o"), "kacirilan": ("Kaçırılan", TURUNCU, "^"),
+                 "fazladan": ("Fazladan", CAMGOBEGI, "*")}
+
+
+def ciz_karsilastirma(veri, yol):
+    """Üç grubun sıra başına ortancası tek grafikte (çizgi); kullanıcının isteği 18 Aralık."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": IKINCIL,
+                         "axes.labelcolor": METIN, "xtick.color": IKINCIL, "ytick.color": IKINCIL})
+    fig, ax = plt.subplots(figsize=(8.0, 5.2), dpi=300)
+    dizi = {g: ortancalar(veri[g]) for g in KARSILASTIRMA}
+    tum_s = [s for d in dizi.values() for s, _, _ in d]
+    xlim = (min(tum_s) - 0.6, max(tum_s) + 0.6)
+    ylim = (0, 10 * (int(max(m for d in dizi.values() for *_, m in d) // 10) + 2))
+    ax.axhline(DARBE_ESIGI, color=IKINCIL, linestyle=(0, (4, 3)), linewidth=1.0, zorder=1)
+    ax.text(xlim[0] + 0.1, DARBE_ESIGI + 0.6, "Algoritmanın darbe eşiği (30 m/s²)", ha="left", va="bottom",
+            fontsize=7.5, color=IKINCIL)
+    for g, (ad, renk, bicim) in KARSILASTIRMA.items():
+        xs = [s for s, _, _ in dizi[g]]
+        ys = [m for *_, m in dizi[g]]
+        sayi = len(veri[g])
+        etiket = f"{ad} ({sayi} {'Claude noktası' if g == 'fazladan' else 'işaret'})"
+        ax.plot(xs, ys, color=renk, linewidth=2.0, zorder=3, label=etiket, marker=bicim,
+                markersize=8 if bicim == "*" else 5.5, markeredgecolor="white", markeredgewidth=0.8)
+    ax.annotate("0: sürücünün bastığı saniye\n(fazladanda Claude noktasının saniyesi)", xy=(0, ylim[1]),
+                xytext=(0, ylim[1] + 0.085 * (ylim[1] - ylim[0])), ha="center", va="bottom", fontsize=7.5,
+                color=METIN, weight="bold", annotation_clip=False,
+                arrowprops=dict(arrowstyle="-|>", color=METIN, linewidth=1.0, shrinkA=1, shrinkB=0))
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+    ticks = list(range(round(xlim[0] + 0.6), round(xlim[1] - 0.6) + 1))
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f"{t:+d}".replace("+0", "0").replace("-", "−") for t in ticks], fontsize=7.5)
+    ax.set_yticks(range(0, int(ylim[1]) + 1, 10))
+    ax.grid(axis="y", color=IZGARA, linewidth=0.6, zorder=0)
+    for k in ("top", "right"):
+        ax.spines[k].set_visible(False)
+    ax.set_xlabel("GPS noktası sırası (0 = işaretten ya da Claude noktasından sonraki ilk GPS noktası)", fontsize=8.5)
+    ax.set_ylabel("O sıradaki GPS noktalarının ortancası, dikey_tepe (m/s²)", fontsize=8.5)
+    fig.text(0.07, 0.965, "Doğru, kaçırılan ve fazladan: 10 m'lik dairelerde sıra başına ortanca sarsıntı",
+             fontsize=11.5, color=METIN, weight="bold", ha="left")
+    fig.text(0.07, 0.928, "Yalnız aynı geçişin GPS noktaları · test gecesi 1-2 Aralık 2026, 10 m eşiği · "
+             "keşif amaçlı, ön kayıtta yok", fontsize=8, color=IKINCIL, ha="left")
+    ax.legend(loc="upper left", frameon=False, fontsize=8, handlelength=2.6)
+    fig.text(0.07, 0.018, "Her nokta, o gruptaki dairelerin o sıradaki GPS noktalarının ortancasıdır (en az 3 nokta "
+             "olan sıralarda; ayrı grafiklerdeki yeşil\nçubuklarla aynı değerler). Uçlardaki noktalar az daireye "
+             "dayanır (doğruda +4: 3 nokta). Doğru ve kaçırılanda daire sürücü işaretinin, fazladanda\nClaude "
+             "noktasının çevresindedir. Sürücü darbeden ortanca 0,6 sn sonra bastığı için doğru ve kaçırılanda darbe "
+             "0 ya da −1'de, fazladanda\n(Claude noktası darbe anında) 0'da görünür.",
+             fontsize=6.8, color=IKINCIL, ha="left", linespacing=1.35)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.80, bottom=0.2)
+    fig.savefig(yol, dpi=300, facecolor="white")
+    plt.close(fig)
+    return dizi
+
+
 def main():
     ap = argparse.ArgumentParser(description="10 m daire içindeki GPS noktalarının dikey tepe ivmesi (üç grup).")
     ap.add_argument("klasor", nargs="?", default="veri/test")
@@ -273,7 +345,12 @@ def main():
     ap.add_argument("--yon", choices=["gidis", "donus"], help="yalnız bu yöndeki geçişler")
     ap.add_argument("--sade", action="store_true",
                     help="sade biçim: üçgen ve kutu yok, sıfırdan ortancaya yeşil çubuk, 0'da işaret (dosya adı _sade)")
+    ap.add_argument("--karsilastirma", action="store_true",
+                    help="yalnız üç grubun sıra başına ortancasını tek grafikte çiz (tampon_10m_karsilastirma.png + "
+                         "_ortanca.csv); bütün kesitler")
     a = ap.parse_args()
+    if a.karsilastirma and (a.kesit or a.yon or a.sade):
+        sys.exit("HATA: --karsilastirma yalnız tek başına (bütün kesitler)")
     if a.sade and a.kesit:
         sys.exit("HATA: --sade şimdilik yalnız bütün kesitler için (yeşil çubuk kesit renkleriyle karışır)")
     if a.kesit and len(a.kesit) > len(KESIT_RENKLERI):
@@ -305,6 +382,15 @@ def main():
         kapsam = (f"{len(a.kesit)} kesit" if a.kesit else "bütün kesitler") + \
             (f", {YON_ADI[a.yon]} geçişleri" if a.yon else "")
         ek = ("_" + "_".join(a.kesit) if a.kesit else "") + ("_" + a.yon if a.yon else "")
+    if a.karsilastirma:
+        yol = os.path.join(cikti, "tampon_10m_karsilastirma.png")
+        dizi = ciz_karsilastirma(veri, yol)
+        with open(os.path.join(cikti, "tampon_10m_karsilastirma_ortanca.csv"), "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["grup", "sira", "nokta_sayisi", "ortanca_dikey_tepe"])
+            w.writerows([g, s, n, round(m, 2)] for g, d in dizi.items() for s, n, m in d)
+        print(f"  -> {yol}")
+        return
     for sira, s in enumerate(GRUPLAR, 1):
         nok = sum(len(k[0]) for k in veri[s])
         print(f"{s}: {len(veri[s])} daire, {nok} GPS noktası, sürücü işareti {sum(len(k[1]) for k in veri[s])}, "

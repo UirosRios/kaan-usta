@@ -113,6 +113,12 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   GPS noktasının değeriyle aynı, en çok 0,4 m/s² fark). `tampon_grafikleri.py --sade` →
   `tampon_10m_{1_dogru,2_kacirilan,3_fazladan}_sade.png`. Eski grafikler bayt bayt aynı. Beş kesit sürümü yok (`--sade`
   `--kesit` ile reddedilir: yeşil çubuk kesit renkleriyle karışır).
+  **Karşılaştırma grafiği (18 Aralık, kullanıcı "önerini çiz"):** `tampon_grafikleri.py --karsilastirma` →
+  `tampon_10m_karsilastirma.png` + `_ortanca.csv`: üç grubun sıra başına ortancası tek grafikte üç çizgi (doğru mavi
+  daire, kaçırılan turuncu üçgen, fazladan yeşil yıldız; y 0-50, x −10..+4; keşif, ön kayıtta yok). Ortanca −2 / −1 / 0 /
+  +1: doğru 22,5 / 37,1 / 38,1 / 28,2; kaçırılan 28,1 / 33,3 / 34,1 / 29,3; fazladan 23,1 / 24,0 / 38,2 / 28,0.
+  Fazladanın sivriliği kısmen tanımdan (merkez darbe anı, doğru / kaçırılanda basış). Önerilip çizilmeyen: kaçırılanlara
+  üçgen (basış saniyesi ile öncekinin büyüğü; 35'in 27'si ≥ 30), "Claude neden kaçırdı" incelemesi, tepe belirginliği.
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
