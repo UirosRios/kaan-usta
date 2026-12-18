@@ -125,6 +125,11 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   daha serti; 0'da yalnız olay noktaları; 0 sütunu gri bant). Ortanca −1 / 0 / +1: doğru 29,3 / 46,2 / 29,8; kaçırılan
   30,6 / 38,0 / 30,0; fazladan 24,0 / 38,2 / 28,0; sıradan noktalar 20,5 / 22,8 / 20,5. Doğruda 1 dairede olay noktası
   10 m dışında (0'da 62). İlk karşılaştırma grafiği aynı kaldı.
+  **Sürücünün açıklaması (18 Aralık, Paint çizimi):** kaçırılan = geniş, yumuşak çökük (vücut aşağı iner, sürücü basar;
+  ani tepe yok, algoritma bulmaz); fazladan = dar, keskin çatlak (ani tepe, algoritma bulur; vücut etkilenmez, sürücü
+  basmaz). Şema: `analiz/sema_kacirilan_fazladan.py` → `veri/test/grafikler/sema_kacirilan_fazladan.png` (ölçüm değil).
+  Veriyle sınanmadı: kaçırılanların yalnız 8 / 35'inde basış saniyesi ve öncesinde ≥ 30 tepe yok (açıklamaya uyan);
+  27'sinde ≥ 30 tepe var ama 10 m içinde Claude noktası yok (başka neden: taban oranı, 10 m dışı, başka işaretle eşleşme).
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.

@@ -1,0 +1,146 @@
+"""Şematik çizim: neden kaçırılan, neden fazladan (sürücünün açıklaması, 18 Aralık 2026).
+
+Kullanıcının elle (Paint) çizdiği iki yol kesitinin temiz hâli. Ölçüm değil, şema:
+  - kaçırılan: geniş, yumuşak çökük; sürücünün bütün vücudu aşağı iner, sürücü hisseder ve basar; ani değişim olmadığı
+    için ivmede keskin tepe yok, algoritma (tepe >= 30 m/s²) bulmaz,
+  - fazladan: dar, keskin çatlak / ek yeri; ani değişim ivmede keskin tepe yapar, algoritma nokta koyar; vücut
+    etkilenmediği için sürücü fark etmez, basmaz.
+Renkler karşılaştırma grafiğiyle aynı (kaçırılan turuncu, fazladan yeşil). Bu açıklama veriyle sınanmadı.
+
+Kullanım: python3 analiz/sema_kacirilan_fazladan.py [çıktı.png]  (varsayılan veri/test/grafikler/sema_kacirilan_fazladan.png)
+Gerekir: matplotlib.
+"""
+
+import math
+import os
+import sys
+
+TURUNCU, CAMGOBEGI, MAVI = "#f47230", "#00b894", "#257de0"
+METIN, IKINCIL, IZGARA, ZEMIN = "#191919", "#666666", "#e6e6e6", "#d9d9d9"
+ESIK = 30.0
+
+
+def genis_cukur(x, merkez=5.0, yari=1.3, derin=0.32):
+    """Geniş, yumuşak çökük (kosinüs penceresi)."""
+    u = abs(x - merkez)
+    return -derin * 0.5 * (1 + math.cos(math.pi * u / yari)) if u < yari else 0.0
+
+
+def dar_cukur(x, merkez=5.0, yari=0.07, derin=0.32, kenar=0.02):
+    """Dar, keskin çatlak: dik kenarlı yamuk."""
+    u = abs(x - merkez)
+    if u <= yari:
+        return -derin
+    if u <= yari + kenar:
+        return -derin * (1 - (u - yari) / kenar)
+    return 0.0
+
+
+def taban(x):
+    """Sabit, küçük taban titreşimi (şema; rastgele değil)."""
+    return 2.2 + 0.9 * math.sin(7.3 * x) + 0.6 * math.sin(17.1 * x + 1.0)
+
+
+def ciz(yol):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Ellipse, FancyArrowPatch
+
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
+    fig = plt.figure(figsize=(8.0, 6.4), dpi=300)
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], left=0.05, right=0.97, top=0.82, bottom=0.17,
+                          hspace=0.72, wspace=0.12)
+    cizer = fig.canvas.get_renderer()
+    xs = [i / 400 * 10 for i in range(401)]
+    satirlar = [
+        ("Kaçırılan", "Geniş, yumuşak çökük", TURUNCU, genis_cukur, True,
+         lambda x: taban(x) + 13.0 * math.exp(-((x - 5.0) / 0.95) ** 2),
+         "Vücut da aşağı iner", "Ani değişim yok:\ntepe eşiğin altında",
+         ("Sürücü", "hisseder, basar", True), ("Algoritma", "keskin tepe yok, bulmaz", False)),
+        ("Fazladan", "Dar, keskin çatlak / ek yeri", CAMGOBEGI, dar_cukur, False,
+         lambda x: taban(x) + 44.0 * math.exp(-((x - 5.0) / 0.06) ** 2),
+         "Vücut etkilenmez", "Ani değişim:\ntepe eşiği aşar",
+         ("Sürücü", "fark etmez, basmaz", False), ("Algoritma", "keskin tepeyi görür, nokta koyar", True)),
+    ]
+    for r, (ad, tur, renk, cukur, govde_iner, ivme, govde_yazi, ivme_yazi, surucu, algoritma) in enumerate(satirlar):
+        # Sol: yol, yandan görünüş (dikey ölçek abartılı)
+        ax = fig.add_subplot(gs[r, 0])
+        ys = [cukur(x) for x in xs]
+        ax.fill_between(xs, ys, -0.75, color=ZEMIN, linewidth=0, zorder=1)
+        ax.plot(xs, ys, color=METIN, linewidth=2.6, solid_capstyle="round", zorder=3)
+        # Teker ve gidiş yönü
+        kutu = ax.get_position()  # tekerin yuvarlak görünmesi için eksenlerin en / boy oranı
+        r_in = 0.13
+        ax.add_patch(Ellipse((1.6, r_in * 2.2 / (kutu.height * fig.get_figheight())), 2 * r_in * 10 / (kutu.width * fig.get_figwidth()),
+                             2 * r_in * 2.2 / (kutu.height * fig.get_figheight()), facecolor="white", edgecolor=METIN,
+                             linewidth=1.4, zorder=4))
+        ax.add_patch(FancyArrowPatch((2.05, 0.2), (2.95, 0.2), arrowstyle="-|>", mutation_scale=10, color=IKINCIL,
+                                     linewidth=1.0, zorder=4))
+        ax.text(2.5, 0.3, "gidiş", ha="center", va="bottom", fontsize=7, color=IKINCIL)
+        # Sürücünün vücudu (kesikli): geniş çöküğü izler, dar çatlakta düz kalır
+        gy = [1.05 + (0.85 * cukur(x) if govde_iner else 0.0) for x in xs]
+        ax.plot(xs, gy, color=MAVI, linewidth=1.6, linestyle=(0, (4, 2.5)), zorder=3)
+        ax.text(9.95, 1.12, "Sürücünün vücudu", ha="right", va="bottom", fontsize=7, color=MAVI)
+        ax.annotate(govde_yazi, xy=(5.0, gy[200]), xytext=(6.9, 0.62 if govde_iner else 0.62), fontsize=7.5,
+                    color=METIN, ha="left", va="center",
+                    arrowprops=dict(arrowstyle="-", color=IKINCIL, linewidth=0.7, shrinkA=2, shrinkB=2))
+        ax.set_xlim(0, 10)
+        ax.set_ylim(-0.75, 1.45)
+        ax.axis("off")
+        ust = ax.get_position().y1 + 0.03
+        baslik = fig.text(0.05, ust, ad, fontsize=12, weight="bold", color=renk, ha="left", va="baseline")
+        sag = fig.transFigure.inverted().transform(baslik.get_window_extent(cizer))[1][0]
+        fig.text(sag + 0.012, ust, tur, fontsize=9, color=METIN, ha="left", va="baseline")
+        ax.text(0.1, -0.68, "yol, yandan görünüş (dikey ölçek abartılı)", fontsize=6.5, color=IKINCIL, ha="left",
+                va="bottom", zorder=2)
+        # Sağ: telefonun ölçtüğü sarsıntı (şema)
+        bx = fig.add_subplot(gs[r, 1])
+        iv = [max(0.0, ivme(x)) for x in xs]
+        bx.fill_between(xs, iv, 0, color=renk, alpha=0.25, linewidth=0, zorder=2)
+        bx.plot(xs, iv, color=renk, linewidth=1.6, zorder=3)
+        bx.axhline(ESIK, color=IKINCIL, linestyle=(0, (4, 3)), linewidth=1.0, zorder=1)
+        bx.text(0.15, ESIK + 1.5, "darbe eşiği (30 m/s²)", fontsize=6.8, color=IKINCIL, ha="left", va="bottom")
+        bx.set_title("Telefonun ölçtüğü dikey sarsıntı", fontsize=7.5, color=IKINCIL, loc="left", pad=4)
+        bx.text(5.55 if govde_iner else 5.35, 22 if govde_iner else 40, ivme_yazi, fontsize=7.5, color=METIN,
+                ha="left", va="center")
+        bx.set_xlim(0, 10)
+        bx.set_ylim(0, 55)
+        bx.set_xticks([])
+        bx.set_yticks([])
+        for k in ("top", "right"):
+            bx.spines[k].set_visible(False)
+        for k in ("left", "bottom"):
+            bx.spines[k].set_color(IKINCIL)
+        bx.set_xlabel("zaman", fontsize=7.5, color=IKINCIL, labelpad=2)
+        bx.set_ylabel("sarsıntı", fontsize=7.5, color=IKINCIL, labelpad=2)
+        # Alt satır: kim ne yapar
+        y = ax.get_position().y0 - 0.05
+        x0 = 0.07
+        for kim, ne, var in (surucu, algoritma):
+            isaret, irenk = ("✓", "#1a7f37") if var else ("✗", "#b42318")
+            fig.text(x0, y, isaret, fontsize=12, weight="bold", color=irenk, ha="left", va="center")
+            fig.text(x0 + 0.028, y, f"{kim}: ", fontsize=8.5, weight="bold", color=METIN, ha="left", va="center")
+            fig.text(x0 + 0.028 + (0.072 if kim == "Sürücü" else 0.098), y, ne, fontsize=8.5, color=METIN, ha="left",
+                     va="center")
+            x0 += 0.44
+    fig.text(0.05, 0.955, "Neden kaçırılan, neden fazladan? Sürücünün açıklaması", fontsize=12.5, weight="bold",
+             color=METIN, ha="left")
+    fig.text(0.05, 0.922, "Şematik çizim, ölçüm değil · test gecesi 1-2 Aralık 2026 sonrası, 18 Aralık", fontsize=8,
+             color=IKINCIL, ha="left")
+    fig.text(0.05, 0.018, "Sürücü bütün vücudunun aşağı indiğini hissedince basar; algoritma yalnız ani (keskin) "
+             "değişimi, yani 30 m/s²'yi aşan ve çevresinden belirgin\nayrılan tepeyi sayar. Bu açıklama veriyle henüz "
+             "sınanmadı.", fontsize=6.8, color=IKINCIL, ha="left", linespacing=1.35)
+    fig.savefig(yol, dpi=300, facecolor="white")
+    plt.close(fig)
+
+
+def main():
+    yol = sys.argv[1] if len(sys.argv) > 1 else os.path.join("veri", "test", "grafikler", "sema_kacirilan_fazladan.png")
+    os.makedirs(os.path.dirname(yol) or ".", exist_ok=True)
+    ciz(yol)
+    print(f"-> {yol}")
+
+
+if __name__ == "__main__":
+    main()
