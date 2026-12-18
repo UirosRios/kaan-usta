@@ -1,0 +1,236 @@
+"""10 m daire içindeki GPS noktalarının dikey tepe ivmesi: doğru, kaçırılan ve fazladan için ayrı grafik.
+
+Hocanın isteği (18 Aralık 2026, kullanıcıyla netleştirildi). Test gecesi, 10 m eşiği; gruplar `karsilastir.py`'nin
+10 m sonucundan (`*_karsilastirma.gpkg`):
+  - doğru: eşleşen sürücü işaretleri; daire işaretin çevresinde,
+  - kaçırılan: eşleşmeyen sürücü işaretleri; daire işaretin çevresinde,
+  - fazladan: eşleşmeyen Claude noktaları; daire Claude noktasının çevresinde.
+Dairede yalnız olayın kendi geçişinin (`kayit_no`) GPS noktaları kullanılır; mesafe `ortak.mesafe_m` (programla aynı).
+
+Yatay eksen: GPS noktası sırası. 0 = olay anından (işaret ya da Claude noktası) sonraki ilk GPS noktası; öncekiler -1, -2,
+sonrakiler +1, +2. Her GPS noktasının `dikey_tepe` değeri, önceki GPS noktasından o noktaya kadarki sürenin (~1 sn) en
+büyük dikey sarsıntısıdır; olay anındaki sarsıntı bu yüzden 0 noktasında görünür.
+Dikey eksen: `dikey_tepe` (m/s²). Her olayın noktaları ince çizgiyle birleşir; her sıra numarasında kutu grafiği.
+Üstte: dairenin içindeki sürücü işaretleri (üst kenarda, yalnız yeri) ve Claude noktaları (kendi tepe ivmesinde).
+Kesikli çizgi: algoritmanın darbe eşiği (30 m/s²). Üç grafik aynı eksen aralığıyla çizilir.
+
+Kullanım: python3 analiz/tampon_grafikleri.py [veri/test] [--cikti veri/test/grafikler] [--grup dogru kacirilan fazladan]
+Gerekir: matplotlib (algoritma/ yalnız standart kütüphane kullanır; bu betik yalnız çizim içindir).
+"""
+
+import argparse
+import bisect
+import csv
+import glob
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "algoritma"))
+from ortak import ac, mesafe_m, nokta_oku, satirlar  # noqa: E402
+from okuma import claude_oku, insan_oku  # noqa: E402
+
+YARICAP_M = 10.0
+ESIK_M = 10.0
+DARBE_ESIGI = 30.0  # tespit.PARAMETRELER["tepe_ms2"]
+UZUN_ARALIK_S = 2.0  # önceki GPS noktasından bu kadar uzunsa değer daha uzun bir süreyi özetler
+
+GRUPLAR = {
+    "dogru": ("Doğru eşleşen işaretler", "sürücü işaretinin", "işaretten"),
+    "kacirilan": ("Kaçırılan işaretler", "sürücü işaretinin", "işaretten"),
+    "fazladan": ("Fazladan Claude noktaları", "Claude noktasının", "Claude noktasından"),
+}
+
+# Renkler: dataviz başvuru paletinin ilk üç kategorik yuvası (ışık modu) + metin mürekkepleri
+MAVI, TURUNCU, CAMGOBEGI = "#257de0", "#f47230", "#00b894"
+METIN, IKINCIL, IZGARA = "#191919", "#666666", "#e6e6e6"
+
+
+def oku(klasor):
+    """Gün klasörlerinden GPS noktaları, işaretler, Claude noktaları ve 10 m grupları."""
+    gps, isaretler, noktalar, olaylar = {}, [], [], []
+    for gun in sorted(glob.glob(os.path.join(klasor, "2*"))):
+        on = os.path.join(gun, "mikromobilite_" + os.path.basename(gun))
+        if not os.path.exists(on + "_karsilastirma.gpkg"):
+            continue
+        db = ac(on + "_ham.gpkg")
+        for r in satirlar(db, "gps_noktalari", ["geom", "kayit_no", "t_s", "dikey_tepe"], siralama="kayit_no, t_s, fid"):
+            enlem, boylam = nokta_oku(r["geom"])
+            gps.setdefault(r["kayit_no"], []).append({"t": r["t_s"], "enlem": enlem, "boylam": boylam,
+                                                      "dikey_tepe": r["dikey_tepe"]})
+        db.close()
+        isr, _ = insan_oku(on + "_insan.gpkg")
+        cl, _ = claude_oku(on + "_claude.gpkg")
+        isaretler += isr
+        noktalar += cl
+        db = ac(on + "_karsilastirma.gpkg")
+        eslesen = {(r["kayit_no"], round(r["insan_t_s"], 3)) for r in
+                   satirlar(db, "eslesmeler", ["kayit_no", "insan_t_s", "esik_m"]) if r["esik_m"] == ESIK_M}
+        eslesmeyen = [(r["taraf"], r["kayit_no"], round(r["t_s"], 3)) for r in
+                      satirlar(db, "eslesmeyenler", ["taraf", "kayit_no", "t_s", "esik_m"]) if r["esik_m"] == ESIK_M]
+        db.close()
+        for a in isr:
+            if a["enlem"] is None:
+                continue
+            k = (a["kayit_no"], round(a["t_s"], 3))
+            if k in eslesen:
+                olaylar.append(dict(a, sinif="dogru"))
+            elif ("insan", *k) in eslesmeyen:
+                olaylar.append(dict(a, sinif="kacirilan"))
+        for b in cl:
+            if ("claude", b["kayit_no"], round(b["t_s"], 3)) in eslesmeyen:
+                olaylar.append(dict(b, sinif="fazladan"))
+    return gps, isaretler, noktalar, olaylar
+
+
+def sira_konumu(zamanlar, k0, t):
+    """t anının GPS sırası eksenindeki yeri (iki GPS noktası arasında doğrusal)."""
+    j = bisect.bisect_right(zamanlar, t)
+    if j == 0:
+        return -k0 - 0.5
+    if j == len(zamanlar):
+        return (len(zamanlar) - 1 - k0) + 0.5
+    return (j - 1 - k0) + (t - zamanlar[j - 1]) / (zamanlar[j] - zamanlar[j - 1])
+
+
+def daire(olay, gps, isaretler, noktalar):
+    """Bir olayın dairesi: GPS noktaları [(sıra, dikey_tepe, mesafe, uzun_aralik)], sürücü ve Claude işaretleri."""
+    iz = gps[olay["kayit_no"]]
+    zamanlar = [g["t"] for g in iz]
+    k0 = bisect.bisect_right(zamanlar, olay["t_s"])  # olay anından sonraki ilk GPS noktası
+    noktalar_ = []
+    for i, g in enumerate(iz):
+        d = mesafe_m(olay["enlem"], olay["boylam"], g["enlem"], g["boylam"])
+        if d <= YARICAP_M and g["dikey_tepe"] is not None:
+            aralik = g["t"] - (iz[i - 1]["t"] if i > 0 else 0.0)
+            noktalar_.append((i - k0, g["dikey_tepe"], d, aralik > UZUN_ARALIK_S))
+    ic = lambda p: p["kayit_no"] == olay["kayit_no"] and \
+        mesafe_m(olay["enlem"], olay["boylam"], p["enlem"], p["boylam"]) <= YARICAP_M  # noqa: E731
+    surucu = [sira_konumu(zamanlar, k0, a["t_s"]) for a in isaretler if a["enlem"] is not None and ic(a)]
+    claude = [(sira_konumu(zamanlar, k0, b["t_s"]), b["tepe_ms2"]) for b in noktalar if ic(b)]
+    return noktalar_, surucu, claude
+
+
+def ciz(sinif, kayitlar, xlim, ylim, yol):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+
+    baslik, merkez, sifir = GRUPLAR[sinif]
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": IKINCIL,
+                         "axes.labelcolor": METIN, "xtick.color": IKINCIL, "ytick.color": IKINCIL})
+    fig, ax = plt.subplots(figsize=(8.0, 5.2), dpi=300)
+    rng = random.Random(1)
+    sira_degerleri = {}
+    uzun = 0
+    for nk, _, _ in kayitlar:
+        xs, ys = [], []
+        for s, v, _, u in sorted(nk):
+            x = s + rng.uniform(-0.09, 0.09)
+            xs.append(x)
+            ys.append(v)
+            sira_degerleri.setdefault(s, []).append(v)
+            if u:
+                uzun += 1
+                ax.scatter([x], [v], s=14, facecolor="white", edgecolor=MAVI, linewidth=0.8, zorder=3)
+        ax.plot(xs, ys, color=MAVI, alpha=0.22, linewidth=0.7, zorder=2)
+        ax.scatter(xs, ys, s=7, color=MAVI, alpha=0.55, linewidth=0, zorder=3)
+    konum = sorted(s for s, v in sira_degerleri.items() if len(v) >= 3)
+    if konum:
+        ax.boxplot([sira_degerleri[s] for s in konum], positions=konum, widths=0.42, showfliers=False,
+                   patch_artist=True, zorder=4, manage_ticks=False,
+                   boxprops=dict(facecolor="none", edgecolor=METIN, linewidth=1.0),
+                   whiskerprops=dict(color=METIN, linewidth=0.9), capprops=dict(color=METIN, linewidth=0.9),
+                   medianprops=dict(color=METIN, linewidth=2.0))
+    ax.axhline(DARBE_ESIGI, color=IKINCIL, linestyle=(0, (4, 3)), linewidth=1.0, zorder=1)
+    ax.text(xlim[1] - 0.05, DARBE_ESIGI + 1.0, "Algoritmanın darbe eşiği (30 m/s²)", ha="right", va="bottom",
+            fontsize=7.5, color=IKINCIL)
+    ust = ylim[1] + 0.035 * (ylim[1] - ylim[0])  # grafik alanının hemen üstünde
+    for _, sur, _ in kayitlar:
+        for x in sur:
+            ax.scatter([x], [ust], marker="v", s=26, color=TURUNCU, edgecolor="white", linewidth=0.5, alpha=0.85,
+                       zorder=5, clip_on=False)
+    for _, _, cl in kayitlar:
+        for x, y in cl:
+            ax.scatter([x], [y], marker="*", s=70, color=CAMGOBEGI, edgecolor="#0b5d4c", linewidth=0.5, alpha=0.9,
+                       zorder=6)
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+    ticks = list(range(int(xlim[0] + 0.5), int(xlim[1] - 0.5) + 1))
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f"{t:+d}".replace("+0", "0").replace("-", "−") + f"\nn={len(sira_degerleri.get(t, []))}"
+                        for t in ticks], fontsize=7.5)
+    ax.set_yticks(range(0, int(ylim[1]) + 1, 10))
+    ax.grid(axis="y", color=IZGARA, linewidth=0.6, zorder=0)
+    for k in ("top", "right"):
+        ax.spines[k].set_visible(False)
+    ax.set_xlabel(f"GPS noktası sırası (0 = {sifir} sonraki ilk GPS noktası; n = o sıradaki nokta sayısı)",
+                  fontsize=8.5)
+    ax.set_ylabel("Dikey tepe ivme, dikey_tepe (m/s²)", fontsize=8.5)
+    nokta_sayisi = sum(len(nk) for nk, _, _ in kayitlar)
+    fig.text(0.07, 0.965, f"{baslik}: {len(kayitlar)} olay, {nokta_sayisi} GPS noktası", fontsize=11.5,
+             color=METIN, weight="bold", ha="left")
+    fig.text(0.07, 0.928, f"10 m'lik daire {merkez} çevresinde · yalnız olayın kendi geçişinin GPS noktaları · "
+             "test gecesi 1-2 Aralık 2026, 10 m eşiği", fontsize=8, color=IKINCIL, ha="left")
+    ogeler = [Line2D([], [], color=MAVI, marker="o", markersize=3, linewidth=0.8, alpha=0.6,
+                     label="Bir olayın GPS noktaları"),
+              Patch(facecolor="none", edgecolor=METIN, label="Sıradaki dağılım (kutu: çeyrekler, kalın: ortanca)"),
+              Line2D([], [], color=TURUNCU, marker="v", linestyle="none", markersize=6,
+                     label="Sürücü işareti (yalnız yeri)"),
+              Line2D([], [], color=CAMGOBEGI, marker="*", linestyle="none", markersize=9, markeredgecolor="#0b5d4c",
+                     label="Claude noktası (kendi tepe ivmesi)"),
+              Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
+    ax.legend(handles=ogeler, loc="upper left", bbox_to_anchor=(0.0, -0.16), ncol=3, frameon=False, fontsize=7.5,
+              handlelength=2.2, columnspacing=1.4)
+    not_ = ("Her GPS noktasının değeri, önceki GPS noktasından o noktaya kadarki sürenin (~1 sn) en büyük dikey "
+            "sarsıntısıdır. İvmeölçer ~78 m/s²'de tavan yapar.")
+    if uzun:
+        not_ += f" İçi boş daire ({uzun}): önceki noktadan {UZUN_ARALIK_S:.0f} sn'den uzun süreyi özetleyen nokta."
+    fig.text(0.07, 0.018, not_, fontsize=6.8, color=IKINCIL, ha="left", wrap=True)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.86, bottom=0.27)
+    fig.savefig(yol, dpi=300, facecolor="white")
+    plt.close(fig)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="10 m daire içindeki GPS noktalarının dikey tepe ivmesi (üç grup).")
+    ap.add_argument("klasor", nargs="?", default="veri/test")
+    ap.add_argument("--cikti", default=None, help="varsayılan: <klasör>/grafikler")
+    ap.add_argument("--grup", nargs="+", choices=list(GRUPLAR), default=list(GRUPLAR))
+    a = ap.parse_args()
+    cikti = a.cikti or os.path.join(a.klasor, "grafikler")
+    os.makedirs(cikti, exist_ok=True)
+    gps, isaretler, noktalar, olaylar = oku(a.klasor)
+    veri = {s: [] for s in GRUPLAR}
+    satirlar_csv = []
+    for n, o in enumerate(sorted(olaylar, key=lambda o: (o["sinif"], o["kayit_no"], o["t_s"])), 1):
+        nk, sur, cl = daire(o, gps, isaretler, noktalar)
+        veri[o["sinif"]].append((nk, sur, cl))
+        for s, v, d, u in sorted(nk):
+            satirlar_csv.append([o["sinif"], n, o["kayit_no"], o["kesit"], round(o["t_s"], 3), s, v, round(d, 2),
+                                 int(u)])
+    # Ortak eksenler (üç grafik aynı aralıkla)
+    tum_s = [s for v in veri.values() for nk, _, _ in v for s, *_ in nk]
+    tum_y = [y for v in veri.values() for nk, _, cl in v for y in [p[1] for p in nk] + [c[1] for c in cl]]
+    xlim = (min(tum_s) - 0.6, max(tum_s) + 0.6)
+    ylim = (0, 10 * (int(max(tum_y) // 10) + 1))
+    for sira, s in enumerate(GRUPLAR, 1):
+        nok = sum(len(nk) for nk, _, _ in veri[s])
+        print(f"{s}: {len(veri[s])} olay, {nok} GPS noktası, sürücü işareti {sum(len(x) for _, x, _ in veri[s])}, "
+              f"Claude noktası {sum(len(x) for _, _, x in veri[s])}")
+        if s in a.grup:
+            yol = os.path.join(cikti, f"tampon_10m_{sira}_{s}.png")
+            ciz(s, veri[s], xlim, ylim, yol)
+            print(f"  -> {yol}")
+    with open(os.path.join(cikti, "tampon_10m_veri.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["grup", "olay_no", "kayit_no", "kesit", "olay_t_s", "sira", "dikey_tepe", "merkeze_mesafe_m",
+                    "uzun_aralik"])
+        w.writerows(satirlar_csv)
+    print(f"eksenler: sıra {xlim[0] + 0.6:.0f}..{xlim[1] - 0.6:.0f}, ivme 0..{ylim[1]}")
+
+
+if __name__ == "__main__":
+    main()
