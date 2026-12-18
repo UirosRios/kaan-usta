@@ -142,6 +142,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   bileşen −0,4 (p 0,09), hız farksız. Yorum: fazladan = daha küçük ve gövdeyi daha az oynatan darbe (açıklamaya uyar),
   "zemin biraz sarsıntılı" desteklenmedi; kaçırılanın çoğu tepe / zemin koşulunda takıldı (zemin 6,2 / 4,6), ama "yavaş
   çökük" yavaş bileşenle gösterilemedi; ~1/4'ü eşleştirme kaynaklı (A + B).
+  **Hocaya sayfa (18 Aralık, kullanıcı "sayfada topla"):** Claude Docs "Kaan Usta – 10 m daire grafikleri ve hata
+  nedenleri" https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R (sonuç tablosu + şans düzeyi + Gemini sayılarının yerine
+  geçtiği notu, okunuş, kabul edilen dört grafik, neden incelemesi tabloları, sınırlar, GitHub bağlantıları). Karşılaştırma
+  grafikleri sayfada yok (kullanıcı: şimdilik gerek yok; depoda duruyor).
   **Kabul edilen grafikler (18 Aralık, kullanıcı dördünü geri gönderdi):** `tampon_10m_1_dogru_sade.png`,
   `tampon_10m_2_kacirilan_sade.png`, `tampon_10m_3_fazladan_sade.png`, `sema_kacirilan_fazladan.png`. İki karşılaştırma
   grafiği (`tampon_10m_karsilastirma.png`, `_hizali.png`) bu listede yok; depoda duruyor.
