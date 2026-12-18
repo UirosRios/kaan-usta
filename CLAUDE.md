@@ -106,10 +106,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   kaçırılan 7, fazladan 4 Claude noktası; eksenler bütün test grafikleriyle aynı, renk = kesit (profil grafiğiyle aynı).
   Bütün-veri grafikleri değişmedi (yeniden üretip piksel piksel aynı olduğu denetlendi).
   **Sadeleştirme (18 Aralık, hocanın elle çizimi üzerine):** hoca TP'de tek yerde kümelenen tepe, FP / FN'de yayılmış
-  zikzak çizdi (yorum: hata, darbenin zeminden ayırt edilebilirliğiyle açıklanıyor). Kullanıcı kararı: üçgenler çıktı,
-  kutu / bıyık yerine sıfırdan ortancaya saydam yeşil çubuk, 0'ın üstünde "Sürücü bu saniyede bastı" işareti; önce
-  yalnız TP: `tampon_grafikleri.py --grup dogru --sade` → `tampon_10m_1_dogru_sade.png` (Claude yıldızları turuncu,
-  yeşille karışmasın; çizgiler kaldı). Eski grafikler aynı. Kaçırılan / fazladan ve beş kesit sürümü onaydan sonra.
+  zikzak çizdi (yorum: hata, darbenin zeminden ayırt edilebilirliğiyle açıklanıyor). Kullanıcı kararları: üçgenler,
+  kutu / bıyık ve tek tek dairelerin mavi çizgi / noktaları çıktı; her sırada sıfırdan ortancaya saydam yeşil çubuk;
+  0'ın üstünde "Sürücü bu saniyede bastı" (fazladanda "Claude noktası bu saniyede"); yıldız yalnız dairenin işaretiyle
+  eşleşen Claude noktası (turuncu; doğru 63, kaçırılan ve fazladanda tanım gereği yok; yıldız yüksekliği içinde olduğu
+  GPS noktasının değeriyle aynı, en çok 0,4 m/s² fark). `tampon_grafikleri.py --sade` →
+  `tampon_10m_{1_dogru,2_kacirilan,3_fazladan}_sade.png`. Eski grafikler bayt bayt aynı. Beş kesit sürümü yok (`--sade`
+  `--kesit` ile reddedilir: yeşil çubuk kesit renkleriyle karışır).
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.

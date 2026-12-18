@@ -18,9 +18,10 @@ Kesikli çizgi: algoritmanın darbe eşiği (30 m/s²). Üç grafik aynı eksen 
 Kullanım: python3 analiz/tampon_grafikleri.py [veri/test] [--cikti veri/test/grafikler] [--grup dogru kacirilan fazladan]
           [--kesit K17 K21 K24 K28 K29 --yon gidis]  (yalnız bu kesitlerin o yöndeki geçişleri; eksenler yine bütün
           test verisinden, renk = kesit, sıra kesit_profil.py ile aynı)
-          [--sade]  (sade biçim, kullanıcının isteği 18 Aralık: sürücü üçgenleri ve kutu / bıyık yok; her sırada
-          sıfırdan ortancaya saydam yeşil çubuk; 0'ın üstünde "Sürücü bu saniyede bastı"; Claude yıldızları turuncu;
-          dosya adı ..._sade.png)
+          [--sade]  (sade biçim, kullanıcının isteği 18 Aralık: sürücü üçgenleri, kutu / bıyık, tek tek dairelerin
+          çizgi ve noktaları yok; her sırada sıfırdan ortancaya saydam yeşil çubuk; 0'ın üstünde "Sürücü bu saniyede
+          bastı" (fazladanda "Claude noktası bu saniyede"); yalnız dairenin işaretiyle eşleşen Claude noktası, turuncu
+          yıldız (yani yalnız doğru grafiğinde); dosya adı ..._sade.png)
 Gerekir: matplotlib (algoritma/ yalnız standart kütüphane kullanır; bu betik yalnız çizim içindir).
 """
 
@@ -82,8 +83,9 @@ def oku(klasor):
         isaretler += isr
         noktalar += cl
         db = ac(on + "_karsilastirma.gpkg")
-        eslesen = {(r["kayit_no"], round(r["insan_t_s"], 3)) for r in
-                   satirlar(db, "eslesmeler", ["kayit_no", "insan_t_s", "esik_m"]) if r["esik_m"] == ESIK_M}
+        eslesen = {(r["kayit_no"], round(r["insan_t_s"], 3)): round(r["claude_t_s"], 3) for r in
+                   satirlar(db, "eslesmeler", ["kayit_no", "insan_t_s", "claude_t_s", "esik_m"])
+                   if r["esik_m"] == ESIK_M}
         eslesmeyen = [(r["taraf"], r["kayit_no"], round(r["t_s"], 3)) for r in
                       satirlar(db, "eslesmeyenler", ["taraf", "kayit_no", "t_s", "esik_m"]) if r["esik_m"] == ESIK_M]
         db.close()
@@ -92,7 +94,7 @@ def oku(klasor):
                 continue
             k = (a["kayit_no"], round(a["t_s"], 3))
             if k in eslesen:
-                olaylar.append(dict(a, sinif="dogru"))
+                olaylar.append(dict(a, sinif="dogru", es_claude_t=eslesen[k]))
             elif ("insan", *k) in eslesmeyen:
                 olaylar.append(dict(a, sinif="kacirilan"))
         for b in cl:
@@ -112,7 +114,8 @@ def sira_konumu(zamanlar, k0, t):
 
 
 def daire(olay, gps, isaretler, noktalar):
-    """Bir olayın dairesi: GPS noktaları [(sıra, dikey_tepe, mesafe, uzun_aralik)], sürücü ve Claude işaretleri."""
+    """Bir olayın dairesi: GPS noktaları [(sıra, dikey_tepe, mesafe, uzun_aralik)], sürücü işaretleri ve Claude
+    noktaları [(sıra konumu, tepe, dairenin işaretiyle eşleşen mi)]."""
     iz = gps[olay["kayit_no"]]
     zamanlar = [g["t"] for g in iz]
     k0 = bisect.bisect_right(zamanlar, olay["t_s"])  # olay anından sonraki ilk GPS noktası
@@ -125,7 +128,8 @@ def daire(olay, gps, isaretler, noktalar):
     ic = lambda p: p["kayit_no"] == olay["kayit_no"] and \
         mesafe_m(olay["enlem"], olay["boylam"], p["enlem"], p["boylam"]) <= YARICAP_M  # noqa: E731
     surucu = [sira_konumu(zamanlar, k0, a["t_s"]) for a in isaretler if a["enlem"] is not None and ic(a)]
-    claude = [(sira_konumu(zamanlar, k0, b["t_s"]), b["tepe_ms2"]) for b in noktalar if ic(b)]
+    claude = [(sira_konumu(zamanlar, k0, b["t_s"]), b["tepe_ms2"], round(b["t_s"], 3) == olay.get("es_claude_t"))
+              for b in noktalar if ic(b)]
     return noktalar_, surucu, claude
 
 
@@ -151,9 +155,11 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
             xs.append(x)
             ys.append(v)
             sira_degerleri.setdefault(s, []).append(v)
-            if u:
+            if u and not sade:
                 uzun += 1
                 ax.scatter([x], [v], s=14, facecolor="white", edgecolor=renk, linewidth=0.8, zorder=3)
+        if sade:  # sade biçimde tek tek daireler çizilmez, yalnız sıranın ortancası
+            continue
         ax.plot(xs, ys, color=renk, alpha=0.6 if renkler else 0.22, linewidth=1.0 if renkler else 0.7, zorder=2)
         ax.scatter(xs, ys, s=10 if renkler else 7, color=renk, alpha=0.8 if renkler else 0.55, linewidth=0, zorder=3)
     konum = sorted(s for s, v in sira_degerleri.items() if len(v) >= 3)
@@ -185,8 +191,10 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
                        edgecolor=METIN if renkler else "white", linewidth=0.5, alpha=0.9 if renkler else 0.85, zorder=5,
                        clip_on=False)
     for _, _, cl, kes in kayitlar:
-        for x, y in cl:
-            if sade:  # yeşil çubuklarla karışmasın: yıldız turuncu (üçgenler artık yok)
+        for x, y, eslesik in cl:
+            if sade:  # yalnız dairenin işaretiyle eşleşen; yeşil çubuklarla karışmasın diye turuncu
+                if not eslesik:
+                    continue
                 ax.scatter([x], [y], marker="*", s=70, color=TURUNCU, edgecolor="#8a3a10", linewidth=0.5, alpha=0.9,
                            zorder=6)
                 continue
@@ -220,12 +228,12 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
                           label="Claude noktası (kendi tepe ivmesi; renk: kesit)"),
                    Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
     elif sade:
-        ogeler = [Line2D([], [], color=MAVI, marker="o", markersize=3, linewidth=0.8, alpha=0.6, label=cizgi_adi),
-                  Patch(facecolor=CAMGOBEGI, alpha=0.32, edgecolor="none",
-                        label="Sıradaki ortanca (en az 3 nokta olan sıralarda)"),
-                  Line2D([], [], color=TURUNCU, marker="*", linestyle="none", markersize=9,
-                         markeredgecolor="#8a3a10", label="Claude noktası (kendi tepe ivmesi)"),
-                  Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
+        ogeler = [Patch(facecolor=CAMGOBEGI, alpha=0.32, edgecolor="none",
+                        label="O sıradaki GPS noktalarının ortancası (en az 3 nokta olan sıralarda)")]
+        if any(e for _, _, cl, _ in kayitlar for *_, e in cl):
+            ogeler.append(Line2D([], [], color=TURUNCU, marker="*", linestyle="none", markersize=9,
+                                 markeredgecolor="#8a3a10", label="İşaretle eşleşen Claude noktası (kendi tepe ivmesi)"))
+        ogeler.append(Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²"))
     else:
         ogeler = [Line2D([], [], color=MAVI, marker="o", markersize=3, linewidth=0.8, alpha=0.6,
                          label=cizgi_adi),
@@ -235,13 +243,15 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
                   Line2D([], [], color=CAMGOBEGI, marker="*", linestyle="none", markersize=9,
                          markeredgecolor="#0b5d4c", label="Claude noktası (kendi tepe ivmesi)"),
                   Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
-    ax.legend(handles=ogeler, loc="upper left", bbox_to_anchor=(0.0, -0.16), ncol=3, frameon=False, fontsize=7.5,
+    ax.legend(handles=ogeler, loc="upper left", bbox_to_anchor=(0.0, -0.16), ncol=2 if sade else 3, frameon=False, fontsize=7.5,
               handlelength=2.2, columnspacing=1.4)
     not_ = ("Her GPS noktasının değeri, önceki GPS noktasından o noktaya kadarki sürenin (~1 sn) en büyük dikey "
             "sarsıntısıdır. İvmeölçer ~78 m/s²'de tavan yapar.")
     if sade and sinif != "fazladan":
         not_ += (" Sürücü darbeden sonra basar (ortanca 0,6 sn); darbe bu yüzden 0 ya da −1 noktasının değerinde "
                  "görünür.")
+    elif sade:
+        not_ += " Claude noktası darbe anındadır; darbe bu yüzden 0 noktasının değerinde görünür."
     if kapsam:
         not_ += " Eksenler bütün test verisinin grafikleriyle aynı."
     if uzun:
