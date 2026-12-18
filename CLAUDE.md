@@ -18,17 +18,22 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Claude'un analizi `veri/test/claude_analizi_20261201-02.md`; gösterim dosyaları `veri/test/birlesik/` (`_claude_birlesik`:
   yalnız Claude katmanları; `_birlesik`: + güzergâh / GPS). Tam ham birleşik (22 MB) yalnız sohbette verildi
   (`python3 algoritma/birlestir.py <çıktı> <ham1> <ham2> --sensor`).
-- **Bekleyen:** kullanıcı ve arkadaşı test sonuçlarını kendileri QGIS'te karşılaştırıyor; **insan dosyaları
-  (`*_insan.gpkg`) gönderilmedi** (kullanıcı puanları değiştirmeyeceğini söyledi). Gelirse: `veri/test/<gün>/`'e koy, ayrı commit
-  ve gönderim (ham/Claude ile aynı commit'e girmesin), `python3 algoritma/karsilastir.py veri/test` (eşik esik.json'dan, mühür ve
-  sıra denetimi kendiliğinden), sonra `ON_KAYIT.md`'deki iki ek analiz (K11/K16/K17 hariç; geliştirme izine 15 m yakın noktalar
-  hariç; bunlar için betik yok, yazılacak) ve birleşik dosyayı insan + karşılaştırma katmanlarıyla yeniden üret.
-- **Arkadaşın Gemini analizi (PDF 17 Aralık; Claude 18 Aralık'ta denetledi, rapor yalnız sohbette):** QGIS "Distance to
-  nearest hub" ile 98 insan işareti ↔ 100 Claude noktası; 82 TP / 18 FP / 26 FN, kesinlik %82, duyarlılık %73,5 bildirildi ve
-  hocaya gönderildi. Sayıların çoğu gerçek veriyle tutuyor (koordinat, hız, tepe, güven) ama yöntem kararlaştırılandan farklı:
-  geçiş ayırmıyor (İ#39 K20 dönüş ↔ C#49 K20 gidiş; İ#20 K15 ↔ C#39 K19), bire bir değil (bire birde kesinlik en fazla %72),
-  şans düzeyi yok (bu yöntemle rastgele işaretler 10 m'de ~%50 alır), HubDist'i "GPS hatası" sanıyor, güveni olasılık sanıp
-  0,55'e çekmeyi öneriyor (testle ayar; doğru 82 → 60). Kullanıcıya önerildi: insan dosyalarını gönder, `karsilastir.py`.
+- **Bekleyen (18 Aralık):** insan dosyaları geldi (zip: iki `_insan.gpkg` + QGIS projesi + ham / Claude; ham ve birleşik
+  Claude depodakiyle bayt bayt aynı). Denetlendi (karşılaştırma yapılmadan): 79 + 19 = 98 işaret, hepsi `kumanda`, konumsuz yok,
+  konum kuralına en büyük fark 0,4 mm, 31/31 geçiş puanlı. **Kullanıcı: Gemini işleri yok sayılır; karşılaştırmayı kullanıcı ve
+  arkadaşı QGIS'te yapacak, Claude kendi karşılaştırmasını (`karsilastir.py`) EN SON yapar** (o zamana kadar test sonucu
+  hesaplanmaz, söylenmez). Rehber: "Kaan Usta – QGIS'te karşılaştırma rehberi" (Claude Docs)
+  https://claude.ai/artifact/FWX3wtQYYXqgKbH6dkpXvF: EPSG:5254'e çevir, `isaret_no` / `nokta_no` = `@row_number`,
+  Join attributes by nearest (k 20, 15 m, önek `c_`), `"kayit_no" = "c_kayit_no"`, `distance` <= 10, kesin çiftler
+  (`count(..., group_by)` = 1), çakışmalar elle (önce en çok çift, sonra en küçük toplam), 5 / 15 m baştan, puan
+  Join by field value, ek analizler; önce geliştirme verisinde prova (beklenen 35 / 42 / 42; mantık programla denendi, aynı).
+  Ek analiz B'nin tanımı rehberde: geliştirme `kayitlar` çizgileri (25 + 28 Kasım), 15 m tampon, içindeki noktalar çıkarılır,
+  etkilenen geçişlerde yeniden eşleştirme; betik yazılınca AYNI tanım kullanılır. İnsan dosyaları depoya henüz konmadı
+  (oturum kapanınca kopya silinir; kullanıcıya soruldu). Konduğunda: `veri/test/<gün>/`, ayrı commit, sonra `karsilastir.py
+  veri/test`, iki ek analiz ve birleşik dosyayı insan + karşılaştırma katmanlarıyla yeniden üret.
+  QGIS projesi ("1-2 aralık projesi.qgz", göreli yollar; depoya konmaz): KRS 4326, gruplar HAM VERİ (tam ham birleşik) /
+  İNSAN / CLAUDE, altlık VersaTiles Graybeard; stiller değişmiş (insan pembe nokta, Claude siyah-kırmızı gölgeli); 2 Aralık
+  `insan_puanlar` sınıfları bozuk (1-1, 1-3, 3-3 …: 1 Aralık'la renkler tutmuyor; kullanıcıya söylendi).
 - **Sürücü körlüğü artık yok:** kullanıcı geliştirme sonuçlarını (gecikme 0,75 sn, şans düzeyi vb.) 1 Aralık'ta gördü. Yeni test
   sürüşü yapılırsa bunu sınır olarak yaz.
 - **Hocaya sayfalar** (aşağıda "Kullanıcı ve çalışma tercihleri"): Sistem Özeti, Veri Sözlüğü, Algoritma (7 Aralık; "Basitçe"
