@@ -41,7 +41,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   **Prova (18 Aralık):** kullanıcı Adım 1'i yaptı (insan_5254 / claude_5254 dosyaları doğru), çakışmada takıldı; rehberde
   çakışma adımı sadeleşti (yalnız `"secildi" = 0`, `yerel_saat`'e göre tek tık sıralama, grup: üstte geçen numara; seçim:
   önce grupta tek satırda geçen numaralı satırların en kısası, yoksa en kısa, kullanılanları düş, tekrarla; bu kural
-  geliştirmenin 32 grubunda kesin en iyi çözümle aynı). Kullanıcının isteğiyle Claude Adım 2-4'ü QGIS 4.2.3 işleme
+  geliştirmenin 31 grubunda (3 + 13 + 15) kesin en iyi çözümle aynı). Kullanıcının isteğiyle Claude Adım 2-4'ü QGIS 4.2.3 işleme
   araçlarıyla yaptı (`gelistirme_prova_adim4.zip`; geçici katmanlar aynı adlı gpkg dosyalarıyla değiştirildi, `fid` atıldı,
   ek alan `cakisma_grubu`): 165 aday, 70 aynı geçiş, 60 satır 10 m, 13 grup, D = 42; 42 çiftin hepsi `karsilastir.py`
   geliştirme eşleşmeleriyle aynı. Sonra kullanıcı provanın TAMAMINI istedi: Claude Adım 5-8'i de QGIS 4.2.3'te rehberdeki araç
@@ -52,6 +52,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   `sonuc_10m.gpkg`: dogru daire, cizgi, kacirilan üçgen, fazladan yıldız) / Adım 7 sonuç 5 m ve 15 m / Adım 8 puan
   (`puan.gpkg`) / Adım 1-4 (15 m seçim alanları `ayni_gecis_15m`'e eklendi, `aday_5m` yeni) / İNSAN / CLAUDE. Kullanıcı ve
   arkadaşı bunu kontrol edecek; test (1-2 Aralık) karşılaştırmasını kendileri QGIS'te yapacak, Claude'unki en son.
+  **Kör denetim (18 Aralık, kullanıcı istedi; Fable modelinde ayrı ajan, salt okuma, test eşleştirmesi yasak):** bu oturumun
+  26 iddiasından 25'i doğrulandı. Yanlış çıkan: çakışma grup sayısı 32 değil 31. Claude'un grup numaralama kodu, iki önceki
+  grubu birbirine bağlayan satırda grupları birleştirmiyordu (birleşim-bul gerekir); bu yüzden 15 m'de `20261125_030223`
+  kaydındaki 5 satırlık grup ikiye bölünmüştü. Seçim ve sonuçlar etkilenmedi (42 çift programla aynı). Paketteki
+  `ayni_gecis_15m.cakisma_grubu` QGIS ile düzeltildi, zip yeniden gönderildi; rehberde 32 → 31, mesafe farkı 2,4 → 2,5 cm.
+  Küçük notlar: Gemini yönteminin şans düzeyinde 15 m kesinliği %67 (duyarlılık %70); TM30 / haversine farkı aynı geçiş
+  adaylarında 2,45 cm, bütün adaylarda 3,67 cm.
   QGIS projesi ("1-2 aralık projesi.qgz", göreli yollar; depoya konmaz): KRS 4326, gruplar HAM VERİ (tam ham birleşik) /
   İNSAN / CLAUDE, altlık VersaTiles Graybeard; stiller değişmiş (insan pembe nokta, Claude siyah-kırmızı gölgeli); 2 Aralık
   `insan_puanlar` sınıfları bozuk (1-1, 1-3, 3-3 …: 1 Aralık'la renkler tutmuyor; kullanıcıya söylendi).
