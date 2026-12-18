@@ -78,6 +78,9 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   alan hesaplayıcısında `@row_number` 0'dan başlar (öznitelik tablosundakinde 1) → rehbere not. Gemini'nin hocaya giden
   %82 / %73,5'i yerine kararlaştırılan yöntemle %63 / %64 (kullanıcıya söylendi). Bekleyen: `karsilastir.py veri/test`
   resmî raporu (şans düzeyi dahil) ve birleşik dosyanın yeniden üretimi (kullanıcıya soruldu).
+  **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
+  doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
+  9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
 - **Sürücü körlüğü artık yok:** kullanıcı geliştirme sonuçlarını (gecikme 0,75 sn, şans düzeyi vb.) 1 Aralık'ta gördü. Yeni test
   sürüşü yapılırsa bunu sınır olarak yaz.
 - **Hocaya sayfalar** (aşağıda "Kullanıcı ve çalışma tercihleri"): Sistem Özeti, Veri Sözlüğü, Algoritma (7 Aralık; "Basitçe"
