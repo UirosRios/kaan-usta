@@ -105,6 +105,11 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   --yon gidis` → `tampon_10m_K17_K21_K24_K28_K29_gidis_{1_dogru,2_kacirilan,3_fazladan}.png` + `_veri.csv`): doğru 12 işaret,
   kaçırılan 7, fazladan 4 Claude noktası; eksenler bütün test grafikleriyle aynı, renk = kesit (profil grafiğiyle aynı).
   Bütün-veri grafikleri değişmedi (yeniden üretip piksel piksel aynı olduğu denetlendi).
+  **Sadeleştirme (18 Aralık, hocanın elle çizimi üzerine):** hoca TP'de tek yerde kümelenen tepe, FP / FN'de yayılmış
+  zikzak çizdi (yorum: hata, darbenin zeminden ayırt edilebilirliğiyle açıklanıyor). Kullanıcı kararı: üçgenler çıktı,
+  kutu / bıyık yerine sıfırdan ortancaya saydam yeşil çubuk, 0'ın üstünde "Sürücü bu saniyede bastı" işareti; önce
+  yalnız TP: `tampon_grafikleri.py --grup dogru --sade` → `tampon_10m_1_dogru_sade.png` (Claude yıldızları turuncu,
+  yeşille karışmasın; çizgiler kaldı). Eski grafikler aynı. Kaçırılan / fazladan ve beş kesit sürümü onaydan sonra.
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
