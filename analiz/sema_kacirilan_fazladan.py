@@ -1,10 +1,12 @@
 """Şematik çizim: neden kaçırılan, neden fazladan (sürücünün açıklaması, 18 Aralık 2026).
 
 Kullanıcının elle (Paint) çizdiği iki yol kesitinin temiz hâli. Ölçüm değil, şema:
-  - kaçırılan: geniş, yumuşak çökük; sürücünün bütün vücudu aşağı iner, sürücü hisseder ve basar; ani değişim olmadığı
-    için ivmede keskin tepe yok, algoritma (tepe >= 30 m/s²) bulmaz,
-  - fazladan: dar, keskin çatlak / ek yeri; ani değişim ivmede keskin tepe yapar, algoritma nokta koyar; vücut
-    etkilenmediği için sürücü fark etmez, basmaz.
+  - kaçırılan: geniş, yumuşak çökük; sürücünün bütün vücudu aşağı iner, sürücü hisseder ve basar; sarsıntı eşiği
+    aşabilir ama yavaş yükselir, tepe çevresinden belirgin ayrılmaz, algoritma bulmaz,
+  - fazladan: dar, keskin çatlak / ek yeri; biraz sarsıntılı zeminde ani ama küçük tepe eşiği az aşar, algoritma nokta
+    koyar; vücut etkilenmediği için sürücü fark etmez, basmaz.
+  Kullanıcının düzeltmesi (18 Aralık): kaçırılanda eşik aşılabilir, fark değişimin yavaşlığında; fazladanda değişim
+  dramatik değil, zemin titreşimi biraz yüksek.
 Renkler karşılaştırma grafiğiyle aynı (kaçırılan turuncu, fazladan yeşil). Bu açıklama veriyle sınanmadı.
 
 Kullanım: python3 analiz/sema_kacirilan_fazladan.py [çıktı.png]  (varsayılan veri/test/grafikler/sema_kacirilan_fazladan.png)
@@ -55,15 +57,16 @@ def ciz(yol):
     xs = [i / 400 * 10 for i in range(401)]
     satirlar = [
         ("Kaçırılan", "Geniş, yumuşak çökük", TURUNCU, genis_cukur, True,
-         lambda x: taban(x) + 13.0 * math.exp(-((x - 5.0) / 0.95) ** 2),
-         "Vücut da aşağı iner", "Ani değişim yok:\ntepe eşiğin altında",
-         ("Sürücü", "hisseder, basar", True), ("Algoritma", "keskin tepe yok, bulmaz", False)),
+         lambda x: taban(x) + 34.0 * math.exp(-((x - 5.0) / 1.45) ** 2) * (1 + 0.06 * math.sin(23.0 * x)),
+         "Vücut da aşağı iner", "Eşik aşılabilir ama değişim yavaş:\ntepe çevresinden belirgin ayrılmaz", None,
+         ("Sürücü", "hisseder, basar", True), ("Algoritma", "değişim yavaş, bulmaz", False)),
         ("Fazladan", "Dar, keskin çatlak / ek yeri", CAMGOBEGI, dar_cukur, False,
-         lambda x: taban(x) + 44.0 * math.exp(-((x - 5.0) / 0.06) ** 2),
-         "Vücut etkilenmez", "Ani değişim:\ntepe eşiği aşar",
-         ("Sürücü", "fark etmez, basmaz", False), ("Algoritma", "keskin tepeyi görür, nokta koyar", True)),
+         lambda x: 2.2 * taban(x) + 1.2 * math.sin(31.0 * x + 0.4) + 35.0 * math.exp(-((x - 5.0) / 0.07) ** 2),
+         "Vücut etkilenmez", "Ani ama küçük tepe:\neşiği az aşar", "zemin biraz sarsıntılı",
+         ("Sürücü", "fark etmez, basmaz", False), ("Algoritma", "ani tepeyi görür, nokta koyar", True)),
     ]
-    for r, (ad, tur, renk, cukur, govde_iner, ivme, govde_yazi, ivme_yazi, surucu, algoritma) in enumerate(satirlar):
+    for r, (ad, tur, renk, cukur, govde_iner, ivme, govde_yazi, ivme_yazi, zemin_yazi, surucu,
+            algoritma) in enumerate(satirlar):
         # Sol: yol, yandan görünüş (dikey ölçek abartılı)
         ax = fig.add_subplot(gs[r, 0])
         ys = [cukur(x) for x in xs]
@@ -102,8 +105,9 @@ def ciz(yol):
         bx.axhline(ESIK, color=IKINCIL, linestyle=(0, (4, 3)), linewidth=1.0, zorder=1)
         bx.text(0.15, ESIK + 1.5, "darbe eşiği (30 m/s²)", fontsize=6.8, color=IKINCIL, ha="left", va="bottom")
         bx.set_title("Telefonun ölçtüğü dikey sarsıntı", fontsize=7.5, color=IKINCIL, loc="left", pad=4)
-        bx.text(5.55 if govde_iner else 5.35, 22 if govde_iner else 40, ivme_yazi, fontsize=7.5, color=METIN,
-                ha="left", va="center")
+        bx.text(0.15, 47, ivme_yazi, fontsize=7.5, color=METIN, ha="left", va="center")
+        if zemin_yazi:
+            bx.text(9.9, 16.5, zemin_yazi, fontsize=7, color=IKINCIL, ha="right", va="bottom")
         bx.set_xlim(0, 10)
         bx.set_ylim(0, 55)
         bx.set_xticks([])
