@@ -16,6 +16,8 @@ Dikey eksen: `dikey_tepe` (m/s²). Her olayın noktaları ince çizgiyle birleş
 Kesikli çizgi: algoritmanın darbe eşiği (30 m/s²). Üç grafik aynı eksen aralığıyla çizilir.
 
 Kullanım: python3 analiz/tampon_grafikleri.py [veri/test] [--cikti veri/test/grafikler] [--grup dogru kacirilan fazladan]
+          [--kesit K17 K21 K24 K28 K29 --yon gidis]  (yalnız bu kesitlerin o yöndeki geçişleri; eksenler yine bütün
+          test verisinden, renk = kesit, sıra kesit_profil.py ile aynı)
 Gerekir: matplotlib (algoritma/ yalnız standart kütüphane kullanır; bu betik yalnız çizim içindir).
 """
 
@@ -48,17 +50,20 @@ GRUPLAR = {
 
 # Renkler: dataviz başvuru paletinin ilk üç kategorik yuvası (ışık modu) + metin mürekkepleri
 MAVI, TURUNCU, CAMGOBEGI = "#257de0", "#f47230", "#00b894"
+KESIT_RENKLERI = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]  # kesit_profil.py ile aynı sıra
+YON_ADI = {"gidis": "gidiş", "donus": "dönüş"}
 METIN, IKINCIL, IZGARA = "#191919", "#666666", "#e6e6e6"
 
 
 def oku(klasor):
     """Gün klasörlerinden GPS noktaları, işaretler, Claude noktaları ve 10 m grupları."""
-    gps, isaretler, noktalar, olaylar = {}, [], [], []
+    gps, isaretler, noktalar, olaylar, yon = {}, [], [], [], {}
     for gun in sorted(glob.glob(os.path.join(klasor, "2*"))):
         on = os.path.join(gun, "mikromobilite_" + os.path.basename(gun))
         if not os.path.exists(on + "_karsilastirma.gpkg"):
             continue
         db = ac(on + "_ham.gpkg")
+        yon.update({r["kayit_no"]: r["yon"] for r in satirlar(db, "kayitlar", ["kayit_no", "yon"])})
         for r in satirlar(db, "gps_noktalari", ["geom", "kayit_no", "t_s", "dikey_tepe"], siralama="kayit_no, t_s, fid"):
             enlem, boylam = nokta_oku(r["geom"])
             gps.setdefault(r["kayit_no"], []).append({"t": r["t_s"], "enlem": enlem, "boylam": boylam,
@@ -85,7 +90,7 @@ def oku(klasor):
         for b in cl:
             if ("claude", b["kayit_no"], round(b["t_s"], 3)) in eslesmeyen:
                 olaylar.append(dict(b, sinif="fazladan"))
-    return gps, isaretler, noktalar, olaylar
+    return gps, isaretler, noktalar, olaylar, yon
 
 
 def sira_konumu(zamanlar, k0, t):
@@ -116,7 +121,7 @@ def daire(olay, gps, isaretler, noktalar):
     return noktalar_, surucu, claude
 
 
-def ciz(sinif, kayitlar, xlim, ylim, yol):
+def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -130,7 +135,8 @@ def ciz(sinif, kayitlar, xlim, ylim, yol):
     rng = random.Random(1)
     sira_degerleri = {}
     uzun = 0
-    for nk, _, _ in kayitlar:
+    for nk, _, _, kes in kayitlar:
+        renk = renkler[kes] if renkler else MAVI
         xs, ys = [], []
         for s, v, _, u in sorted(nk):
             x = s + rng.uniform(-0.09, 0.09)
@@ -139,9 +145,9 @@ def ciz(sinif, kayitlar, xlim, ylim, yol):
             sira_degerleri.setdefault(s, []).append(v)
             if u:
                 uzun += 1
-                ax.scatter([x], [v], s=14, facecolor="white", edgecolor=MAVI, linewidth=0.8, zorder=3)
-        ax.plot(xs, ys, color=MAVI, alpha=0.22, linewidth=0.7, zorder=2)
-        ax.scatter(xs, ys, s=7, color=MAVI, alpha=0.55, linewidth=0, zorder=3)
+                ax.scatter([x], [v], s=14, facecolor="white", edgecolor=renk, linewidth=0.8, zorder=3)
+        ax.plot(xs, ys, color=renk, alpha=0.6 if renkler else 0.22, linewidth=1.0 if renkler else 0.7, zorder=2)
+        ax.scatter(xs, ys, s=10 if renkler else 7, color=renk, alpha=0.8 if renkler else 0.55, linewidth=0, zorder=3)
     konum = sorted(s for s, v in sira_degerleri.items() if len(v) >= 3)
     if konum:
         ax.boxplot([sira_degerleri[s] for s in konum], positions=konum, widths=0.42, showfliers=False,
@@ -153,13 +159,15 @@ def ciz(sinif, kayitlar, xlim, ylim, yol):
     ax.text(xlim[0] + 0.1, DARBE_ESIGI + 1.0, "Algoritmanın darbe eşiği (30 m/s²)", ha="left", va="bottom",
             fontsize=7.5, color=IKINCIL)
     ust = ylim[1] + 0.035 * (ylim[1] - ylim[0])  # grafik alanının hemen üstünde
-    for _, sur, _ in kayitlar:
+    for _, sur, _, kes in kayitlar:
         for x in sur:
-            ax.scatter([x], [ust], marker="v", s=26, color=TURUNCU, edgecolor="white", linewidth=0.5, alpha=0.85,
-                       zorder=5, clip_on=False)
-    for _, _, cl in kayitlar:
+            ax.scatter([x], [ust], marker="v", s=30 if renkler else 26, color=renkler[kes] if renkler else TURUNCU,
+                       edgecolor=METIN if renkler else "white", linewidth=0.5, alpha=0.9 if renkler else 0.85, zorder=5,
+                       clip_on=False)
+    for _, _, cl, kes in kayitlar:
         for x, y in cl:
-            ax.scatter([x], [y], marker="*", s=70, color=CAMGOBEGI, edgecolor="#0b5d4c", linewidth=0.5, alpha=0.9,
+            ax.scatter([x], [y], marker="*", s=80 if renkler else 70, color=renkler[kes] if renkler else CAMGOBEGI,
+                       edgecolor=METIN if renkler else "#0b5d4c", linewidth=0.6 if renkler else 0.5, alpha=0.9,
                        zorder=6)
     ax.set_xlim(*xlim)
     ax.set_ylim(*ylim)
@@ -174,23 +182,34 @@ def ciz(sinif, kayitlar, xlim, ylim, yol):
     ax.set_xlabel(f"GPS noktası sırası (0 = {sifir} sonraki ilk GPS noktası; n = o sıradaki nokta sayısı)",
                   fontsize=8.5)
     ax.set_ylabel("Dikey tepe ivme, dikey_tepe (m/s²)", fontsize=8.5)
-    nokta_sayisi = sum(len(nk) for nk, _, _ in kayitlar)
-    fig.text(0.07, 0.965, f"{baslik}: {len(kayitlar)} {birim}, {nokta_sayisi} GPS noktası", fontsize=11.5,
-             color=METIN, weight="bold", ha="left")
+    nokta_sayisi = sum(len(k[0]) for k in kayitlar)
+    fig.text(0.07, 0.965, f"{baslik}{' (' + kapsam + ')' if kapsam else ''}: {len(kayitlar)} {birim}, "
+             f"{nokta_sayisi} GPS noktası", fontsize=11.5 if not kapsam else 10.5, color=METIN, weight="bold", ha="left")
     fig.text(0.07, 0.928, f"10 m'lik daire {merkez} çevresinde · yalnız aynı geçişin GPS noktaları · "
              "test gecesi 1-2 Aralık 2026, 10 m eşiği", fontsize=8, color=IKINCIL, ha="left")
-    ogeler = [Line2D([], [], color=MAVI, marker="o", markersize=3, linewidth=0.8, alpha=0.6,
-                     label=cizgi_adi),
-              Patch(facecolor="none", edgecolor=METIN, label="Sıradaki dağılım (kutu: çeyrekler, kalın: ortanca)"),
-              Line2D([], [], color=TURUNCU, marker="v", linestyle="none", markersize=6,
-                     label="Sürücü işareti (yalnız yeri)"),
-              Line2D([], [], color=CAMGOBEGI, marker="*", linestyle="none", markersize=9, markeredgecolor="#0b5d4c",
-                     label="Claude noktası (kendi tepe ivmesi)"),
-              Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
+    if renkler:
+        ogeler = [Line2D([], [], color=r, marker="o", markersize=3, linewidth=1.2, label=k) for k, r in renkler.items()]
+        ogeler += [Patch(facecolor="none", edgecolor=METIN, label="Sıradaki dağılım (kutu: çeyrekler, kalın: ortanca)"),
+                   Line2D([], [], color=IKINCIL, marker="v", linestyle="none", markersize=6, markeredgecolor=METIN,
+                          label="Sürücü işareti (yalnız yeri; renk: kesit)"),
+                   Line2D([], [], color=IKINCIL, marker="*", linestyle="none", markersize=9, markeredgecolor=METIN,
+                          label="Claude noktası (kendi tepe ivmesi; renk: kesit)"),
+                   Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
+    else:
+        ogeler = [Line2D([], [], color=MAVI, marker="o", markersize=3, linewidth=0.8, alpha=0.6,
+                         label=cizgi_adi),
+                  Patch(facecolor="none", edgecolor=METIN, label="Sıradaki dağılım (kutu: çeyrekler, kalın: ortanca)"),
+                  Line2D([], [], color=TURUNCU, marker="v", linestyle="none", markersize=6,
+                         label="Sürücü işareti (yalnız yeri)"),
+                  Line2D([], [], color=CAMGOBEGI, marker="*", linestyle="none", markersize=9,
+                         markeredgecolor="#0b5d4c", label="Claude noktası (kendi tepe ivmesi)"),
+                  Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
     ax.legend(handles=ogeler, loc="upper left", bbox_to_anchor=(0.0, -0.16), ncol=3, frameon=False, fontsize=7.5,
               handlelength=2.2, columnspacing=1.4)
     not_ = ("Her GPS noktasının değeri, önceki GPS noktasından o noktaya kadarki sürenin (~1 sn) en büyük dikey "
             "sarsıntısıdır. İvmeölçer ~78 m/s²'de tavan yapar.")
+    if kapsam:
+        not_ += " Eksenler bütün test verisinin grafikleriyle aynı."
     if uzun:
         not_ += f" İçi boş daire ({uzun}): önceki noktadan {UZUN_ARALIK_S:.0f} sn'den uzun süreyi özetleyen nokta."
     fig.text(0.07, 0.018, not_, fontsize=6.8, color=IKINCIL, ha="left", wrap=True)
@@ -204,32 +223,47 @@ def main():
     ap.add_argument("klasor", nargs="?", default="veri/test")
     ap.add_argument("--cikti", default=None, help="varsayılan: <klasör>/grafikler")
     ap.add_argument("--grup", nargs="+", choices=list(GRUPLAR), default=list(GRUPLAR))
+    ap.add_argument("--kesit", nargs="+", help="yalnız bu kesitler (en çok 5; renk sırası kesit_profil.py ile aynı)")
+    ap.add_argument("--yon", choices=["gidis", "donus"], help="yalnız bu yöndeki geçişler")
     a = ap.parse_args()
+    if a.kesit and len(a.kesit) > len(KESIT_RENKLERI):
+        sys.exit(f"HATA: en çok {len(KESIT_RENKLERI)} kesit")
     cikti = a.cikti or os.path.join(a.klasor, "grafikler")
     os.makedirs(cikti, exist_ok=True)
-    gps, isaretler, noktalar, olaylar = oku(a.klasor)
+    gps, isaretler, noktalar, olaylar, yon = oku(a.klasor)
     veri = {s: [] for s in GRUPLAR}
     satirlar_csv = []
     for n, o in enumerate(sorted(olaylar, key=lambda o: (o["sinif"], o["kayit_no"], o["t_s"])), 1):
         nk, sur, cl = daire(o, gps, isaretler, noktalar)
-        veri[o["sinif"]].append((nk, sur, cl))
+        veri[o["sinif"]].append((nk, sur, cl, o["kesit"], yon[o["kayit_no"]]))
         for s, v, d, u in sorted(nk):
             satirlar_csv.append([o["sinif"], n, o["kayit_no"], o["kesit"], round(o["t_s"], 3), s, v, round(d, 2),
                                  int(u)])
-    # Ortak eksenler (üç grafik aynı aralıkla)
-    tum_s = [s for v in veri.values() for nk, _, _ in v for s, *_ in nk]
-    tum_y = [y for v in veri.values() for nk, _, cl in v for y in [p[1] for p in nk] + [c[1] for c in cl]]
+    # Ortak eksenler (bütün test verisinden; alt kümelerin grafikleri de aynı aralıkla)
+    tum_s = [s for v in veri.values() for k in v for s, *_ in k[0]]
+    tum_y = [y for v in veri.values() for k in v for y in [p[1] for p in k[0]] + [c[1] for c in k[2]]]
     xlim = (min(tum_s) - 0.6, max(tum_s) + 0.6)
     ylim = (0, 10 * (int(max(tum_y) // 10) + 1))
+    renkler, kapsam, ek = None, None, ""
+    if a.kesit or a.yon:
+        secili = lambda k: (not a.kesit or k[3] in a.kesit) and (not a.yon or k[4] == a.yon)  # noqa: E731
+        veri = {s: [k for k in v if secili(k)] for s, v in veri.items()}
+        satirlar_csv = [r for r in satirlar_csv if (not a.kesit or r[3] in a.kesit) and
+                        (not a.yon or yon[r[2]] == a.yon)]
+        if a.kesit:
+            renkler = {k: KESIT_RENKLERI[i] for i, k in enumerate(a.kesit)}
+        kapsam = (f"{len(a.kesit)} kesit" if a.kesit else "bütün kesitler") + \
+            (f", {YON_ADI[a.yon]} geçişleri" if a.yon else "")
+        ek = ("_" + "_".join(a.kesit) if a.kesit else "") + ("_" + a.yon if a.yon else "")
     for sira, s in enumerate(GRUPLAR, 1):
-        nok = sum(len(nk) for nk, _, _ in veri[s])
-        print(f"{s}: {len(veri[s])} daire, {nok} GPS noktası, sürücü işareti {sum(len(x) for _, x, _ in veri[s])}, "
-              f"Claude noktası {sum(len(x) for _, _, x in veri[s])}")
+        nok = sum(len(k[0]) for k in veri[s])
+        print(f"{s}: {len(veri[s])} daire, {nok} GPS noktası, sürücü işareti {sum(len(k[1]) for k in veri[s])}, "
+              f"Claude noktası {sum(len(k[2]) for k in veri[s])}")
         if s in a.grup:
-            yol = os.path.join(cikti, f"tampon_10m_{sira}_{s}.png")
-            ciz(s, veri[s], xlim, ylim, yol)
+            yol = os.path.join(cikti, f"tampon_10m{ek}_{sira}_{s}.png")
+            ciz(s, [k[:4] for k in veri[s]], xlim, ylim, yol, renkler, kapsam)
             print(f"  -> {yol}")
-    with open(os.path.join(cikti, "tampon_10m_veri.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(cikti, f"tampon_10m{ek}_veri.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["grup", "daire_no", "kayit_no", "kesit", "merkez_t_s", "sira", "dikey_tepe", "merkeze_mesafe_m",
                     "uzun_aralik"])

@@ -101,6 +101,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   üste, yalnız gidiş geçişi, yatay eksen geçişin başından GPS sırası (ilk nokta 1), dikey `dikey_tepe`; sürücü işaretleri
   üst şeritte kesit satırlarında (dolu = doğru, boş = kaçırılan), Claude noktaları tepe ivmesinde (dolu = doğru, boş =
   fazladan), renk = kesit (dataviz başvuru paletinin ilk 5 yuvası), 30 m/s² çizgisi. Önceki üç grafik kalıyor.
+  Aynı beş kesitin gidiş geçişleri için ilk üç grafik de yeniden çizildi (`tampon_grafikleri.py --kesit K17 K21 K24 K28 K29
+  --yon gidis` → `tampon_10m_K17_K21_K24_K28_K29_gidis_{1_dogru,2_kacirilan,3_fazladan}.png` + `_veri.csv`): doğru 12 işaret,
+  kaçırılan 7, fazladan 4 Claude noktası; eksenler bütün test grafikleriyle aynı, renk = kesit (profil grafiğiyle aynı).
+  Bütün-veri grafikleri değişmedi (yeniden üretip piksel piksel aynı olduğu denetlendi).
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
