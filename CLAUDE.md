@@ -62,6 +62,22 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   QGIS projesi ("1-2 aralık projesi.qgz", göreli yollar; depoya konmaz): KRS 4326, gruplar HAM VERİ (tam ham birleşik) /
   İNSAN / CLAUDE, altlık VersaTiles Graybeard; stiller değişmiş (insan pembe nokta, Claude siyah-kırmızı gölgeli); 2 Aralık
   `insan_puanlar` sınıfları bozuk (1-1, 1-3, 3-3 …: 1 Aralık'la renkler tutmuyor; kullanıcıya söylendi).
+- **TEST KARŞILAŞTIRMASI YAPILDI (18 Aralık, kullanıcı istedi: "test verisinin karşılaştırmasını da QGIS'te yapıp gönder,
+  provadaki adımlarla"):** QGIS 4.2.3'te rehberin Adım 1-9'u (`test_karsilastirma.zip`; kullanıcının projesi, 2 Aralık puan
+  stili düzeltilmiş; proje KRS 5254'e alındı; HAM VERİ / İNSAN / CLAUDE grupları kapalı bırakıldı). İşaret 98, Claude 100;
+  aday 158, aynı geçiş 94 (64 başka geçiş / sokak). Sonuç (doğru / kaçırılan / fazladan, duyarlılık, kesinlik):
+  **10 m 63 / 35 / 37, %64,3, %63,0** (F1 %63,6); 5 m 58 / 40 / 42 (%59,2 / %58,0); 15 m 66 / 32 / 34 (%67,3 / %66,0).
+  Seçilen çiftler üç eşikte de `karsilastir.eslestir` (haversine + Macar) ile birebir aynı (QGIS seçimi grup içinde programın
+  `_macar`'ıyla yapıldı). Puan: 31 geçiş, tam uyum 10, ±1 29, ortalama mutlak fark 0,74. Ön kayıt 9A (K11/K16/K17 hariç):
+  10 m 53 doğru / 87 işaret / 86 Claude (%60,9 / %61,6); puan 27 geçiş, tam 8, ±1 26, 0,74. 9B: geliştirme izine 15 m içinde
+  hiç işaret ya da Claude noktası yok (en yakın 52 m / 22 m; bağımsız hesapla doğrulandı; K11 ve K21 gidişin GPS noktalarının
+  ~%20'si bölgede ama o kısımlarda nokta yok) → ana sonuçla aynı. Adım 10 (hocanın isteği) yapılmadı: üç seçim hocayla
+  teyit edilmedi. Şans düzeyi henüz hesaplanmadı (yalnız programda; geliştirmede 10 m'de %46). Rehberdeki basit çakışma
+  kuralı testte 15 m'de iki grupta çift sayısını doğru ama toplamı büyük buldu (kare grup; tek geçen numarası uzun satırda
+  olan grup) → rehbere 4. basamak eklendi (≥ 4 satırlı grupta aynı sayıda çift veren seçenekleri karşılaştır). İşlem aracı
+  alan hesaplayıcısında `@row_number` 0'dan başlar (öznitelik tablosundakinde 1) → rehbere not. Gemini'nin hocaya giden
+  %82 / %73,5'i yerine kararlaştırılan yöntemle %63 / %64 (kullanıcıya söylendi). Bekleyen: `karsilastir.py veri/test`
+  resmî raporu (şans düzeyi dahil) ve birleşik dosyanın yeniden üretimi (kullanıcıya soruldu).
 - **Sürücü körlüğü artık yok:** kullanıcı geliştirme sonuçlarını (gecikme 0,75 sn, şans düzeyi vb.) 1 Aralık'ta gördü. Yeni test
   sürüşü yapılırsa bunu sınır olarak yaz.
 - **Hocaya sayfalar** (aşağıda "Kullanıcı ve çalışma tercihleri"): Sistem Özeti, Veri Sözlüğü, Algoritma (7 Aralık; "Basitçe"
