@@ -23,7 +23,9 @@ Kullanım: python3 analiz/tampon_grafikleri.py [veri/test] [--cikti veri/test/gr
           bastı" (fazladanda "Claude noktası bu saniyede"); yalnız dairenin kendi Claude noktası, turuncu yıldız (doğruda
           işaretle eşleşen, fazladanda dairenin merkezi, kaçırılanda yok); dosya adı ..._sade.png)
           [--karsilastirma]  (üç grubun sıra başına ortancası tek grafikte, üç çizgi; tampon_10m_karsilastirma.png +
-          tampon_10m_karsilastirma_ortanca.csv)
+          tampon_10m_karsilastirma_ortanca.csv)  [--karsilastirma --hizali]  (aynısı, ama her daire kendi olay noktasına
+          göre kaydırılır: doğru / fazladanda dairenin Claude noktasının içinde olduğu GPS noktası, kaçırılanda basış
+          saniyesi ile öncekinin daha serti; 0'da yalnız olay noktaları; ..._karsilastirma_hizali.png + _ortanca.csv)
 Gerekir: matplotlib (algoritma/ yalnız standart kütüphane kullanır; bu betik yalnız çizim içindir).
 """
 
@@ -31,6 +33,7 @@ import argparse
 import bisect
 import csv
 import glob
+import math
 import os
 import random
 import statistics
@@ -275,14 +278,40 @@ def ortancalar(kayitlar):
     return [(s, len(v), statistics.median(v)) for s, v in sorted(deger.items()) if len(v) >= 3]
 
 
+def olay_noktasi(sinif, nk, cl):
+    """Dairede sarsıntının olduğu GPS noktasının sırası (olay noktası). Doğru ve fazladanda dairenin kendi Claude
+    noktasının içinde olduğu GPS noktası (o noktadan sonraki ilk GPS noktası); kaçırılanda Claude noktası olmadığı için
+    basış saniyesi (0) ile bir önceki saniyenin (−1) daha serti (eşitlikte −1)."""
+    if sinif == "kacirilan":
+        d = {s: v for s, v, *_ in nk}
+        return -1 if d.get(-1, -1.0) >= d.get(0, -1.0) else 0
+    kendi = [x for x, _, e in cl if e]
+    assert len(kendi) == 1, "dairenin kendi Claude noktası tek olmalı"
+    return math.floor(kendi[0]) + 1
+
+
+def hizala(sinif, kayitlar):
+    """Daireleri olay noktası 0'a gelecek biçimde kaydırır. Döner: kaydırılmış kayıtlar, olay noktası dairenin
+    dışında kalan daire sayısı, sıradan (olay noktası olmayan) noktaların değerleri."""
+    yeni, disarida, sirada = [], 0, []
+    for nk, sur, cl, *kalan in kayitlar:
+        e = olay_noktasi(sinif, nk, cl)
+        if e not in {s for s, *_ in nk}:
+            disarida += 1
+        sirada += [v for s, v, *_ in nk if s != e]
+        yeni.append(([(s - e, v, d, u) for s, v, d, u in nk], sur, cl, *kalan))
+    return yeni, disarida, sirada
+
+
 # Karşılaştırma grafiği: grup -> (ad, renk, işaret biçimi); renkler dataviz başvuru paletinin ilk üç yuvası, sırayla.
 # Biçim ikinci kodlama: doğru daire, kaçırılan üçgen (sürücü işareti), fazladan yıldız (Claude noktası).
 KARSILASTIRMA = {"dogru": ("Doğru eşleşen", MAVI, "o"), "kacirilan": ("Kaçırılan", TURUNCU, "^"),
                  "fazladan": ("Fazladan", CAMGOBEGI, "*")}
 
 
-def ciz_karsilastirma(veri, yol):
-    """Üç grubun sıra başına ortancası tek grafikte (çizgi); kullanıcının isteği 18 Aralık."""
+def ciz_karsilastirma(veri, yol, hizali=False):
+    """Üç grubun sıra başına ortancası tek grafikte (çizgi); kullanıcının isteği 18 Aralık. hizali: her daire kendi
+    olay noktasına göre kaydırılır (0'da yalnız olay noktaları, yanlarda sıradan GPS noktaları)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -290,7 +319,12 @@ def ciz_karsilastirma(veri, yol):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": IKINCIL,
                          "axes.labelcolor": METIN, "xtick.color": IKINCIL, "ytick.color": IKINCIL})
     fig, ax = plt.subplots(figsize=(8.0, 5.2), dpi=300)
-    dizi = {g: ortancalar(veri[g]) for g in KARSILASTIRMA}
+    if hizali:
+        hz = {g: hizala(g, veri[g]) for g in KARSILASTIRMA}
+        dizi = {g: ortancalar(hz[g][0]) for g in KARSILASTIRMA}
+        ax.axvspan(-0.35, 0.35, color="#f0f0f0", linewidth=0, zorder=0)  # olay noktası sütunu
+    else:
+        dizi = {g: ortancalar(veri[g]) for g in KARSILASTIRMA}
     tum_s = [s for d in dizi.values() for s, _, _ in d]
     xlim = (min(tum_s) - 0.6, max(tum_s) + 0.6)
     ylim = (0, 10 * (int(max(m for d in dizi.values() for *_, m in d) // 10) + 2))
@@ -304,7 +338,8 @@ def ciz_karsilastirma(veri, yol):
         etiket = f"{ad} ({sayi} {'Claude noktası' if g == 'fazladan' else 'işaret'})"
         ax.plot(xs, ys, color=renk, linewidth=2.0, zorder=3, label=etiket, marker=bicim,
                 markersize=8 if bicim == "*" else 5.5, markeredgecolor="white", markeredgewidth=0.8)
-    ax.annotate("0: sürücünün bastığı saniye\n(fazladanda Claude noktasının saniyesi)", xy=(0, ylim[1]),
+    ax.annotate("0: olay noktası\n(sarsıntının olduğu GPS noktası)" if hizali else
+                "0: sürücünün bastığı saniye\n(fazladanda Claude noktasının saniyesi)", xy=(0, ylim[1]),
                 xytext=(0, ylim[1] + 0.085 * (ylim[1] - ylim[0])), ha="center", va="bottom", fontsize=7.5,
                 color=METIN, weight="bold", annotation_clip=False,
                 arrowprops=dict(arrowstyle="-|>", color=METIN, linewidth=1.0, shrinkA=1, shrinkB=0))
@@ -317,20 +352,35 @@ def ciz_karsilastirma(veri, yol):
     ax.grid(axis="y", color=IZGARA, linewidth=0.6, zorder=0)
     for k in ("top", "right"):
         ax.spines[k].set_visible(False)
-    ax.set_xlabel("GPS noktası sırası (0 = işaretten ya da Claude noktasından sonraki ilk GPS noktası)", fontsize=8.5)
+    ax.set_xlabel("GPS noktası sırası (0 = olay noktası; −1, +1 … ondan önceki ve sonraki GPS noktaları)" if hizali
+                  else "GPS noktası sırası (0 = işaretten ya da Claude noktasından sonraki ilk GPS noktası)", fontsize=8.5)
     ax.set_ylabel("O sıradaki GPS noktalarının ortancası, dikey_tepe (m/s²)", fontsize=8.5)
-    fig.text(0.07, 0.965, "Doğru, kaçırılan ve fazladan: 10 m'lik dairelerde sıra başına ortanca sarsıntı",
+    fig.text(0.07, 0.965, "Doğru, kaçırılan ve fazladan: olay noktasına göre hizalanmış ortanca sarsıntı" if hizali
+             else "Doğru, kaçırılan ve fazladan: 10 m'lik dairelerde sıra başına ortanca sarsıntı",
              fontsize=11.5, color=METIN, weight="bold", ha="left")
     fig.text(0.07, 0.928, "Yalnız aynı geçişin GPS noktaları · test gecesi 1-2 Aralık 2026, 10 m eşiği · "
              "keşif amaçlı, ön kayıtta yok", fontsize=8, color=IKINCIL, ha="left")
     ax.legend(loc="upper left", frameon=False, fontsize=8, handlelength=2.6)
-    fig.text(0.07, 0.018, "Her nokta, o gruptaki dairelerin o sıradaki GPS noktalarının ortancasıdır (en az 3 nokta "
-             "olan sıralarda; ayrı grafiklerdeki yeşil\nçubuklarla aynı değerler). Uçlardaki noktalar az daireye "
-             "dayanır (doğruda +4: 3 nokta). Doğru ve kaçırılanda daire sürücü işaretinin, fazladanda\nClaude "
-             "noktasının çevresindedir. Sürücü darbeden ortanca 0,6 sn sonra bastığı için doğru ve kaçırılanda darbe "
-             "0 ya da −1'de, fazladanda\n(Claude noktası darbe anında) 0'da görünür.",
-             fontsize=6.8, color=IKINCIL, ha="left", linespacing=1.35)
-    fig.subplots_adjust(left=0.07, right=0.98, top=0.80, bottom=0.2)
+    if hizali:
+        sirada = ", ".join(f"{KARSILASTIRMA[g][0].split()[0].lower()} {statistics.median(hz[g][2]):.1f}".replace(".", ",")
+                           for g in KARSILASTIRMA)
+        disari = "; ".join(f"{KARSILASTIRMA[g][0].split()[0].lower()}da {hz[g][1]} dairede olay noktası 10 m'nin dışında "
+                           "kaldı" for g in KARSILASTIRMA if hz[g][1])
+        not_ = ("Her daire, sarsıntının olduğu GPS noktası (olay noktası) 0'a gelecek biçimde kaydırıldı. Doğruda eşleşen "
+                "Claude noktasının, fazladanda\nClaude noktasının içinde olduğu GPS noktası; kaçırılanda Claude noktası "
+                "olmadığı için basış saniyesi ile bir önceki saniyenin daha serti (bu seçim\nkaçırılanın 0 değerini biraz "
+                "yukarı çekebilir). 0'da yalnız olay noktaları, yanlarda sıradan GPS noktaları var. Her nokta o sıradaki "
+                "GPS noktalarının\nortancası (en az 3 nokta olan sıralarda). Sıradan noktaların ortancası (m/s²): "
+                f"{sirada}." + (f"\n{disari[0].upper()}{disari[1:]}." if disari else ""))
+        fig.text(0.07, 0.018, not_, fontsize=6.8, color=IKINCIL, ha="left", linespacing=1.35)
+    else:
+        fig.text(0.07, 0.018, "Her nokta, o gruptaki dairelerin o sıradaki GPS noktalarının ortancasıdır (en az 3 nokta "
+                 "olan sıralarda; ayrı grafiklerdeki yeşil\nçubuklarla aynı değerler). Uçlardaki noktalar az daireye "
+                 "dayanır (doğruda +4: 3 nokta). Doğru ve kaçırılanda daire sürücü işaretinin, fazladanda\nClaude "
+                 "noktasının çevresindedir. Sürücü darbeden ortanca 0,6 sn sonra bastığı için doğru ve kaçırılanda darbe "
+                 "0 ya da −1'de, fazladanda\n(Claude noktası darbe anında) 0'da görünür.",
+                 fontsize=6.8, color=IKINCIL, ha="left", linespacing=1.35)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.80, bottom=0.235 if hizali else 0.2)
     fig.savefig(yol, dpi=300, facecolor="white")
     plt.close(fig)
     return dizi
@@ -348,7 +398,11 @@ def main():
     ap.add_argument("--karsilastirma", action="store_true",
                     help="yalnız üç grubun sıra başına ortancasını tek grafikte çiz (tampon_10m_karsilastirma.png + "
                          "_ortanca.csv); bütün kesitler")
+    ap.add_argument("--hizali", action="store_true",
+                    help="--karsilastirma ile: her daire kendi olay noktasına göre hizalanır (..._hizali.png)")
     a = ap.parse_args()
+    if a.hizali and not a.karsilastirma:
+        sys.exit("HATA: --hizali yalnız --karsilastirma ile")
     if a.karsilastirma and (a.kesit or a.yon or a.sade):
         sys.exit("HATA: --karsilastirma yalnız tek başına (bütün kesitler)")
     if a.sade and a.kesit:
@@ -383,9 +437,10 @@ def main():
             (f", {YON_ADI[a.yon]} geçişleri" if a.yon else "")
         ek = ("_" + "_".join(a.kesit) if a.kesit else "") + ("_" + a.yon if a.yon else "")
     if a.karsilastirma:
-        yol = os.path.join(cikti, "tampon_10m_karsilastirma.png")
-        dizi = ciz_karsilastirma(veri, yol)
-        with open(os.path.join(cikti, "tampon_10m_karsilastirma_ortanca.csv"), "w", newline="", encoding="utf-8") as f:
+        ad = "tampon_10m_karsilastirma" + ("_hizali" if a.hizali else "")
+        yol = os.path.join(cikti, ad + ".png")
+        dizi = ciz_karsilastirma(veri, yol, a.hizali)
+        with open(os.path.join(cikti, ad + "_ortanca.csv"), "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["grup", "sira", "nokta_sayisi", "ortanca_dikey_tepe"])
             w.writerows([g, s, n, round(m, 2)] for g, d in dizi.items() for s, n, m in d)

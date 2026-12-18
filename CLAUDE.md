@@ -119,6 +119,12 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   +1: doğru 22,5 / 37,1 / 38,1 / 28,2; kaçırılan 28,1 / 33,3 / 34,1 / 29,3; fazladan 23,1 / 24,0 / 38,2 / 28,0.
   Fazladanın sivriliği kısmen tanımdan (merkez darbe anı, doğru / kaçırılanda basış). Önerilip çizilmeyen: kaçırılanlara
   üçgen (basış saniyesi ile öncekinin büyüğü; 35'in 27'si ≥ 30), "Claude neden kaçırdı" incelemesi, tepe belirginliği.
+  Kullanıcı: bu grafikte olay noktaları sıradan GPS noktalarından ayrılmıyor → **hizalı sürüm** (`--karsilastirma
+  --hizali` → `tampon_10m_karsilastirma_hizali.png` + `_ortanca.csv`): her daire kendi olay noktasına göre kaydırıldı
+  (doğru / fazladanda dairenin Claude noktasının içinde olduğu GPS noktası, kaçırılanda basış saniyesi ile öncekinin
+  daha serti; 0'da yalnız olay noktaları; 0 sütunu gri bant). Ortanca −1 / 0 / +1: doğru 29,3 / 46,2 / 29,8; kaçırılan
+  30,6 / 38,0 / 30,0; fazladan 24,0 / 38,2 / 28,0; sıradan noktalar 20,5 / 22,8 / 20,5. Doğruda 1 dairede olay noktası
+  10 m dışında (0'da 62). İlk karşılaştırma grafiği aynı kaldı.
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
