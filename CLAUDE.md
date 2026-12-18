@@ -131,7 +131,17 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Kullanıcının düzeltmesi: kaçırılanda eşik aşılabilir, fark değişimin yavaşlığında (tepe çevresinden belirgin
   ayrılmaz, yani algoritmanın ikinci koşulu); fazladanda değişim dramatik değil (tepe ~35, eşiği az aşar), zemin biraz
   sarsıntılı. Şema buna göre yeniden çizildi. "Claude neden kaçırdı" incelemesi (her kaçırılanda hangi koşulda
-  takıldı: tepe < 30, taban oranı < 7,5, 10 m dışı, başka işaretle eşleşme) önerildi; kullanıcı: şimdilik gerek yok.
+  takıldı: tepe < 30, taban oranı < 7,5, 10 m dışı, başka işaretle eşleşme) önerildi; sonra kullanıcı istedi.
+  **Neden incelemesi (18 Aralık, keşif):** `analiz/neden_kacirilan_fazladan.py` → `veri/test/neden_kacirilan_fazladan_
+  20261201-02.md` + `.csv`. Algoritma ham dosyadan yeniden çalıştırıldı, 100 noktanın hepsi Claude dosyasıyla aynı.
+  Pencereler önceden: hissedilen darbe basıştan −2 / +0,5 sn; aynı darbe Claude − basış −5 / +1 sn. Kaçırılan 35: A 3
+  (aynı darbe, 11-16 m, sürücü ~4 sn geç bastı), B 5 (yakındaki Claude noktası başka işarete), C1 7 (tepe < 30), **C2 19
+  (tepe ≥ 30 ama tepe / zemin < 7,5)**, C3 1 (hız). Fazladan 37: A 3 (aynı üç çift), B 7 (tek basış başka noktaya),
+  C2 27 (sürücü basmadı, geçiş ortası; uçta 0). Fazladan − doğru (döngüsel değil): tepe −8,1 m/s² (p 0,006), yavaş
+  bileşen (0,25 sn ortalama, ±1 sn) −1,0 (p < 0,001), zemin −0,4 (p 0,32), oran, hız farksız. Kaçırılan − doğru: yavaş
+  bileşen −0,4 (p 0,09), hız farksız. Yorum: fazladan = daha küçük ve gövdeyi daha az oynatan darbe (açıklamaya uyar),
+  "zemin biraz sarsıntılı" desteklenmedi; kaçırılanın çoğu tepe / zemin koşulunda takıldı (zemin 6,2 / 4,6), ama "yavaş
+  çökük" yavaş bileşenle gösterilemedi; ~1/4'ü eşleştirme kaynaklı (A + B).
   **Kabul edilen grafikler (18 Aralık, kullanıcı dördünü geri gönderdi):** `tampon_10m_1_dogru_sade.png`,
   `tampon_10m_2_kacirilan_sade.png`, `tampon_10m_3_fazladan_sade.png`, `sema_kacirilan_fazladan.png`. İki karşılaştırma
   grafiği (`tampon_10m_karsilastirma.png`, `_hizali.png`) bu listede yok; depoda duruyor.

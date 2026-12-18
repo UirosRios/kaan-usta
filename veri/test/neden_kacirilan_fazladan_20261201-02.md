@@ -1,0 +1,76 @@
+# Neden kaçırıldı, neden fazladan bulundu? (test gecesi 1-2 Aralık 2026, 10 m)
+
+Keşif amaçlı, ön kayıtta yok. Kullanıcının isteği (18 Aralık 2026): sürücünün açıklamasını
+(`veri/test/grafikler/sema_kacirilan_fazladan.png`) ham ivme sinyaliyle sınamak. Algoritma 1.0 değişmedi; yalnız kendi
+iç ölçüleri (tepe, zemin, tepe / zemin, hız) okundu. Algoritma ham dosyalardan yeniden çalıştırıldı ve 100
+Claude noktasının hepsi Claude dosyalarıyla aynı çıktı. Betik: `analiz/neden_kacirilan_fazladan.py`; olay başına
+değerler: `neden_kacirilan_fazladan_20261201-02.csv`.
+
+**Pencereler** (sonuçlara bakmadan seçildi; basış − darbe ortanca 0,59 sn, %90'ı 4,9 sn içinde): kaçırılanda hissedilen
+darbe = basıştan 2 sn önce ile 0,5 sn sonra arasındaki en büyük dikey sarsıntı; aynı darbe sayılabilecek Claude noktası
+ile işaret = Claude noktası basıştan en çok 5 sn önce, en çok 1 sn sonra.
+
+**Algoritmanın iki koşulu:** tepe ≥ 30 m/s² ve tepe / zemin ≥ 7,5 (zemin: tepenin ±5 sn çevresindeki sarsıntının
+ortancası, kendi ±0,5 sn'si hariç). "Ani değişim" ikinci koşuldur. Hız ≥ 3 km/h.
+
+## Kaçırılan işaretler (35)
+
+| Sınıf | Açıklama | Sayı | Pay |
+|---|---|---|---|
+| A | Claude darbeyi buldu ama nokta işaretten 10 m'den uzak | 3 | %9 |
+| B | yakındaki Claude noktası başka bir işaretle eşleşti | 5 | %14 |
+| C1 | hissedilen darbe zayıf: tepe 30'un altında | 7 | %20 |
+| C2 | tepe 30'u aşıyor ama çevresinden belirgin ayrılmıyor (tepe / zemin < 7,5) | 19 | %54 |
+| C3 | iki koşul tamam ama hız 3 km/h'in altında | 1 | %3 |
+| C4 | diğer | 0 | %0 |
+| | **Toplam** | **35** | |
+
+A sınıfında işaret ile Claude noktası arası (en yakın): 14,7 m (ortanca, çeyrekler).
+
+## Fazladan Claude noktaları (37)
+
+| Sınıf | Açıklama | Sayı | Pay |
+|---|---|---|---|
+| A | sürücü bastı ama işaret 10 m'den uzak (kaçırılan olarak sayıldı) | 3 | %8 |
+| B | sürücünün yakındaki basışı başka bir Claude noktasıyla eşleşti | 7 | %19 |
+| C1 | sürücü basmadı; nokta geçişin ilk ya da son 5 sn'sinde | 0 | %0 |
+| C2 | sürücü basmadı; nokta geçişin ortasında | 27 | %73 |
+| | **Toplam** | **37** | |
+
+A sınıfında Claude noktası ile işaret arası (en yakın): 14,7 m.
+
+## Darbe ölçüleri (ortanca, parantezde çeyrekler)
+
+Doğruda eşleşen Claude noktası, fazladanda Claude noktası, kaçırılanda hissedilen darbe. "Yavaş bileşen": dikey ivmenin
+0,25 sn ortalamasının darbenin ±1 sn'sindeki en büyük değeri (yaklaşık 2 Hz altı; bütün gövdeyi oynatan yavaş hareketin
+kaba göstergesi). "Yavaş payı" = yavaş bileşen / tepe (büyükse sarsıntı yavaş ve yayvan, küçükse ani ve kısa).
+
+| Grup | n | Tepe (m/s²) | Zemin (m/s²) | Tepe / zemin | Yavaş bileşen (m/s²) | Yavaş payı (%) | Hız (km/h) |
+|---|---|---|---|---|---|---|---|
+| Doğru | 63 | 46,2 (37,8–56,3) | 4,6 (2,9–6,1) | 9,5 (8,4–13,2) | 2,9 (2,0–3,6) | 5,8 (4,9–7,1) | 15,6 (12,2–17,2) |
+| Kaçırılan, hepsi | 35 | 38,2 (30,4–45,8) | 6,2 (4,7–7,8) | 6,8 (5,6–7,3) | 2,5 (1,8–3,3) | 6,4 (5,8–7,8) | 15,3 (10,0–17,9) |
+| Kaçırılan, Claude yakında değil (C) | 27 | 37,9 (29,0–45,5) | 6,1 (4,6–7,8) | 6,8 (5,4–7,4) | 2,5 (1,8–2,9) | 6,4 (5,8–8,0) | 15,3 (9,9–17,9) |
+| Fazladan, hepsi | 37 | 38,2 (34,6–42,7) | 4,2 (2,7–5,1) | 9,2 (8,0–13,4) | 2,0 (1,6–2,3) | 4,9 (4,1–5,8) | 14,9 (12,6–16,4) |
+| Fazladan, sürücü basmadı (C) | 27 | 38,4 (34,6–43,1) | 4,3 (2,7–5,2) | 9,0 (7,9–13,1) | 2,0 (1,6–2,2) | 4,9 (4,1–5,7) | 14,9 (12,8–16,8) |
+
+## Hangi farklar anlamlı?
+
+Döngüsellik: doğru, kaçırılan ve fazladan algoritmanın kararıyla ayrıldığı için algoritmanın kullandığı ölçüler (tepe,
+zemin, oran) **kaçırılan ile doğru** arasında karşılaştırılamaz: fark zaten tanımdan gelir (ör. kaçırılanın oranı
+düşüktür çünkü algoritma oranı düşük olanı saymaz). Karşılaştırılabilir olanlar:
+- **Fazladan ile doğru**: ikisini de algoritma buldu; tek fark sürücünün basıp basmaması. Bütün ölçüler karşılaştırılabilir
+  ("sürücüye neyin bastırdığı").
+- **Kaçırılan ile doğru**: ikisine de sürücü bastı; algoritmanın kullanmadığı ölçüler (yavaş bileşen, hız) karşılaştırılabilir.
+
+Permütasyon testi (ortanca farkı, iki yönlü, 10 000 tekrar, tohum 1). Keşif amaçlı; çoklu karşılaştırma düzeltmesi yok,
+olaylar bağımsız değil (aynı sokakta birden çok olay).
+
+| Karşılaştırma | Ölçü | Ortanca farkı | p |
+|---|---|---|---|
+| Fazladan − doğru | tepe (m/s²) | −8,1 | 0,006 |
+| Fazladan − doğru | zemin (m/s²) | −0,4 | 0,321 |
+| Fazladan − doğru | tepe / zemin | −0,3 | 0,824 |
+| Fazladan − doğru | yavaş bileşen (m/s²) | −1,0 | < 0,001 |
+| Fazladan − doğru | hız (km/h) | −0,7 | 0,259 |
+| Kaçırılan − doğru | yavaş bileşen (m/s²) | −0,4 | 0,090 |
+| Kaçırılan − doğru | hız (km/h) | −0,3 | 0,726 |
