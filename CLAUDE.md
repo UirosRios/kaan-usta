@@ -156,7 +156,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   **Hocaya sayfa (18 Aralık, kullanıcı "sayfada topla"):** Claude Docs "Kaan Usta – 10 m daire grafikleri ve hata
   nedenleri" https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R (sonuç tablosu + şans düzeyi + Gemini sayılarının yerine
   geçtiği notu, okunuş, kabul edilen dört grafik, neden incelemesi tabloları, sınırlar, GitHub bağlantıları). Karşılaştırma
-  grafikleri sayfada yok (kullanıcı: şimdilik gerek yok; depoda duruyor).
+  grafikleri sayfada yok (kullanıcı: şimdilik gerek yok; depoda duruyor). Yavaş bileşen düzeltmesinden sonra sayfa
+  güncellendi: "gövdeyi daha az oynatan" cümleleri çıktı, "Yavaş inip çıkma" alt bölümü + `yavas_hareket_ornekler.png`.
   **Kabul edilen grafikler (18 Aralık, kullanıcı dördünü geri gönderdi):** `tampon_10m_1_dogru_sade.png`,
   `tampon_10m_2_kacirilan_sade.png`, `tampon_10m_3_fazladan_sade.png`, `sema_kacirilan_fazladan.png`. İki karşılaştırma
   grafiği (`tampon_10m_karsilastirma.png`, `_hizali.png`) bu listede yok; depoda duruyor.
