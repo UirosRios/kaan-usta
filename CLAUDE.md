@@ -130,7 +130,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   basmaz). Şema: `analiz/sema_kacirilan_fazladan.py` → `veri/test/grafikler/sema_kacirilan_fazladan.png` (ölçüm değil).
   Kullanıcının düzeltmesi: kaçırılanda eşik aşılabilir, fark değişimin yavaşlığında (tepe çevresinden belirgin
   ayrılmaz, yani algoritmanın ikinci koşulu); fazladanda değişim dramatik değil (tepe ~35, eşiği az aşar), zemin biraz
-  sarsıntılı. Şema buna göre yeniden çizildi.
+  sarsıntılı. Şema buna göre yeniden çizildi. "Claude neden kaçırdı" incelemesi (her kaçırılanda hangi koşulda
+  takıldı: tepe < 30, taban oranı < 7,5, 10 m dışı, başka işaretle eşleşme) önerildi; kullanıcı: şimdilik gerek yok.
   Veriyle sınanmadı: kaçırılanların yalnız 8 / 35'inde basış saniyesi ve öncesinde ≥ 30 tepe yok (açıklamaya uyan);
   27'sinde ≥ 30 tepe var ama 10 m içinde Claude noktası yok (başka neden: taban oranı, 10 m dışı, başka işaretle eşleşme).
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
