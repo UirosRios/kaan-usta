@@ -44,7 +44,14 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   geliştirmenin 32 grubunda kesin en iyi çözümle aynı). Kullanıcının isteğiyle Claude Adım 2-4'ü QGIS 4.2.3 işleme
   araçlarıyla yaptı (`gelistirme_prova_adim4.zip`; geçici katmanlar aynı adlı gpkg dosyalarıyla değiştirildi, `fid` atıldı,
   ek alan `cakisma_grubu`): 165 aday, 70 aynı geçiş, 60 satır 10 m, 13 grup, D = 42; 42 çiftin hepsi `karsilastir.py`
-  geliştirme eşleşmeleriyle aynı. Kullanıcı Adım 5'ten devam ediyor.
+  geliştirme eşleşmeleriyle aynı. Sonra kullanıcı provanın TAMAMINI istedi: Claude Adım 5-8'i de QGIS 4.2.3'te rehberdeki araç
+  ve ifadelerle yaptı (`gelistirme_prova_tam.zip`; betik oturum klasöründeydi: işleme araçları + rehber ifadeleri
+  `QgsExpression` ile hesaplatıldı, yani ifadeler 4.2.3'te çalışıyor). Sonuç: 5 m 35 / 16 / 27, 10 m ve 15 m 42 / 9 / 20
+  (duyarlılık %82,4, kesinlik %67,7, F1 %74,3), çiftler her eşikte programla birebir; puan 19 geçiş, tam 10, ±1 19, ortalama
+  mutlak fark 0,47. Proje düzeni: gruplar Özet tabloları (`ozet.gpkg`: ozet_esik, ozet_puan) / Adım 5-6 sonuç 10 m (açık;
+  `sonuc_10m.gpkg`: dogru daire, cizgi, kacirilan üçgen, fazladan yıldız) / Adım 7 sonuç 5 m ve 15 m / Adım 8 puan
+  (`puan.gpkg`) / Adım 1-4 (15 m seçim alanları `ayni_gecis_15m`'e eklendi, `aday_5m` yeni) / İNSAN / CLAUDE. Kullanıcı ve
+  arkadaşı bunu kontrol edecek; test (1-2 Aralık) karşılaştırmasını kendileri QGIS'te yapacak, Claude'unki en son.
   QGIS projesi ("1-2 aralık projesi.qgz", göreli yollar; depoya konmaz): KRS 4326, gruplar HAM VERİ (tam ham birleşik) /
   İNSAN / CLAUDE, altlık VersaTiles Graybeard; stiller değişmiş (insan pembe nokta, Claude siyah-kırmızı gölgeli); 2 Aralık
   `insan_puanlar` sınıfları bozuk (1-1, 1-3, 3-3 …: 1 Aralık'la renkler tutmuyor; kullanıcıya söylendi).
