@@ -5,7 +5,8 @@ Hocanın isteği (18 Aralık 2026, kullanıcıyla netleştirildi). Test gecesi, 
   - doğru: eşleşen sürücü işaretleri; daire işaretin çevresinde,
   - kaçırılan: eşleşmeyen sürücü işaretleri; daire işaretin çevresinde,
   - fazladan: eşleşmeyen Claude noktaları; daire Claude noktasının çevresinde.
-Dairede yalnız olayın kendi geçişinin (`kayit_no`) GPS noktaları kullanılır; mesafe `ortak.mesafe_m` (programla aynı).
+Kodda "olay" = dairenin merkezi (bir işaret ya da Claude noktası). Dairede yalnız olayın kendi geçişinin (`kayit_no`)
+GPS noktaları kullanılır; mesafe `ortak.mesafe_m` (programla aynı).
 
 Yatay eksen: GPS noktası sırası. 0 = olay anından (işaret ya da Claude noktası) sonraki ilk GPS noktası; öncekiler -1, -2,
 sonrakiler +1, +2. Her GPS noktasının `dikey_tepe` değeri, önceki GPS noktasından o noktaya kadarki sürenin (~1 sn) en
@@ -35,10 +36,14 @@ ESIK_M = 10.0
 DARBE_ESIGI = 30.0  # tespit.PARAMETRELER["tepe_ms2"]
 UZUN_ARALIK_S = 2.0  # önceki GPS noktasından bu kadar uzunsa değer daha uzun bir süreyi özetler
 
+# grup: (başlık, dairenin merkezi, sıfırın tanımı, sayı birimi, mavi çizginin açıklaması)
 GRUPLAR = {
-    "dogru": ("Doğru eşleşen işaretler", "sürücü işaretinin", "işaretten"),
-    "kacirilan": ("Kaçırılan işaretler", "sürücü işaretinin", "işaretten"),
-    "fazladan": ("Fazladan Claude noktaları", "Claude noktasının", "Claude noktasından"),
+    "dogru": ("Doğru eşleşen işaretler", "sürücü işaretinin", "işaretten", "işaret",
+              "Bir işaretin dairesindeki GPS noktaları"),
+    "kacirilan": ("Kaçırılan işaretler", "sürücü işaretinin", "işaretten", "işaret",
+                  "Bir işaretin dairesindeki GPS noktaları"),
+    "fazladan": ("Fazladan Claude noktaları", "Claude noktasının", "Claude noktasından", "Claude noktası",
+                 "Bir Claude noktasının dairesindeki GPS noktaları"),
 }
 
 # Renkler: dataviz başvuru paletinin ilk üç kategorik yuvası (ışık modu) + metin mürekkepleri
@@ -118,7 +123,7 @@ def ciz(sinif, kayitlar, xlim, ylim, yol):
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
 
-    baslik, merkez, sifir = GRUPLAR[sinif]
+    baslik, merkez, sifir, birim, cizgi_adi = GRUPLAR[sinif]
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": IKINCIL,
                          "axes.labelcolor": METIN, "xtick.color": IKINCIL, "ytick.color": IKINCIL})
     fig, ax = plt.subplots(figsize=(8.0, 5.2), dpi=300)
@@ -145,7 +150,7 @@ def ciz(sinif, kayitlar, xlim, ylim, yol):
                    whiskerprops=dict(color=METIN, linewidth=0.9), capprops=dict(color=METIN, linewidth=0.9),
                    medianprops=dict(color=METIN, linewidth=2.0))
     ax.axhline(DARBE_ESIGI, color=IKINCIL, linestyle=(0, (4, 3)), linewidth=1.0, zorder=1)
-    ax.text(xlim[1] - 0.05, DARBE_ESIGI + 1.0, "Algoritmanın darbe eşiği (30 m/s²)", ha="right", va="bottom",
+    ax.text(xlim[0] + 0.1, DARBE_ESIGI + 1.0, "Algoritmanın darbe eşiği (30 m/s²)", ha="left", va="bottom",
             fontsize=7.5, color=IKINCIL)
     ust = ylim[1] + 0.035 * (ylim[1] - ylim[0])  # grafik alanının hemen üstünde
     for _, sur, _ in kayitlar:
@@ -170,12 +175,12 @@ def ciz(sinif, kayitlar, xlim, ylim, yol):
                   fontsize=8.5)
     ax.set_ylabel("Dikey tepe ivme, dikey_tepe (m/s²)", fontsize=8.5)
     nokta_sayisi = sum(len(nk) for nk, _, _ in kayitlar)
-    fig.text(0.07, 0.965, f"{baslik}: {len(kayitlar)} olay, {nokta_sayisi} GPS noktası", fontsize=11.5,
+    fig.text(0.07, 0.965, f"{baslik}: {len(kayitlar)} {birim}, {nokta_sayisi} GPS noktası", fontsize=11.5,
              color=METIN, weight="bold", ha="left")
-    fig.text(0.07, 0.928, f"10 m'lik daire {merkez} çevresinde · yalnız olayın kendi geçişinin GPS noktaları · "
+    fig.text(0.07, 0.928, f"10 m'lik daire {merkez} çevresinde · yalnız aynı geçişin GPS noktaları · "
              "test gecesi 1-2 Aralık 2026, 10 m eşiği", fontsize=8, color=IKINCIL, ha="left")
     ogeler = [Line2D([], [], color=MAVI, marker="o", markersize=3, linewidth=0.8, alpha=0.6,
-                     label="Bir olayın GPS noktaları"),
+                     label=cizgi_adi),
               Patch(facecolor="none", edgecolor=METIN, label="Sıradaki dağılım (kutu: çeyrekler, kalın: ortanca)"),
               Line2D([], [], color=TURUNCU, marker="v", linestyle="none", markersize=6,
                      label="Sürücü işareti (yalnız yeri)"),
@@ -218,7 +223,7 @@ def main():
     ylim = (0, 10 * (int(max(tum_y) // 10) + 1))
     for sira, s in enumerate(GRUPLAR, 1):
         nok = sum(len(nk) for nk, _, _ in veri[s])
-        print(f"{s}: {len(veri[s])} olay, {nok} GPS noktası, sürücü işareti {sum(len(x) for _, x, _ in veri[s])}, "
+        print(f"{s}: {len(veri[s])} daire, {nok} GPS noktası, sürücü işareti {sum(len(x) for _, x, _ in veri[s])}, "
               f"Claude noktası {sum(len(x) for _, _, x in veri[s])}")
         if s in a.grup:
             yol = os.path.join(cikti, f"tampon_10m_{sira}_{s}.png")
@@ -226,7 +231,7 @@ def main():
             print(f"  -> {yol}")
     with open(os.path.join(cikti, "tampon_10m_veri.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["grup", "olay_no", "kayit_no", "kesit", "olay_t_s", "sira", "dikey_tepe", "merkeze_mesafe_m",
+        w.writerow(["grup", "daire_no", "kayit_no", "kesit", "merkez_t_s", "sira", "dikey_tepe", "merkeze_mesafe_m",
                     "uzun_aralik"])
         w.writerows(satirlar_csv)
     print(f"eksenler: sıra {xlim[0] + 0.6:.0f}..{xlim[1] - 0.6:.0f}, ivme 0..{ylim[1]}")
