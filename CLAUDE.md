@@ -94,6 +94,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   yüksekliğinde yıldız; 30 m/s² kesikli çizgi; üç grafikte ortak eksen (sıra −12..+9, 0-90 m/s²); grafiklerde "olay"
   kelimesi yok (işaret / Claude noktası). QGIS projesine konmadı; harita yakın planları şimdilik istenmiyor.
   Sistem matplotlib'i bu oturumda bozuktu (apt QGIS kurulumundan sonra); oturum klasöründe venv + `pip install matplotlib`.
+  **Beş kesit profili (18 Aralık, hocanın ikinci isteği):** `analiz/kesit_profil.py` →
+  `veri/test/grafikler/kesit_profil_K17_K21_K24_K28_K29.png`. Kesitler kurala göre (sonuçlara bakmadan; kullanıcı onayladı):
+  iki geçişli, sürücünün gidiş puanının her değerinden (1-4) en uzun gidişli kesit + kalanların en uzunu → K29 (1), K24 (2),
+  K28 (3), K17 (4; ek analiz A'da dışlanan ama tek puan-4 sokak), K21 (1). Kullanıcı kararları: beş sokak TEK grafikte üst
+  üste, yalnız gidiş geçişi, yatay eksen geçişin başından GPS sırası (ilk nokta 1), dikey `dikey_tepe`; sürücü işaretleri
+  üst şeritte kesit satırlarında (dolu = doğru, boş = kaçırılan), Claude noktaları tepe ivmesinde (dolu = doğru, boş =
+  fazladan), renk = kesit (dataviz başvuru paletinin ilk 5 yuvası), 30 m/s² çizgisi. Önceki üç grafik kalıyor.
   **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
