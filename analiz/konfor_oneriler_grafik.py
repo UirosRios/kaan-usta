@@ -1,4 +1,4 @@
-"""Konfor puanı öneri 4-6'nın grafikleri (keşif).
+"""Konfor puanı öneri 4-6'nın grafikleri (keşif): Grafik 11 ve 12 (çukur grafikleri 1-9, konfor puanı 10).
 
 Girdi: veri/test/konfor_oneriler_20261201-02.csv (analiz/konfor_oneriler.py üretir).
   veri/test/grafikler/konfor_belirleyenler.png: sokak düzeyinde dört ölçü ile sürücünün puanı (öneri 4).
@@ -7,6 +7,7 @@ Kullanım: grafikenv/bin/python analiz/konfor_oneriler_grafik.py
 """
 
 import csv
+import itertools
 import math
 import os
 import statistics
@@ -67,11 +68,21 @@ def sokak_ort(test):
             for k, v in sok.items()}
 
 
+def theil_sen(x, y):
+    """Dayanıklı eğilim doğrusu: ikili eğimlerin ortancası, kesişim (y - eğim x)'in ortancası. Spearman gibi uç
+    noktalara dayanıklı. Döner (eğim, kesişim) ya da x hep aynıysa None."""
+    eg = [(y[j] - y[i]) / (x[j] - x[i]) for i, j in itertools.combinations(range(len(x)), 2) if x[j] != x[i]]
+    if not eg:
+        return None
+    b = statistics.median(eg)
+    return b, statistics.median(yi - b * xi for xi, yi in zip(x, y))
+
+
 def belirleyenler(test):
     so = sokak_ort(test)
     sk = sorted(so)
     olcu = [("ln_indeks", "a) Sarsıntı indeksi", "ln indeks (15 km/h'e göre düzeltilmiş RMS)"),
-            ("isaret_100m", "b) Sürücünün işareti", "Sürücü işareti / 100 m"),
+            ("isaret_100m", "b) Sürücünün çukur işareti", "Sürücünün çukur işareti / 100 m"),
             ("sert_100m", "c) Sert darbe", "Sert darbe / 100 m (≥ 30 m/s², 1 sn ayrık)"),
             ("hiz", "d) Hız", "Ortalama hız, km/h")]
     fig, eksen = plt.subplots(1, 4, figsize=(19, 5.6), sharey=True)
@@ -101,7 +112,12 @@ def belirleyenler(test):
         for k, ad in etiket[alan].items():
             ax.annotate(ad, (so[k][alan], yk[k]), xytext=(7, 0), textcoords="offset points", fontsize=8,
                         color=METIN, va="center", zorder=4)
-        ax.set_xlim(min(x) - 0.06 * xa, max(x) + 0.14 * xa)
+        # eğilim: Theil-Sen doğrusu (yalnız göz için; ilişki ölçüsü Spearman, belirsizliği başlıktaki %95 aralık).
+        # Sokak bootstrap bandı denendi: puanlar az sayıda değer aldığı için basamaklı çıktı, okuru yanıltır; çizilmedi.
+        x0, x1 = min(x) - 0.06 * xa, max(x) + 0.14 * xa
+        eg, kes = theil_sen(x, y)
+        ax.plot([x0, x1], [kes + eg * x0, kes + eg * x1], color=METIN, linewidth=1.6, zorder=2)
+        ax.set_xlim(x0, x1)
         ax.set_ylim(0.6, 4.4)
         ax.set_yticks([1, 2, 3, 4])
         ax.set_xlabel(xad, fontsize=9, color=METIN)
@@ -113,14 +129,16 @@ def belirleyenler(test):
     eksen[0].legend(handles=[Line2D([], [], marker="o", linestyle="", color=MAVI, markeredgecolor="white", markersize=8,
                                     label="İki geçişli sokak"),
                              Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=MAVI,
-                                    markeredgewidth=1.6, markersize=8, label="Tek geçişli sokak")],
+                                    markeredgewidth=1.6, markersize=8, label="Tek geçişli sokak"),
+                             Line2D([], [], color=METIN, linewidth=1.6, label="Eğilim")],
                     loc="lower left", frameon=False, fontsize=8.5)
-    fig.suptitle("Sürücünün konfor puanı neyle ilişkili? (17 sokak)", fontsize=12.5, color=METIN, x=0.045, ha="left",
-                 y=0.975)
+    fig.suptitle("Grafik 11 · Sürücünün konfor puanı neyle ilişkili? (17 sokak)", fontsize=12.5, color=METIN,
+                 weight="bold", x=0.045, ha="left", y=0.975)
     fig.text(0.045, 0.905, "Test gecesi 1-2 Aralık 2026; her nokta bir sokak (geçişlerinin ortalaması); aynı puanlı "
              "yakın noktalar dikeyde hafifçe kaydırıldı. Ölçüler önceden seçildi.\np iki yönlü permütasyon; dört ölçüye "
              "Holm düzeltmesinden sonra hiçbiri 0,05'in altında değil. Sarsıntı indeksi ile sert darbe sayısı birbiriyle "
-             "0,92 ilişkili.", fontsize=9, color=IKINCIL, va="top")
+             "0,92 ilişkili.\nEğilim çizgisi göz için: ikili eğimlerin ortancası (Theil-Sen; Spearman gibi uç noktalara "
+             "dayanıklı). Belirsizlik her panelin başlığındaki %95 aralıkta.", fontsize=9, color=IKINCIL, va="top")
     yol = os.path.join(CIKTI, "konfor_belirleyenler.png")
     fig.savefig(yol, dpi=200)
     print("->", yol)
@@ -220,7 +238,8 @@ def hiz_iso(test, gel):
     sade(b, izgara="x")
     b.spines["left"].set_visible(False)
 
-    fig.suptitle("Konfor puanında hız etkisi ve ISO 2631-1", fontsize=12.5, color=METIN, x=0.05, ha="left", y=0.975)
+    fig.suptitle("Grafik 12 · Konfor puanında hız etkisi ve ISO 2631-1", fontsize=12.5, color=METIN, weight="bold",
+                 x=0.05, ha="left", y=0.975)
     fig.text(0.05, 0.905, "Test gecesi 1-2 Aralık 2026. Algoritma 1.0'ın sinyali (dondurulmuş kod); hiçbir sonuca göre "
              "değiştirilmedi.", fontsize=9, color=IKINCIL)
     yol = os.path.join(CIKTI, "konfor_hiz_iso.png")

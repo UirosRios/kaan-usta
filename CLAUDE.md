@@ -87,6 +87,11 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     çiftler 1,05 (0,77-1,32) → 1,05 reddedilmiyor, hız farkları küçük. (6) Wk ağırlığı standart çizelgeyle ≤ 0,001; a_w
     sokak 2,5-5,2 m/s², 17'si de "aşırı rahatsız" (> 2), ham RMS ile 0,98, a_w / RMS 0,43-0,54, gücün ortanca %65'i
     > 30 Hz; sürücüyle ρ a_w −0,40, RMS −0,46, indeks −0,49. `konfor_puani` raporunun son maddesi bu sonuca bağlandı.
+    **Konfor grafikleri numaralı (19 Aralık, kullanıcı):** çukur grafikleri gibi kalın "Grafik N · başlık": Grafik 10
+    `konfor_puani.png`, 11 `konfor_belirleyenler.png`, 12 `konfor_hiz_iso.png` (çukur 1-9'un devamı; dosya adları aynı).
+    Grafik 11: b paneli "Sürücünün çukur işareti"; her panelde eğilim çizgisi = Theil-Sen (ikili eğimlerin ortancası;
+    Spearman'la uyumlu; EKK hızda +0,09, Theil-Sen 0). Sokak bootstrap bandı denendi, puanlar az değer aldığı için
+    basamaklı çıktı → çizilmedi (belirsizlik başlıktaki %95 aralıkta).
     Öneri 7 (QGIS haritası) en sona kaldı.
   - **QGIS projesi son hâli (19 Aralık 18.52, kullanıcının zip'i; depoya konmaz, adını içerir):** renkler değişti: TP
     #1EC51F daire 3,5, FP #DB1E2A yıldız 4,5, FN #FF9100 üçgen 4,5 (ince koyu kenar), GPS noktaları Blues `dikey_rms` 5
