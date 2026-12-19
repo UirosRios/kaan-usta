@@ -111,8 +111,12 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     işleme işinin etiket sonuçlarıyla sayıldı): engelsiz 135 işaretin 65'ine sokak adı biniyor, 17 incelenen sokağın adı
     görünüyor; ağırlık ≤ 0,6'da 43 / 135, adlar 17 / 17; ≥ 0,65'te 0 / 135 ama adı görünen yalnız Fırıldak (ara değer
     yok). Kullanıcıya iki dosya + A / B / C görüntüsü verildi: B tam engel (ağırlık 2), C ara yol (ağırlık 0,6 + altlık
-    adlarının beyaz halesi 1,06 → 0,3 mm, opaklık 0,8 → 0,6; işaretler soluklaşmıyor, adlar kalıyor; önerilen). Seçim
-    bekleniyor. Yöntem: değişen katmanların `<maplayer>` bölümleri QGIS'ten alınıp özgün .qgs'e kondu.
+    adlarının beyaz halesi 1,06 → 0,3 mm, opaklık 0,8 → 0,6; işaretler soluklaşmıyor, adlar kalıyor). **Kullanıcı C'yi
+    seçti.** Sonra (kullanıcı): altlıktan bar / kafe / mağaza gibi semboller projeden tümüyle kalksın → VersaTiles
+    katmanının kaynak katmanı `pois` olan 7 çizim biçimi silindi (poi-amenity, -leisure, -tourism, -shop, -man_made,
+    -historic, -emergency; 298 → 291; katman bölümünden yalnız 371 satır silindi). Yer adları (Kilise, Mühürdar, CAFERAĞA)
+    ve durak sembolleri (etiket biçimleri) duruyor. Son dosya kullanıcıya "1-2 aralık projesi.qgz" adıyla verildi.
+    Yöntem: değişen katmanların `<maplayer>` bölümleri QGIS'ten alınıp özgün .qgs'e kondu.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
