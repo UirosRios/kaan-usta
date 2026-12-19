@@ -251,8 +251,14 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   **Kullanıcının cevapları (19 Aralık):** scooter kiralık HOP; telefon HOP'un gidon ortasındaki kendi tutucusunda,
   ekran yukarı (kullanıcı tanıtım fotoğrafı gönderdi; teze girecekse kendi fotoğrafı daha iyi); test gecesi yol hafif
   ıslak (hava servisi yağmurlu, 5 °C); test kesitlerini Kaan seçti (scooter'ın sık kullanıldığı ara sokaklar, gözle);
-  metinde "tek bir sürücü" yeterli; model adını kullanıcı doğrulayıp «MODEL_ADI» yerine yazacak. Yeni şekiller
-  (2.1 akış, 2.4 sinyal) henüz çizilmedi. Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
+  metinde "tek bir sürücü" yeterli; model adını kullanıcı doğrulayıp «MODEL_ADI» yerine yazacak. **Uygulamanın tezde
+  geçen adı: "Mikromobilite Veri Aracı"** (görünen ad; depo adı kaan-usta). **Şekil 2.1 (akış) ve 2.4 (karar kuralı,
+  28 Kasım Hüseyinbey gidişi 20261128_004515, A bütün geçiş, B 23,0 s tepesi: T 59,1, B 5,1, T/B 11,7; lejant altta)
+  çizildi:** `tez/sekiller/tez_sekilleri.py` → `sekil_2_1_akis.png`, `sekil_2_4_sinyal.png` (grafikenv; noktalar Claude
+  dosyasıyla aynı, betik denetler). **ISO / TSE (19 Aralık, TSE kataloğu bu oturumdan açılıyor, iso.org 403):** TS ISO
+  2631-1 İngilizce metin, kabul 25.04.2013 (+ /A1, aynı tarih), iptal değil → resmî Türkçe metin yok, konfor sınıfı
+  adları bizim çevirimiz; TS EN ISO 5349-1 kabul 27.12.2005. ISO baskı yılı (1997 / 2001) ve Amd 1:2010 kullanıcı
+  iso.org'dan doğrulayacak; Ek C ve Wk metni için YTÜ kütüphanesinin standart erişimi sorulacak. Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
   sahiplenir; YTÜ / YÖK yapay zekâ beyan kuralı danışmana sorulacak. **Model adı hiçbir depoya yazılmaz** (Claude'un
   çalışma kuralı): taslakta yer tutucu, gerçek ad Word birleştirmesinde depoya girmeyen yerel bilgi dosyasından (öğrenci
   no gibi) ya da Kaan elle yazar. Kaynaklar taslakta yazar-yıl anahtarıyla, numaralar en sonda betikle ilk geçiş sırasına

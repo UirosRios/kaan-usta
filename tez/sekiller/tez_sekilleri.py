@@ -49,7 +49,7 @@ def sekil_akis():
     gen, yuk, fs = 4.8, 1.4, 7.2
     sutunlar = [
         ("Kasım: geliştirme", 2.55, [
-            ("Veri toplama uygulaması\n(Kaan Usta 2.1)", False),
+            ("Veri toplama uygulaması\n(Mikromobilite Veri Aracı 2.1)", False),
             ("Geliştirme sürüşleri\n25 ve 28 Kasım\n19 geçiş, 51 işaret", False),
             ("Algoritmanın kurulması ve\nayarı (büyük dil modeli,\nyalnız geliştirme verisi)", False),
             ("Dondurma: Algoritma 1.0\n30 Kasım, GitHub", True),
@@ -180,7 +180,7 @@ def sekil_sinyal():
     tutamak.append(plt.Line2D([], [], marker="o", linestyle="none", markersize=4.5, markerfacecolor="white",
                               markeredgecolor="#555555", markeredgewidth=0.8))
     etiket.append("Koşulları sağlamayan tepe (B)")
-    fig.legend(tutamak, etiket, loc="lower center", bbox_to_anchor=(0.5, 0.895), ncol=3, frameon=False,
+    fig.legend(tutamak, etiket, loc="upper center", bbox_to_anchor=(0.5, 0.035), ncol=3, frameon=False,
                handlelength=2.2, columnspacing=1.2)
 
     # B: tek bir tepeye yakın bakış
