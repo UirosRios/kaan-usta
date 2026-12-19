@@ -128,7 +128,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     dosyası yok). Claude / sürücü noktaları ilk haritadaki gibi etiket engeli 0,6. Denetim: eski 44 kaynak aynı, düzenler
     dışında silinen satır 0, oturum izi yok, temiz klasörde 47 / 47 katman, 6 düzen. PNG'ler depoda:
     `harita_ham_veri.png`, `harita_claude_cukurlar.png`, `harita_surucu_isaretleri.png` (300 dpi, yazar üst verisi
-    silindi). Windows'ta denenmedi.
+    silindi). Kullanıcı QGIS'inde açtı: üç düzen sorunsuz (19 Aralık).
   - **QGIS projesi son hâli (19 Aralık 18.52, kullanıcının zip'i; depoya konmaz, adını içerir):** renkler değişti: TP
     #1EC51F daire 3,5, FP #DB1E2A yıldız 4,5, FN #FF9100 üçgen 4,5 (ince koyu kenar), GPS noktaları Blues `dikey_rms` 5
     sınıf, altlık VersaTiles Graybeard (vector.openstreetmap.org; bulut oturumundan erişiliyor). Grafiklerdeki renklerden
