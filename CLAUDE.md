@@ -271,8 +271,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   (recall) = TP / (TP + FN); F1 puanı; şansla beklenen eşleşme; düzeltilmiş duyarlılık; İngilizceleri ilk geçişte
   parantezde. **Doğruluk (accuracy) ölçü olarak kullanılmaz** (TN tanımsız, parça boyuna bağlı); "doğruluk" yalnız GPS konum
   doğruluğu ve başkalarının aktarılan sonuçları için. **"Hassasiyet" kullanılmaz** (ML'de precision, tıpta sensitivity,
-  haritacılıkta tekrarlanabilirlik); bir cümleyle "Özoğlu (2024) kesinlik için hassasiyet terimini kullanmıştır". Açık:
-  "Claude'un puanı" mı "algoritmanın puanı" mı.
+  haritacılıkta tekrarlanabilirlik); bir cümleyle "Özoğlu (2024) kesinlik için hassasiyet terimini kullanmıştır". **Karar (19 Aralık): tezde "algoritmanın puanı" / "algoritmanın noktası"** (grafik ve haritalardaki
+  "Claude" etiketleri tez sürümlerinde değişecek); şemadaki "zemin biraz sarsıntılı" yazısı kalıyor. **Word:** özel depoda
+  `betikler/word_aktar.py` (pandoc + şablon; denklemler Word denklemi; şablon stillerine w:lineRule="auto" ekler,
+  yoksa LibreOffice resimleri kırpıyor); şablon `Kaan_Usta_bitirme_tezi_sablonu.docx` oturum klasöründe (öğrenci no,
+  depoya girmez; yoksa tez/sablon betikleriyle ve kapaklarla yeniden üretilir). Denetim için LibreOffice'e
+  `libreoffice-math` gerekir (apt). Bölüm 2 Word / PDF kullanıcıya verildi (31 sayfa). Kütüphane e-postası gitti,
+  Kaan özel depoya eklendi.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
