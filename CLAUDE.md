@@ -5,7 +5,32 @@ Tezin sahibi kullanıcının arkadaşı (YTÜ Harita Mühendisliği); kullanıc�
 Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıfırdan kurulur, `~/.claude` altındaki notlar kaybolur.
 Önemli bir karar veya durum değişince burayı güncelle.
 
-## Güncel durum (18 Aralık 2026) — yeni oturum buradan başlasın
+## Güncel durum (19 Aralık 2026) — yeni oturum buradan başlasın
+
+- **KALDIĞIMIZ YER (19 Aralık sonu; ayrıntı aşağıdaki 18-19 Aralık maddelerinde):**
+  - Test gecesi (1-2 Aralık) karşılaştırması bitti: 10 m'de 63 TP / 35 FN / 37 FP, duyarlılık %64,3, kesinlik %63,0,
+    şansla beklenen 34,7. Gemini'nin hocaya giden %82 / %73,5'i geçiş sınırsız, bire bir olmayan eşleştirmedendi.
+  - Grafikler: kabul edilen dört grafik (`tampon_10m_{1_dogru,2_kacirilan,3_fazladan}_sade.png` + `sema_kacirilan_
+    fazladan.png`) ve Gemini'nin dokuz grafiğinin doğru veriyle yeniden çizimi (`hoca_1`…`hoca_9`, `analiz/hoca_grafikleri.py`),
+    hepsi `veri/test/grafikler/`'de. Ortak dil: sınıf adlarında TP / FP / FN; renkler doğru yeşil #009E73, fazladan
+    kırmızı #D55E00, kaçırılan turuncu #E69F00; haritalarda işaret üçgen, Claude yıldız; **grafiklerde Gemini
+    düzeltmeleri ve hocadan söz yok** (grafikler teze girecek).
+  - Hoca sayfası (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R, Claude Docs, rev 20) güncel; yalnız kullanıcıya açık.
+  - **Sıradaki iş (kullanıcıda):** hocaya önce yalnız kabul edilen dört grafiği onay için gönderecek; mesaj taslağı
+    `veri/test/hocaya_mesaj_taslagi.md` (henüz gönderilmedi). Açık soru: şemanın fazladan satırındaki "zemin biraz
+    sarsıntılı" yazısı veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
+  - **Türkçe metinler:** `turkce-dogal-yazim` skill'i oturumda var (kullanıcı denetti); gönderilecek / yayımlanacak Türkçe
+    metinler yazılıp `scripts/tara.py --kayit g|r|y|a` ile taranır, sonra verilir.
+  - **Grafik ortamı:** sistem matplotlib'i bozuk olabilir; oturum klasöründe `python3 -m venv grafikenv &&
+    grafikenv/bin/pip install matplotlib pyflakes`, sonra `grafikenv/bin/python analiz/hoca_grafikleri.py` (hepsi; `--grafik
+    7 8 9` gibi seçilir), `analiz/tampon_grafikleri.py --sade`, `analiz/sema_kacirilan_fazladan.py`.
+  - **Kullanıcıya açıklananlar (tekrar sorarsa):** daire grafiklerinde yatay eksen = saniye (GPS saniyede bir nokta; 0 =
+    basış / Claude noktası saniyesi; n = o saniyede veri olan olay); algoritmanın zemini (taban) GPS özetlerinden
+    (`dikey_rms` / `dikey_tepe`) DEĞİL ham ivmeden (125 Hz, 0,4 Hz yüksek geçiren + yerçekimi yönüne izdüşüm, mutlak
+    değer; tepenin ±5 sn'si, kendi ±0,5 sn'si hariç, ~1100 ölçümün ortancası); 7,5 kat ve 30 m/s² `ayar.py` ızgarasıyla
+    geliştirme verisinden (25 + 28 Kasım, 19 geçiş, 8 sokak, 51 işaret; tepe 10-60 / 2, oran 3-20 / 0,5; 10 m'de F1 en
+    büyük; sokak dışarıda bırakmada 8'in 7'sinde aynı, K05'te 6,0) seçildi, 30 Kasım'da donduruldu; ±5 / ±0,5 sn
+    ayarlanmadı. Testte FN'lerin 19'u bu koşulda takıldı; değişiklik ancak yeni sürüm + yeni test gecesiyle.
 
 - **Uygulama:** 2.1 (pubspec `2.1.0+6`), telefonda kurulu ve kullanılan derleme **43** (27 Kasım). O günden beri `lib/` /
   `android/` değişmedi; yeni APK yok.
@@ -172,7 +197,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   sınanamadı). Hocaya sayfadaki şema ve "Sürücünün açıklaması" paragrafı bu üç satırlı hâle çevrildi (kullanıcı
   "Sayfayı güncelle"); sınama bölümünde 1. / 2. satıra atıf var. Fazladandaki "zemin biraz sarsıntılı" yazısı veriyle
   desteklenmedi; kaldırılması önerildi, cevap yok.
-  **Gemini'nin 9 grafiği yeniden çizilecek (19 Aralık, plan, henüz kod yok):** arkadaşın Gemini grafikleri (zip, depoda
+  **Gemini'nin 9 grafiği yeniden çizildi (19 Aralık; önce plan + Fable denetimi, sonra kod, aşağıda):** arkadaşın Gemini grafikleri (zip, depoda
   yok) en yakın komşu / geçiş sınırsız / bire bir değil eşleme kullanmış (82 / 18 / 26, eşleşen insan 72; Fable denetimi
   birebir yeniden üretti). Kullanıcı kararları: güven eşiği yok (güven = tepe / oranın işlevi, ≥ 0,5; Gemini'nin 0,55'i
   doğru eşlemeyle kesinlik %74-78, duyarlılık %50, %90,9 değil); yerine tepe / zemin ve karar alanı (30 / 7,5 donmuş eşik
@@ -184,7 +209,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   hissedilen darbesi) dipnot; 5B'de "bire bir değil" uyarısı; başka geçişlerin noktaları haritada yok.
   Sonraki kararlar: kaçırılandan kuralla 5 örnek; beşinci fazladan A sınıfı (K30, `20261202_000350`, 24,5 sn, 11,0 m;
   başlıkta "10 m önceden seçildi, değişmez"); 5B sınıfa göre boyalı bantlar; Gemini'nin 5A'sı 1A ile birleşti (bire bir
-  eşlemede aynı 63 mesafe), grafik 5 tek panel; 6A (nokta sayısı = hız) önerildi çıkarılsın, cevap yok.
+  eşlemede aynı 63 mesafe), grafik 5 tek panel; 6A (nokta sayısı = hız) çıkarıldı (kullanıcı itiraz etmedi; grafik 6 iki panel).
   **Çizildi (19 Aralık):** `analiz/hoca_grafikleri.py` → `veri/test/grafikler/hoca_1_konum_sapmasi.png` (A: 63 çift
   2 m bantlar, ilk 4 m'de 53 / %84, ortanca 2,8 m; B: logaritmik eksen, kaçırılan / fazladanda aynı geçişte en yakın
   karşılık ortanca 28,5 / 28,4 m) ve `hoca_2_esik_duyarliligi.png` (duyarlılık + şansla beklenen 3-20 m, altta tablo;
@@ -197,7 +222,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   (10 m içinde 71 Claude / 64 işaret, TP 63), 6 daire (en büyük dikey_tepe TP 48,6 / FP 39,6 / FN 39,6, tanım gereği;
   doğruluk 5,12 / 5,00 / 5,25 m, p 0,59 / 0,66; bir TP dairesi 31,5 m, eksen dışı), 7-9 yakın planlar (TP: K24 0,31,
   K21 1,32, K29 3,36, K17 3,62, K28 9,37 m; FP: K21 C2, K17 B, K29 C2 ×2, K30 A (sürücü 3,8 sn geç, 11,0 m); FN: K24 B,
-  K24 C1, K28 C2, K24 C2 (oran en küçük), K28 C2 (en büyük); Fable'ın hesabıyla aynı). Hocaya sayfaya henüz konmadı.
+  K24 C1, K28 C2, K24 C2 (oran en küçük), K28 C2 (en büyük); Fable'ın hesabıyla aynı). (Sonra hoca sayfasına kondu, aşağıda.)
   **Sonra (19 Aralık, kullanıcı):** renkler uyumlandı: sade daire grafiklerinde çubuk = sınıf rengi (TP yeşil, FN
   turuncu, FP kırmızı), yıldız haritalardaki gibi (TP dolu yeşil, FP içi boş kırmızı); şemada kaçırılan #E69F00,
   fazladan #D55E00 (eski sade olmayan grafikler bayt bayt aynı). **Grafiklerde Gemini'den düzeltilenler yazılmaz**
@@ -213,8 +238,9 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   ayrıntılı grafikler" (dokuz grafik, her biri kısa açıklamayla; "Yavaş inip çıkma"dan sonra, "Sınırlar"dan önce); dört
   eski görüntü yeni renkli / TP-FN-FP'li hâlleriyle değiştirildi; "Grafikler nasıl okunur"da çubuk ve yıldız maddeleri
   yeni renklere göre; Dosyalar'a `hoca_grafikleri.py`. Kullanıcı hocaya önce yalnız kabul edilen 4 grafiği (3 sade + şema)
-  onay için gönderecek; sade dille örnek açıklama metinleri sohbette verildi.
-- **18 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır, yalnız kullanıcıya
+  onay için gönderecek; sade dille örnek açıklama metinleri verildi; son hâli (giriş mesajında Gemini'nin temel hatası,
+  testin kuralları anlatılmadan) `veri/test/hocaya_mesaj_taslagi.md`.
+- **18-19 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır (rev 20), yalnız kullanıcıya
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.
 - **Sürücü körlüğü artık yok:** kullanıcı geliştirme sonuçlarını (gecikme 0,75 sn, şans düzeyi vb.) 1 Aralık'ta gördü. Yeni test
