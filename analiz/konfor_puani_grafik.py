@@ -2,7 +2,7 @@
 
 Girdi: veri/test/konfor_puani_20261201-02.csv (analiz/konfor_puani.py üretir).
 A) sarsıntı indeksi ile sürücü puanı (test ve geliştirme, geliştirmedeki çeviri doğrusu),
-B) sürücü ve Claude puanı çapraz çizelgesi (kabarcık), C) iki geçişli sokaklarda gidiş ve dönüş.
+B) sürücü ve Claude puanı çapraz çizelgesi (kabarcık), C) iki geçişli sokaklarda gidiş ve dönüş (iki tarafın da yuvarlanmış puanı).
 Kullanım: grafikenv/bin/python analiz/konfor_puani_grafik.py
 """
 
@@ -71,7 +71,10 @@ def main():
                xytext=(8.6, 4.75), fontsize=8.5, color=METIN, va="top",
                arrowprops=dict(arrowstyle="-", color=IKINCIL, linewidth=0.8))
     k17 = sorted(r["indeks"] for r in test if r["kesit"] == "K17")
-    a.text(k17[-1] * 1.04, 4.0, "K17 Moda Cad.", fontsize=8.5, color=METIN, va="center")
+    for xk in k17:
+        a.annotate("", xy=(xk, 4.0), xytext=(6.6, 4.5),
+                   arrowprops=dict(arrowstyle="-", color=IKINCIL, linewidth=0.7, shrinkA=0, shrinkB=4))
+    a.text(6.6, 4.53, "K17 Moda Cad.", fontsize=8.5, color=METIN, va="bottom", ha="center")
     k11 = [r for r in test if r["kesit"] == "K11"][0]
     a.text(k11["indeks"] * 1.05, 2.86, "K11 Rızapaşa", fontsize=8.5, color=METIN, va="center")
     a.set_xscale("log")
@@ -114,7 +117,7 @@ def main():
     tam = sum(r["surucu"] == r["claude"] for r in test)
     bir = sum(abs(r["surucu"] - r["claude"]) <= 1 for r in test)
     b.set_title("B) Aynı geçişte iki puan (31 geçiş)", fontsize=10.5, color=METIN, loc="left", pad=30)
-    b.text(0, 1.02, f"Koyu köşegen: tam uyum ({tam}), açık bant: ±1 ({bir}).\nHer geçişe 2 demek: tam 14, ±1 29.",
+    b.text(0, 1.02, f"Koyu köşegen: tam uyum ({tam}), açık bant: ±1 ({bir}). Her geçişe 2 demek:\ntam 14, ±1 29. Sürücünün 4 verdiği iki geçiş tek bir sokağın (K17).",
            transform=b.transAxes, fontsize=8, color=IKINCIL, va="bottom")
 
     # --- C) gidiş ve dönüş
@@ -126,11 +129,17 @@ def main():
                  key=lambda k: (sum(r["surucu"] for r in sok[k]), sum(r["ondalik"] for r in sok[k])))
     for y, k in enumerate(iki):
         gd = sorted(sok[k], key=lambda r: (r["yon"] != "gidis", r["kayit_no"]))
-        c.plot([gd[0]["ondalik"], gd[1]["ondalik"]], [y, y], color=MAVI, linewidth=2, alpha=0.6, zorder=2)
-        c.scatter([gd[0]["ondalik"]], [y], s=55, color=MAVI, edgecolors="white", linewidths=0.8, zorder=3)
-        c.scatter([gd[1]["ondalik"]], [y], s=55, facecolors="white", edgecolors=MAVI, linewidths=1.6, zorder=3)
-        sp = sorted({r["surucu"] for r in gd})
-        c.scatter(sp, [y] * len(sp), marker="D", s=46, color=METIN, zorder=4)
+        for (alan, y0, isaret, renk, boy) in (("claude", y - 0.2, "o", MAVI, 8), ("surucu", y + 0.2, "D", METIN, 6.5)):
+            gx, dx = gd[0][alan], gd[1][alan]
+            if gx == dx:  # iki yön aynı puan: yarı dolu tek işaret
+                c.plot([gx], [y0], marker=isaret, markersize=boy, fillstyle="left", markerfacecolor=renk,
+                       markerfacecoloralt="white", markeredgecolor=renk, linestyle="", zorder=3)
+            else:
+                c.plot([gx, dx], [y0, y0], color=renk, linewidth=1.3, alpha=0.6, zorder=2)
+                c.plot([gx], [y0], marker=isaret, markersize=boy, color=renk, markeredgecolor="white", linestyle="",
+                       zorder=3)
+                c.plot([dx], [y0], marker=isaret, markersize=boy, markerfacecolor="white", markeredgecolor=renk,
+                       markeredgewidth=1.4, linestyle="", zorder=3)
         c.text(0.6, y, f"{k}", fontsize=8, color=METIN, va="center", ha="left")
     c.set_yticks([])
     c.set_xlim(0.5, 5.2)
@@ -140,13 +149,13 @@ def main():
     c.set_title(f"C) Aynı sokağın gidişi ve dönüşü ({len(iki)} sokak)", fontsize=10.5, color=METIN, loc="left", pad=30)
     ayni_s = sum(len({r["surucu"] for r in sok[k]}) == 1 for k in iki)
     ayni_c = sum(len({r["claude"] for r in sok[k]}) == 1 for k in iki)
-    c.text(0, 1.02, f"Sürücü {len(iki)} sokağın {ayni_s}'sinde, Claude {ayni_c}'unda iki yöne aynı puanı verdi.\n"
-           "Claude'un iki yön arasındaki farkı hızdan değil, iki yönde ölçülen sarsıntının farkından.", transform=c.transAxes, fontsize=8,
+    c.text(0, 1.02, f"Sürücü {len(iki)} sokağın {ayni_s}'sinde, Claude {ayni_c}'unda iki yöne aynı puanı verdi. Sürücü\n"
+           "dönüşü, gidişe verdiği puanı bilerek puanladı. Dolu: gidiş, boş: dönüş, yarım: iki yön aynı.", transform=c.transAxes, fontsize=8,
            color=IKINCIL, va="bottom")
-    c.legend(handles=[Line2D([], [], marker="D", linestyle="", color=METIN, markersize=6, label="Sürücü"),
-                      Line2D([], [], marker="o", linestyle="", color=MAVI, markersize=7, label="Claude, gidiş"),
-                      Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=MAVI,
-                             markersize=7, label="Claude, dönüş")],
+    c.legend(handles=[Line2D([], [], marker="D", linestyle="", color=METIN, markersize=6, fillstyle="left",
+                             markerfacecoloralt="white", label="Sürücü"),
+                      Line2D([], [], marker="o", linestyle="", color=MAVI, markersize=7, fillstyle="left",
+                             markerfacecoloralt="white", label="Claude (yuvarlanmış puan)")],
              loc="lower right", frameon=False, fontsize=8.5)
 
     for ax in (a, b, c):

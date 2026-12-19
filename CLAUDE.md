@@ -55,9 +55,25 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     0,45; sokak düzeyinde 0,49, p 0,024). **"Hep 2" (geliştirmenin de en sık puanı) tam 14, ±1 29, fark 0,61: tezde "±1
     %94" tek başına yazılmaz.** Sürücü 1 / 2 / 3 sokaklarının indeks ortancası 11,0 / 11,0 / 9,6 (indeks ayırmıyor), K17
     (4) ~5,3; eğim test −1,69, geliştirme −3,43 (geliştirmeye EKK aynen 9,89 / −3,43 çıktı). Tutarlılık: iki yöne aynı
-    puan sürücü 12 / 14, Claude 9 / 14; Claude farkı hızla ilişkisiz (ρ 0,08), iki yönde ölçülen RMS farkından. Okuma: asıl
-    sorun indekste; 2.0 için yön (sınanmadı): sert darbe sayısı, iki yönün ortalaması. Öneriler 4-7 (sürücünün puanını
-    ne belirliyor, hız, ISO 2631, harita) bekliyor.
+    puan sürücü 12 / 14, Claude 9 / 14.
+    **Fable denetimi (19 Aralık, salt okuma, kullanıcı istedi):** sayıların hepsi doğrulandı (formül bağımsız yazıldı, 50
+    geçiş aynı); yorumlar düzeltildi, rapor + grafik yeniden üretildi (kullanıcı "Düzeltmeleri yap"). **Düzeltilmiş okuma:**
+    sıralama tek sokağa (K17) dayanıyor: K17'siz kappa 0,25, Spearman 0,21 (sokak 0,39); 9A'da 0,05 / 0,06 (sokak 0,23).
+    p'ler artık iki yönlü (kappa, Spearman) + sokaklar blok karıştırılarak (±1 0,012, fark 0,118, kappa 0,024, Spearman
+    0,098); sokak Spearman 0,49 iki yönlü p 0,047, bootstrap %95 −0,08 / 0,85. Claude − hep 2 fark farkı +0,13, %95 −0,20 /
+    0,41 → "daha isabetli değil", tersi de kesin değil. ln(indeks) ICC(1,1): 14 sokak 0,73, K17'siz 0,23 → asıl sorun
+    indeksin tekrarlanabilirliği. Çeviri (1-5) bu veriyle sınanamadı (sürücü 4 tek sokak, 5 yok; 23 / 31 geçiş 2-3); K17'siz
+    test eğimi −1,08. Tutarlılık: ham RMS iki yön farkı hızdan (Pearson 0,82), düzeltme sonrası kalan fark hızla ilişkisiz
+    (0,08); yön etkisi mi oynaklık mı ayrılamaz ("farklı yanlar" açıklaması kaldırıldı). Sürücünün 12 / 14'ü bağımsız tekrar
+    değil (dönüşü gidişi hatırlayarak puanladı); doğru kıyas Claude'un kendi tutarlılığı 9 / 14. K11: ilk GPS 17. sn
+    (doğruluk 31,5 m), donmuş kod öncesini ilk konumun hızıyla hareketli sayıyor, etkisi önemsiz. 3 geçiş 1,00'e kırpık.
+    "İki yönün ortalaması daha kararlı" iddiası kaldırıldı. Grafik C: iki tarafın yuvarlanmış puanı (yarım dolu = iki yön
+    aynı). Denetim önerileri 4-7: (4) değerli ama 17 sokakla yalnız büyük etkiler; işaret / 100 m aynı kişiden → yalnız
+    hipotez; en çok 4 önceden yazılmış ölçü, K17'li / K17'siz, model yok. (5) çift içi hız üssü 1,02 (0,50-1,55; ajan
+    hesapladı, "önceden görülen"); raporlayıp kapat. (6) ISO 2631 Wk: değer düşük, her sokak en üst sınıfta (> 2 m/s²),
+    Wk-RMS ham RMS ile 0,98, 125 Hz bandı sınırlı ("önceden görülen") → tezde bir paragraf. (7) harita: sunum değeri,
+    zemin türü sonuçlara bakmadan yazılmalı. Yeni test gecesi önerisi: daha çok düzgün sokak, her sokakta aynı yönde ≥ 2
+    geçiş.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).

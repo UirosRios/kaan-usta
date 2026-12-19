@@ -1,6 +1,9 @@
 """Konfor puanı incelemesi (keşif, ön kayıtta yok): kıyas tabanı, sıralama mı ölçek mi, tutarlılık.
 
 Kurallar sonuçlardan önce yazıldı ve ayrı commit'le gönderildi: veri/test/konfor_puani_kurallar.md (commit 3ec780b).
+19 Aralık'ta bağımsız denetimden (Fable) sonra eklenenler (kurallarda yoktu, sonradan bakılan): K17'siz ve 9A değerleri,
+sokakları blok olarak karıştıran ve iki yönlü p'ler, sokak bootstrap aralıkları, ln(indeks) tekrarlanabilirliği (ICC),
+K17'siz eğim, ham RMS farkı ile hız farkının ilişkisi.
 Algoritma 1.0 değişmez; hız ve RMS `tespit.hesapla` (donmuş kod) ile ham dosyadan yeniden hesaplanır ve indeksin Claude
 dosyasındakiyle aynı çıktığı denetlenir.
 
@@ -52,7 +55,9 @@ def oku(veri):
             ins = ip.get(no)
             if not ins or ins.get("durum") != "puanlandi" or no not in cp:
                 continue
-            _, konf = tespit.hesapla(k, h.ivme_yukle(k))
+            iv = h.ivme_yukle(k)
+            _, konf = tespit.hesapla(k, iv)
+            t0 = iv[0][0] if iv[0] else 0.0
             k.ivme = None
             c = cp[no]
             if abs(konf["indeks_ms2"] - c["indeks_ms2"]) > 0.006 or abs(konf["puan_ondalik"] - c["puan_ondalik"]) > 0.006:
@@ -60,7 +65,8 @@ def oku(veri):
             gecis.append({"veri": veri, "gun": g, "kayit_no": no, "kesit": k.oz["kesit"], "ad": ins.get("kesit_adi") or "",
                           "yon": k.oz["yon"], "surucu": int(ins["puan"]), "claude": int(c["puan"]),
                           "ondalik": konf["puan_ondalik"], "indeks": konf["indeks_ms2"], "rms": konf["rms_ms2"],
-                          "hiz": konf["hiz_kmh"]})
+                          "hiz": konf["hiz_kmh"], "gps_gecikme_s": k.gps[0]["t"] - t0,
+                          "ilk_dogruluk_m": k.gps[0]["dogruluk_m"]})
     return gecis
 
 
@@ -173,14 +179,14 @@ def main():
     s_ort = [statistics.mean(g["surucu"] for g in sokaklar[k]) for k in sk]
     c_ort = [statistics.mean(g["ondalik"] for g in sokaklar[k]) for k in sk]
     li_ort = [statistics.mean(-math.log(g["indeks"]) for g in sokaklar[k]) for k in sk]
-    rho_sk, p_sk = spearman(s_ort, c_ort), permutasyon(s_ort, c_ort, spearman)[1]
+    rho_sk = spearman(s_ort, c_ort)
     mae_sk = statistics.mean(abs(a - b) for a, b in zip(s_ort, c_ort))
     mae_sk_a = statistics.mean(abs(a - mod_test) for a in s_ort)
 
     # --- 2. sıralama mı ölçek mi
     li = [-math.log(g["indeks"]) for g in test]
-    rho_li, p_li = spearman(s, li), permutasyon(s, li, spearman)[1]
-    rho_li_sk, p_li_sk = spearman(s_ort, li_ort), permutasyon(s_ort, li_ort, spearman)[1]
+    rho_li = spearman(s, li)
+    rho_li_sk = spearman(s_ort, li_ort)
     duzey = ["| Sürücünün puanı | Geçiş | Claude ondalık puanı: ortanca (en az-en çok) | İndeks, m/s²: ortanca (en az-en çok) |",
              "|---|---|---|---|"]
     for i in range(1, 6):
@@ -221,7 +227,6 @@ def main():
                    f"{sayi(a['ondalik'])} / {sayi(b['ondalik'])} | {sayi(a['hiz'], 1)} / {sayi(b['hiz'], 1)} | "
                    f"{sayi(a['rms'], 1)} / {sayi(b['rms'], 1)} |")
     rho_hiz = spearman(d_on, d_hiz)
-    rho_rms = spearman(d_on, d_rms)
     ort_abs_on = statistics.mean(abs(x) for x in d_on)
     # geliştirme: aynı gün aynı sokaktaki geçişler
     gsok = {}
@@ -235,13 +240,128 @@ def main():
         gel_tut.append(f"| {gun} | {k} | {len(v)} | {', '.join(str(g['surucu']) for g in v)} | "
                        f"{', '.join(str(g['claude']) for g in v)} | {', '.join(sayi(g['ondalik']) for g in v)} |")
 
+    # --- denetimden sonra eklenenler (sonradan bakılan)
+    gruplar_blok = {}
+    for k in sk:
+        gruplar_blok.setdefault(len(sokaklar[k]), []).append(k)
+
+    def blok_p(fn, iyi, tekrar=TEKRAR, tohum=TOHUM):
+        """Sokakları blok olarak karıştırır (aynı geçiş sayılı sokaklar arasında, geçişler birlikte)."""
+        sira = [(k, i) for k in sk for i in range(len(sokaklar[k]))]
+        s_b = [sokaklar[k][i]["surucu"] for k, i in sira]
+        c_b = [sokaklar[k][i]["claude"] for k, i in sira]
+        g0 = fn(s_b, c_b)
+        rng = random.Random(tohum)
+        uc = 0
+        for _ in range(tekrar):
+            esle = {}
+            for grup in gruplar_blok.values():
+                karisik = grup[:]
+                rng.shuffle(karisik)
+                esle.update(zip(grup, karisik))
+            c_p = [sokaklar[esle[k]][i]["claude"] for k, i in sira]
+            v = fn(s_b, c_p)
+            if iyi == "buyuk":
+                uc += v >= g0 - 1e-12
+            elif iyi == "kucuk":
+                uc += v <= g0 + 1e-12
+            else:
+                uc += abs(v) >= abs(g0) - 1e-12
+        return (uc + 1) / (tekrar + 1)
+
+    def iki_yonlu(a_, b_, fn, tekrar=TEKRAR, tohum=TOHUM):
+        g0 = fn(a_, b_)
+        rng = random.Random(tohum)
+        bb = list(b_)
+        uc = 0
+        for _ in range(tekrar):
+            rng.shuffle(bb)
+            v = fn(a_, bb)
+            uc += v is not None and abs(v) >= abs(g0) - 1e-12
+        return (uc + 1) / (tekrar + 1)
+
+    tam_fn = lambda a_, b_: sum(x == y for x, y in zip(a_, b_))  # noqa: E731
+    pm1_fn = lambda a_, b_: sum(abs(x - y) <= 1 for x, y in zip(a_, b_))  # noqa: E731
+    mae_fn = lambda a_, b_: sum(abs(x - y) for x, y in zip(a_, b_)) / len(a_)  # noqa: E731
+    p_gecis = {"tam": perm["tam"][1], "pm1": perm["pm1"][1], "mae": perm["mae"][1],
+               "kappa": iki_yonlu(s, c, kappa_kare), "rho": iki_yonlu(s, c, spearman)}
+    p_blok = {"tam": blok_p(tam_fn, "buyuk"), "pm1": blok_p(pm1_fn, "buyuk"), "mae": blok_p(mae_fn, "kucuk"),
+              "kappa": blok_p(kappa_kare, "iki"), "rho": blok_p(spearman, "iki")}
+    p_sk2 = iki_yonlu(s_ort, c_ort, spearman)
+
+    # sokak bootstrap: sokak düzeyi Spearman ve (Claude − hep en sık) ortalama mutlak fark farkı
+    rng = random.Random(TOHUM)
+    bs_rho, bs_fark = [], []
+    for _ in range(TEKRAR):
+        secim = [sk[rng.randrange(len(sk))] for _ in sk]
+        so = [statistics.mean(g["surucu"] for g in sokaklar[k]) for k in secim]
+        co = [statistics.mean(g["ondalik"] for g in sokaklar[k]) for k in secim]
+        r_ = spearman(so, co) if len(set(so)) > 1 and len(set(co)) > 1 else None
+        if r_ is not None:
+            bs_rho.append(r_)
+        gg = [g for k in secim for g in sokaklar[k]]
+        bs_fark.append(statistics.mean(abs(g["claude"] - g["surucu"]) for g in gg)
+                       - statistics.mean(abs(mod_test - g["surucu"]) for g in gg))
+
+    def aralik(x):
+        x = sorted(x)
+        return x[int(0.025 * len(x))], x[int(0.975 * len(x)) - 1]
+    ci_rho, ci_fark = aralik(bs_rho), aralik(bs_fark)
+    fark_mae = o_cl["mae"] - o_a["mae"]
+
+    # duyarlılık: K17'siz ve 9A
+    def alt(haric):
+        rs = [g for g in test if g["kesit"] not in haric]
+        ss, cc = [g["surucu"] for g in rs], [g["claude"] for g in rs]
+        sok = {}
+        for g in rs:
+            sok.setdefault(g["kesit"], []).append(g)
+        so = [statistics.mean(g["surucu"] for g in v) for v in sok.values()]
+        co = [statistics.mean(g["ondalik"] for g in v) for v in sok.values()]
+        o = olculer(ss, cc)
+        o2 = olculer(ss, [mod_test] * len(ss))
+        return {"n": len(rs), "sok": len(sok), "tam": o["tam"], "tam2": o2["tam"], "mae": o["mae"], "mae2": o2["mae"],
+                "kappa": o["kappa"], "rho": o["rho"], "rho_sk": spearman(so, co)}
+    duyar = [("Bütün geçişler", alt(())), ("K17 hariç", alt(("K17",))),
+             ("9A (K11, K16, K17 hariç; ön kayıttaki dışlama)", alt(("K11", "K16", "K17")))]
+    tab_d = ["| Veri | Geçiş | Sokak | Tam uyum: Claude / hep 2 | Ortalama mutlak fark: Claude / hep 2 | Kappa | Spearman (geçiş) | Spearman (sokak) |",
+             "|---|---|---|---|---|---|---|---|"]
+    for ad, d in duyar:
+        tab_d.append(f"| {ad} | {d['n']} | {d['sok']} | {d['tam']} / {d['tam2']} | {sayi(d['mae'])} / {sayi(d['mae2'])} | "
+                     f"{sayi(d['kappa'])} | {sayi(d['rho'])} | {sayi(d['rho_sk'])} |")
+
+    # ln(indeks) tekrarlanabilirliği: ICC(1,1), iki geçişli sokaklar
+    def icc(ciftler):
+        n_ = len(ciftler)
+        gm = statistics.mean(v for p_ in ciftler for v in p_)
+        msb = 2 * sum((statistics.mean(p_) - gm) ** 2 for p_ in ciftler) / (n_ - 1)
+        msw = sum((v - statistics.mean(p_)) ** 2 for p_ in ciftler for v in p_) / n_
+        return (msb - msw) / (msb + msw)
+    icc_hepsi = icc([[math.log(g["indeks"]) for g in iki[k]] for k in iki])
+    icc_k17siz = icc([[math.log(g["indeks"]) for g in iki[k]] for k in iki if k != "K17"])
+    r_hiz_rms = statistics.correlation(d_hiz, d_rms)
+    a_t2, b_t2 = egim([math.log(g["indeks"]) for g in test if g["kesit"] != "K17"],
+                      [g["surucu"] for g in test if g["kesit"] != "K17"])
+    kirpik = [g for g in test if g["ondalik"] <= 1.0 + 1e-9 or g["ondalik"] >= 5.0 - 1e-9]
+    dar = sum(1 for x in s if x in (2, 3))
+    gec_gps = [g for g in test if g["gps_gecikme_s"] > 10]
+
     # CSV
     with open(CIKTI + ".csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        alan = ["veri", "gun", "kayit_no", "kesit", "ad", "yon", "surucu", "claude", "ondalik", "indeks", "rms", "hiz"]
+        alan = ["veri", "gun", "kayit_no", "kesit", "ad", "yon", "surucu", "claude", "ondalik", "indeks", "rms", "hiz",
+                "gps_gecikme_s", "ilk_dogruluk_m"]
         w.writerow(alan)
         for g in test + gel:
             w.writerow([round(g[a], 3) if isinstance(g[a], float) else g[a] for a in alan])
+
+    tab1[-1:] = []  # eski tek p satırı yerine iki satır
+    tab1.append(f"| p, geçişler karıştırılarak | {p_yaz(p_gecis['tam'])} | {p_yaz(p_gecis['pm1'])} | {p_yaz(p_gecis['mae'])} | | "
+                f"{p_yaz(p_gecis['kappa'])} | {p_yaz(p_gecis['rho'])} |")
+    tab1.append(f"| p, sokaklar blok olarak karıştırılarak | {p_yaz(p_blok['tam'])} | {p_yaz(p_blok['pm1'])} | {p_yaz(p_blok['mae'])} | | "
+                f"{p_yaz(p_blok['kappa'])} | {p_yaz(p_blok['rho'])} |")
+    gec_not = "; ".join(f"{g['kesit']} ({g['kayit_no']}): ilk GPS konumu {sayi(g['gps_gecikme_s'], 0)}. saniyede, doğruluğu "
+                        f"{sayi(g['ilk_dogruluk_m'], 1)} m" for g in gec_gps) or "yok"
 
     metin = f"""# Konfor puanı incelemesi (test gecesi 1-2 Aralık 2026)
 
@@ -249,6 +369,14 @@ Keşif amaçlı, ön kayıtta yok. Kurallar sonuçlardan önce yazılıp ayrı c
 (commit `3ec780b`; kurallardan önce görülen birkaç sayı orada yazılı). Betik: `analiz/konfor_puani.py`; geçiş başına
 değerler: `{os.path.basename(CIKTI)}.csv`. Algoritma 1.0 değişmedi; ortalama hız ve RMS donmuş kodla ham dosyadan yeniden
 hesaplandı, indeks ve ondalık puan {n} geçişin hepsinde Claude dosyasıyla aynı çıktı.
+
+**Bağımsız denetim (19 Aralık, Fable modelinde ayrı ajan, salt okuma):** ajan bütün sayıları kendi koduyla ham veriden
+yeniden buldu, puan formülünü algoritmanın koduna bakmadan yazdı ve 50 geçişte aynı sonucu aldı. Yorumların bir kısmını
+abartılı ya da yanlış kurulmuş buldu; bu sürüm onun bulgularıyla düzeltildi. **Denetimden sonra eklenenler kurallarda
+yoktu (sonradan bakılan):** K17'siz ve 9A değerleri, sokakları blok olarak karıştıran ve iki yönlü p'ler, sokak bootstrap
+aralıkları, indeksin tekrarlanabilirliği (ICC), K17'siz eğim, ham RMS farkı ile hız farkının ilişkisi. Kurallar
+dosyasındaki "önceden görülen" Spearman p'si (0,033) iki yönlüydü; ilk rapordaki 0,019 tek yönlüydü. Bu sürümde ilişki
+ölçülerinin (kappa, Spearman) p'leri iki yönlü.
 
 **Konfor puanı nasıl hesaplanıyor:** hareket hâlindeki 1 sn'lik blokların dikey sarsıntı RMS'i, 15 km/h'e göre düzeltilir
 (indeks = RMS × (15 / ortalama hız)^{sayi(P['hiz_ussu'])}); puan = {sayi(P['puan_a'])} − {sayi(-P['puan_b'])} × ln(indeks),
@@ -261,29 +389,46 @@ Claude puanları: {', '.join(f'{i}: {c.count(i)}' for i in range(1, 6))}.
 
 {chr(10).join(tab1)}
 
-Rastgele karıştırma: Claude'un 31 puanı geçişler arasında {TEKRAR} kez karıştırıldı (tohum {TOHUM}); p, karıştırılmış
-puanların en az gözlenen kadar iyi çıkma payı (tek yönlü). Geçişler bağımsız değil, bu p'ler iyimserdir.
+Rastgele karıştırma {TEKRAR} tekrar, tohum {TOHUM}. Tam uyum, ±1 ve ortalama fark için p tek yönlüdür (karıştırılmış
+puanların en az Claude kadar iyi çıkma payı); kappa ve Spearman için iki yönlüdür. Aynı sokağın iki geçişi bağımsız
+olmadığı için "sokaklar blok olarak karıştırılarak" satırı daha dürüsttür: bir sokağın geçişleri birlikte taşınır, iki
+geçişli sokaklar kendi aralarında, tek geçişliler kendi aralarında.
+
+Claude'un ortalama mutlak farkı her geçişe {mod_test} demekten {sayi(fark_mae)} puan büyük; sokakları yeniden örnekleyen
+bootstrap'te bu farkın %95 aralığı {sayi(ci_fark[0])} ile {sayi(ci_fark[1])}. Yani Claude "hep {mod_test}"den daha
+isabetli değil, ama "hep {mod_test}"nin daha iyi olduğu da kesin değil.
 
 **Çapraz çizelge (geçiş sayısı):**
 
 {chr(10).join(capraz)}
 
-**Sokak düzeyi ({len(sk)} sokak, geçişlerin ortalaması):** Spearman {sayi(rho_sk)} (permütasyon p {p_yaz(p_sk)}); sürücü
-ortalaması ile Claude ondalık ortalaması arasındaki ortalama mutlak fark {sayi(mae_sk)} puan (her sokağa {mod_test}
-demek: {sayi(mae_sk_a)}).
+**Sokak düzeyi ({len(sk)} sokak, geçişlerin ortalaması):** Spearman {sayi(rho_sk)} (iki yönlü permütasyon p {p_yaz(p_sk2)};
+sokak bootstrap %95 aralığı {sayi(ci_rho[0])} ile {sayi(ci_rho[1])}); sürücü ortalaması ile Claude ondalık ortalaması
+arasındaki ortalama mutlak fark {sayi(mae_sk)} puan (her sokağa {mod_test} demek: {sayi(mae_sk_a)}).
+
+**Duyarlılık: sıralamanın tek bir sokağa bağımlılığı.** K17 (Moda Cad.) sürücünün 4 verdiği tek sokak ve indeksi en düşük
+olanlardan. 9A, ön kayıtta önceden bildirilen dışlamadır.
+
+{chr(10).join(tab_d)}
 
 ## 2. Sıralama mı, ölçek mi?
 
 - **Sıralama:** sürücü puanı ile sarsıntı indeksi (yuvarlanmamış; büyük indeks = sarsıntılı) arasında Spearman, geçiş
-  düzeyinde {sayi(rho_li)} (p {p_yaz(p_li)}), sokak düzeyinde {sayi(rho_li_sk)} (p {p_yaz(p_li_sk)}). Yuvarlanmış Claude
-  puanıyla geçiş düzeyinde {sayi(o_cl['rho'])}.
-- **Ölçek:** sürücü puanlarının yayılımı (standart sapma) {sayi(sd_s)}, Claude ondalık puanlarınınki {sayi(sd_c)}.
-  Geliştirmede sürücü puanlarının yayılımı {sayi(sd_gs)} idi.
+  düzeyinde {sayi(rho_li)}, sokak düzeyinde {sayi(rho_li_sk)}. Yuvarlanmış Claude puanıyla geçiş düzeyinde
+  {sayi(o_cl['rho'])}. Sokak düzeyindeki değer 1. bölümdekiyle aynı ölçüdür (ondalık puan indeksin tekdüze bir işlevi),
+  ayrı bir kanıt değildir.
+- **Tekrarlanabilirlik:** iki geçişli sokaklarda ln(indeks)'in gidiş-dönüş uyumu (ICC(1,1)) {len(iki)} sokakta
+  {sayi(icc_hepsi)}, K17 hariç {len(iki) - 1} sokakta {sayi(icc_k17siz)}. Sarsıntılı sokaklar arasındaki indeks farkı,
+  aynı sokağın iki geçişi arasındaki fark kadar.
+- **Ölçek:** sürücü puanlarının yayılımı (standart sapma) {sayi(sd_s)}, Claude ondalık puanlarınınki {sayi(sd_c)};
+  geliştirmede sürücü puanlarının yayılımı {sayi(sd_gs)}. Test geçişlerinin {dar}'i 2 ya da 3 puan aldı, sürücü 4'ü tek
+  sokağa verdi, 5'i hiç vermedi.
+- **Doğrular (yalnız betimleme):** geliştirmedeki çeviri puan = {sayi(P['puan_a'])} − {sayi(-P['puan_b'])} × ln I
+  (geliştirme verisine en küçük kareler bu betikte de {sayi(a_g)} − {sayi(-b_g)} × ln I veriyor); test verisinde
+  {sayi(a_t)} − {sayi(-b_t)} × ln I, K17 hariç eğim {sayi(b_t2)}. Puanlar dar bir aralıkta toplanınca eğim kendiliğinden
+  küçülür; bu, çevirinin yanlış olduğunu göstermez.
 - **İndeks aralığı:** testte {sayi(min(ix_t), 1)}-{sayi(max(ix_t), 1)} m/s² (ortanca {sayi(statistics.median(ix_t), 1)}),
   geliştirmede {sayi(min(ix_g), 1)}-{sayi(max(ix_g), 1)} m/s² (ortanca {sayi(statistics.median(ix_g), 1)}).
-- **Doğrular (yalnız betimleme):** geliştirmedeki çeviri puan = {sayi(P['puan_a'])} − {sayi(-P['puan_b'])} × ln I;
-  geliştirme verisine en küçük kareler (bu betikte, kırpmasız) {sayi(a_g)} − {sayi(-b_g)} × ln I; test verisine
-  {sayi(a_t)} − {sayi(-b_t)} × ln I.
 
 {chr(10).join(duzey)}
 
@@ -291,40 +436,54 @@ demek: {sayi(mae_sk_a)}).
 
 İki geçişli {len(iki)} sokakta gidiş ve dönüş: sürücü {ayni_s} sokakta aynı puanı verdi (±1 içinde {pm1_s}); Claude
 {ayni_c} sokakta (±1 içinde {pm1_c}). Claude ondalık puanının gidiş ile dönüş arasındaki ortalama mutlak farkı
-{sayi(ort_abs_on)} puan. Bu farkın (dönüş − gidiş) hız farkıyla Spearman'ı {sayi(rho_hiz)}, RMS farkıyla {sayi(rho_rms)}.
-Puan RMS'ten hesaplandığı için ikincisi beklenen bir ilişki; asıl bilgi, aynı sokağın iki yönünde ölçülen sarsıntının
-farklı çıkması ve bunun hızla açıklanmaması.
+{sayi(ort_abs_on)} puan.
+
+- Ham sarsıntının (RMS) iki yön arasındaki farkı büyük ölçüde hızdan geliyor: hız farkıyla Pearson {sayi(r_hiz_rms)}.
+- Hız düzeltmesinden sonra kalan farkın (ondalık puan, dönüş − gidiş) hız farkıyla Spearman'ı {sayi(rho_hiz)}: kalan fark
+  hızla ilişkisiz. Bu, düzeltmenin doğru olduğunu kanıtlamaz; çiftlerdeki hız farkları küçük ({sayi(min(d_hiz), 1)} ile
+  {sayi(max(d_hiz), 1)} km/h).
+- Kalan farkın yönden mi (iki yön yolun farklı yanlarından geçer) yoksa geçişten geçişe oynaklıktan mı geldiği bu veriyle
+  ayrılamaz: testte aynı yönde tekrar yok.
 
 {chr(10).join(tut)}
 
-**Tavan:** sürücü iki yöne {len(iki)} sokağın {ayni_s}'sinde (%{100 * ayni_s / len(iki):.0f}) aynı puanı verdi; Claude'un
-puanı sürücününkiyle {n} geçişin {o_cl['tam']}'unda (%{100 * o_cl['tam'] / n:.0f}) aynı. Uyumun düşüklüğünü sürücünün
-tutarsızlığı açıklamıyor.
+**Sürücünün tutarlılığı:** sürücünün iki yöne {len(iki)} sokağın {ayni_s}'sinde aynı puanı vermesi bağımsız bir tekrar
+ölçümü sayılmaz: dönüşü birkaç dakika sonra, gidişe verdiği puanı hatırlayarak puanladı. Algoritma için doğru kıyas kendi
+tutarlılığıdır: Claude iki yöne {ayni_c} / {len(iki)} sokakta aynı puanı verdi. Algoritma kendi kendisiyle bu kadar
+uyumluyken sürücüyle çok daha yüksek tam uyum beklenemez.
 
 **Geliştirme (aynı gün aynı sokak):**
 
 {chr(10).join(gel_tut)}
 
+## Sınırlar
+
+- Tek gece, tek sürücü, {len(sk)} sokak; aynı sokağın geçişleri bağımsız değil.
+- Sürücü puanları dar aralıkta ({dar} / {n} geçiş 2 ya da 3; 4 tek sokak, 5 yok): bu test gecesi 1-5 çevirisini sınamaya
+  elverişli değildi.
+- Geliştirmedeki uyum iyimserdir (çeviri o veriye uyduruldu).
+- {len(kirpik)} test geçişinde ondalık puan sınıra kırpıldı ({', '.join(f"{g['kesit']} {'gidiş' if g['yon'] == 'gidis' else 'dönüş'}" for g in kirpik)});
+  sokak ortalamalarını biraz etkiler.
+- Geç gelen GPS: {gec_not}. Donmuş kod ilk konumdan önceki saniyeleri (başlangıçtaki duruş dahil) ilk konumun hızıyla
+  "hareketli" sayıyor; bu geçişte indeks etkisi önemsiz (denetimde 4,17 / 4,18).
+
 ## Okuma
 
-- **Kıyas:** Claude'un puanı sokakları kabaca doğru sıralıyor: karesel ağırlıklı kappa {sayi(o_cl['kappa'])}, ±1 içinde
-  rastgele karıştırmadan iyi (p {p_yaz(perm['pm1'][1])}), sokak düzeyinde Spearman {sayi(rho_sk)}. Ama tam uyumu
-  rastgeleden iyi değil ({o_cl['tam']} / {n}; rastgele beklenen {sayi(perm['tam'][0], 1)}) ve her geçişe {mod_test} demek
-  ortalama farkta daha iyi ({sayi(o_a['mae'])} / {sayi(o_cl['mae'])}). Geliştirmede de sürücünün en sık puanı {mod_gel}
-  idi: cevabı bilmeyen biri de "hep {mod_gel}" diyebilirdi. Tezde "±1 içinde %{100 * o_cl['pm1'] / n:.0f}" tek başına
-  yazılmamalı.
-- **Sıralama mı, ölçek mi:** İkisi de var, ama asıl sorun indekste. İndeks tek düzgün sokağı (K17 Moda Cad., sürücü puanı
-  4) ayırıyor, ama sürücünün 1, 2 ve 3 verdiği sarsıntılı sokakları ayıramıyor (indeks ortancaları yukarıdaki çizelgede).
-  Testteki sokakların çoğu sarsıntılıydı ve sürücü puanları 1-3'te toplandı; geliştirmede 1'den 5'e yayılıyordu. Bu
-  yüzden testte puan ile indeks arasındaki eğim geliştirmedekinin yaklaşık yarısı ({sayi(b_t)} / {sayi(b_g)}). Yuvarlama da
-  bilgi kaybettiriyor (Spearman {sayi(rho_li)} → {sayi(o_cl['rho'])}).
-- **Tutarlılık:** Claude aynı sokağın iki yönüne sürücüden daha sık farklı puan veriyor ({ayni_c} / {len(iki)}'e karşı
-  {ayni_s} / {len(iki)}). Bu fark hızdan gelmiyor (Spearman {sayi(rho_hiz)}): hız düzeltmesi işini görüyor. Fark, iki yönde
-  ölçülen sarsıntının farklı çıkmasından; gidiş ve dönüş yolun farklı yanlarından geçiyor, sürücü ise sokağı bir bütün
-  olarak puanlıyor.
-- **2.0 için yön (sınanmadı):** sürücünün sarsıntılı sokaklar arasındaki ayrımı genel sarsıntı düzeyinden başka bir şeye,
-  örneğin tek tek sert darbelerin sayısına dayanıyor olabilir (4. öneriyle bakılabilir). Sokak puanı iki yönün
-  ortalamasından verilirse daha kararlı olur. Her öneri ancak yeni bir test gecesiyle sınanabilir; Algoritma 1.0 değişmez.
+- **Kıyas:** algoritma tek düzgün sokağı (K17) ayırıyor; sarsıntılı sokaklar arasında sürücünün sıralamasını izlediği
+  gösterilemedi. K17 çıkınca kappa {sayi(duyar[0][1]['kappa'])} → {sayi(duyar[1][1]['kappa'])}, Spearman
+  {sayi(duyar[0][1]['rho'])} → {sayi(duyar[1][1]['rho'])}; 9A'da {sayi(duyar[2][1]['kappa'])} ve {sayi(duyar[2][1]['rho'])}.
+  Claude her geçişe {mod_test} demekten daha isabetli değil (ortalama fark {sayi(o_cl['mae'])} / {sayi(o_a['mae'])}); bunun
+  tersi de kesin değil. Tezde "±1 içinde %{100 * o_cl['pm1'] / n:.0f}" tek başına yazılmamalı: her geçişe {mod_test} demek
+  de aynı oranı veriyor.
+- **Sıralama mı, ölçek mi:** asıl sorun indeksin tekrarlanabilirliğinde: K17 dışında aynı sokağın iki geçişi arasındaki
+  indeks farkı, sokaklar arasındaki fark kadar (ICC {sayi(icc_k17siz)}). 1-5 çevirisi bu veriyle sınanamadı: sürücü 4 tek
+  sokak, 5 yok; testteki eğimin küçük çıkması K17'ye ve dar puan aralığına bağlı.
+- **Tutarlılık:** Claude iki yöne {ayni_c} / {len(iki)} sokakta aynı puanı verdi. Ham sarsıntı farkı büyük ölçüde hızdan;
+  hız düzeltmesinden sonra kalan fark hızla ilişkisiz, ama yön etkisi mi oynaklık mı ayrılamıyor.
+- **Sonraki adım için yön (sınanmadı):** sürücü sarsıntılı sokakları genel sarsıntı düzeyinden başka bir şeyle, örneğin
+  tek tek sert darbelerle ayırıyor olabilir. Bu bir hipotezdir; sürücünün işaret sayısı puanla aynı kişiden geldiği için
+  kanıt sayılmaz. Yeni bir test gecesinde daha çok düzgün sokak ve her sokakta aynı yönde en az iki geçiş, tekrarlanabilirliği
+  ve yön etkisini ayırmayı sağlar. Algoritma 1.0 değişmez.
 
 Grafik: `grafikler/konfor_puani.png` (`analiz/konfor_puani_grafik.py`).
 """

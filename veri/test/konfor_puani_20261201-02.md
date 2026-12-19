@@ -5,6 +5,14 @@ Keşif amaçlı, ön kayıtta yok. Kurallar sonuçlardan önce yazılıp ayrı c
 değerler: `konfor_puani_20261201-02.csv`. Algoritma 1.0 değişmedi; ortalama hız ve RMS donmuş kodla ham dosyadan yeniden
 hesaplandı, indeks ve ondalık puan 31 geçişin hepsinde Claude dosyasıyla aynı çıktı.
 
+**Bağımsız denetim (19 Aralık, Fable modelinde ayrı ajan, salt okuma):** ajan bütün sayıları kendi koduyla ham veriden
+yeniden buldu, puan formülünü algoritmanın koduna bakmadan yazdı ve 50 geçişte aynı sonucu aldı. Yorumların bir kısmını
+abartılı ya da yanlış kurulmuş buldu; bu sürüm onun bulgularıyla düzeltildi. **Denetimden sonra eklenenler kurallarda
+yoktu (sonradan bakılan):** K17'siz ve 9A değerleri, sokakları blok olarak karıştıran ve iki yönlü p'ler, sokak bootstrap
+aralıkları, indeksin tekrarlanabilirliği (ICC), K17'siz eğim, ham RMS farkı ile hız farkının ilişkisi. Kurallar
+dosyasındaki "önceden görülen" Spearman p'si (0,033) iki yönlüydü; ilk rapordaki 0,019 tek yönlüydü. Bu sürümde ilişki
+ölçülerinin (kappa, Spearman) p'leri iki yönlü.
+
 **Konfor puanı nasıl hesaplanıyor:** hareket hâlindeki 1 sn'lik blokların dikey sarsıntı RMS'i, 15 km/h'e göre düzeltilir
 (indeks = RMS × (15 / ortalama hız)^1,05); puan = 9,89 − 3,43 × ln(indeks),
 1-5 arasına sıkıştırılıp yuvarlanır. Hız üssü ve çeviri doğrusu geliştirme verisinden (19 geçiş) seçildi.
@@ -20,10 +28,17 @@ Claude puanları: 1: 8, 2: 18, 3: 2, 4: 1, 5: 2.
 | Her geçişe 2 (testte sürücünün en sık puanı; cevabı bilen taban) | 14 / 31 (%45) | 29 / 31 (%94) | 0,61 | −0,23 | 0,00 | tanımsız |
 | Her geçişe 2 (geliştirmede sürücünün en sık puanı) | 14 / 31 (%45) | 29 / 31 (%94) | 0,61 | −0,23 | 0,00 | tanımsız |
 | Claude puanları rastgele karıştırılınca (beklenen) | 10,3 | 24,1 | 0,97 | −0,16 | −0,00 | −0,00 |
-| p (rastgele karıştırma en az Claude kadar iyi) | 0,642 | 0,003 | 0,035 | | 0,003 | 0,019 |
+| p, geçişler karıştırılarak | 0,642 | 0,003 | 0,035 | | 0,004 | 0,039 |
+| p, sokaklar blok olarak karıştırılarak | 0,814 | 0,012 | 0,118 | | 0,024 | 0,098 |
 
-Rastgele karıştırma: Claude'un 31 puanı geçişler arasında 10000 kez karıştırıldı (tohum 1); p, karıştırılmış
-puanların en az gözlenen kadar iyi çıkma payı (tek yönlü). Geçişler bağımsız değil, bu p'ler iyimserdir.
+Rastgele karıştırma 10000 tekrar, tohum 1. Tam uyum, ±1 ve ortalama fark için p tek yönlüdür (karıştırılmış
+puanların en az Claude kadar iyi çıkma payı); kappa ve Spearman için iki yönlüdür. Aynı sokağın iki geçişi bağımsız
+olmadığı için "sokaklar blok olarak karıştırılarak" satırı daha dürüsttür: bir sokağın geçişleri birlikte taşınır, iki
+geçişli sokaklar kendi aralarında, tek geçişliler kendi aralarında.
+
+Claude'un ortalama mutlak farkı her geçişe 2 demekten 0,13 puan büyük; sokakları yeniden örnekleyen
+bootstrap'te bu farkın %95 aralığı −0,20 ile 0,41. Yani Claude "hep 2"den daha
+isabetli değil, ama "hep 2"nin daha iyi olduğu da kesin değil.
 
 **Çapraz çizelge (geçiş sayısı):**
 
@@ -36,22 +51,37 @@ puanların en az gözlenen kadar iyi çıkma payı (tek yönlü). Geçişler ba�
 | 5 | · | · | · | · | · | 0 |
 | Toplam | 8 | 18 | 2 | 1 | 2 | 31 |
 
-**Sokak düzeyi (17 sokak, geçişlerin ortalaması):** Spearman 0,49 (permütasyon p 0,024); sürücü
-ortalaması ile Claude ondalık ortalaması arasındaki ortalama mutlak fark 0,68 puan (her sokağa 2
-demek: 0,65).
+**Sokak düzeyi (17 sokak, geçişlerin ortalaması):** Spearman 0,49 (iki yönlü permütasyon p 0,047;
+sokak bootstrap %95 aralığı −0,08 ile 0,85); sürücü ortalaması ile Claude ondalık ortalaması
+arasındaki ortalama mutlak fark 0,68 puan (her sokağa 2 demek: 0,65).
+
+**Duyarlılık: sıralamanın tek bir sokağa bağımlılığı.** K17 (Moda Cad.) sürücünün 4 verdiği tek sokak ve indeksi en düşük
+olanlardan. 9A, ön kayıtta önceden bildirilen dışlamadır.
+
+| Veri | Geçiş | Sokak | Tam uyum: Claude / hep 2 | Ortalama mutlak fark: Claude / hep 2 | Kappa | Spearman (geçiş) | Spearman (sokak) |
+|---|---|---|---|---|---|---|---|
+| Bütün geçişler | 31 | 17 | 10 / 14 | 0,74 / 0,61 | 0,50 | 0,38 | 0,49 |
+| K17 hariç | 29 | 16 | 9 / 14 | 0,76 / 0,52 | 0,25 | 0,21 | 0,39 |
+| 9A (K11, K16, K17 hariç; ön kayıttaki dışlama) | 27 | 14 | 8 / 14 | 0,74 / 0,48 | 0,05 | 0,06 | 0,23 |
 
 ## 2. Sıralama mı, ölçek mi?
 
 - **Sıralama:** sürücü puanı ile sarsıntı indeksi (yuvarlanmamış; büyük indeks = sarsıntılı) arasında Spearman, geçiş
-  düzeyinde 0,45 (p 0,005), sokak düzeyinde 0,49 (p 0,024). Yuvarlanmış Claude
-  puanıyla geçiş düzeyinde 0,38.
-- **Ölçek:** sürücü puanlarının yayılımı (standart sapma) 0,83, Claude ondalık puanlarınınki 0,94.
-  Geliştirmede sürücü puanlarının yayılımı 1,41 idi.
+  düzeyinde 0,45, sokak düzeyinde 0,49. Yuvarlanmış Claude puanıyla geçiş düzeyinde
+  0,38. Sokak düzeyindeki değer 1. bölümdekiyle aynı ölçüdür (ondalık puan indeksin tekdüze bir işlevi),
+  ayrı bir kanıt değildir.
+- **Tekrarlanabilirlik:** iki geçişli sokaklarda ln(indeks)'in gidiş-dönüş uyumu (ICC(1,1)) 14 sokakta
+  0,73, K17 hariç 13 sokakta 0,23. Sarsıntılı sokaklar arasındaki indeks farkı,
+  aynı sokağın iki geçişi arasındaki fark kadar.
+- **Ölçek:** sürücü puanlarının yayılımı (standart sapma) 0,83, Claude ondalık puanlarınınki 0,94;
+  geliştirmede sürücü puanlarının yayılımı 1,41. Test geçişlerinin 23'i 2 ya da 3 puan aldı, sürücü 4'ü tek
+  sokağa verdi, 5'i hiç vermedi.
+- **Doğrular (yalnız betimleme):** geliştirmedeki çeviri puan = 9,89 − 3,43 × ln I
+  (geliştirme verisine en küçük kareler bu betikte de 9,89 − 3,43 × ln I veriyor); test verisinde
+  6,09 − 1,69 × ln I, K17 hariç eğim −1,08. Puanlar dar bir aralıkta toplanınca eğim kendiliğinden
+  küçülür; bu, çevirinin yanlış olduğunu göstermez.
 - **İndeks aralığı:** testte 4,2-14,0 m/s² (ortanca 10,5),
   geliştirmede 4,1-14,5 m/s² (ortanca 8,2).
-- **Doğrular (yalnız betimleme):** geliştirmedeki çeviri puan = 9,89 − 3,43 × ln I;
-  geliştirme verisine en küçük kareler (bu betikte, kırpmasız) 9,89 − 3,43 × ln I; test verisine
-  6,09 − 1,69 × ln I.
 
 | Sürücünün puanı | Geçiş | Claude ondalık puanı: ortanca (en az-en çok) | İndeks, m/s²: ortanca (en az-en çok) |
 |---|---|---|---|
@@ -64,9 +94,14 @@ demek: 0,65).
 
 İki geçişli 14 sokakta gidiş ve dönüş: sürücü 12 sokakta aynı puanı verdi (±1 içinde 14); Claude
 9 sokakta (±1 içinde 14). Claude ondalık puanının gidiş ile dönüş arasındaki ortalama mutlak farkı
-0,47 puan. Bu farkın (dönüş − gidiş) hız farkıyla Spearman'ı 0,08, RMS farkıyla −0,64.
-Puan RMS'ten hesaplandığı için ikincisi beklenen bir ilişki; asıl bilgi, aynı sokağın iki yönünde ölçülen sarsıntının
-farklı çıkması ve bunun hızla açıklanmaması.
+0,47 puan.
+
+- Ham sarsıntının (RMS) iki yön arasındaki farkı büyük ölçüde hızdan geliyor: hız farkıyla Pearson 0,82.
+- Hız düzeltmesinden sonra kalan farkın (ondalık puan, dönüş − gidiş) hız farkıyla Spearman'ı 0,08: kalan fark
+  hızla ilişkisiz. Bu, düzeltmenin doğru olduğunu kanıtlamaz; çiftlerdeki hız farkları küçük (−4,0 ile
+  3,3 km/h).
+- Kalan farkın yönden mi (iki yön yolun farklı yanlarından geçer) yoksa geçişten geçişe oynaklıktan mı geldiği bu veriyle
+  ayrılamaz: testte aynı yönde tekrar yok.
 
 | Kesit | Ad | Sürücü (gidiş / dönüş) | Claude (gidiş / dönüş) | Claude ondalık | Hız, km/h | RMS, m/s² |
 |---|---|---|---|---|---|---|
@@ -85,9 +120,10 @@ farklı çıkması ve bunun hızla açıklanmaması.
 | K30 | Hacı Hüssam | 3 / 3 | 2 / 2 | 2,06 / 2,36 | 16,8 / 12,8 | 11,0 / 7,6 |
 | K31 | Zuhal | 3 / 3 | 2 / 1 | 1,55 / 1,00 | 11,9 / 13,8 | 8,9 / 12,6 |
 
-**Tavan:** sürücü iki yöne 14 sokağın 12'sinde (%86) aynı puanı verdi; Claude'un
-puanı sürücününkiyle 31 geçişin 10'unda (%32) aynı. Uyumun düşüklüğünü sürücünün
-tutarsızlığı açıklamıyor.
+**Sürücünün tutarlılığı:** sürücünün iki yöne 14 sokağın 12'sinde aynı puanı vermesi bağımsız bir tekrar
+ölçümü sayılmaz: dönüşü birkaç dakika sonra, gidişe verdiği puanı hatırlayarak puanladı. Algoritma için doğru kıyas kendi
+tutarlılığıdır: Claude iki yöne 9 / 14 sokakta aynı puanı verdi. Algoritma kendi kendisiyle bu kadar
+uyumluyken sürücüyle çok daha yüksek tam uyum beklenemez.
 
 **Geliştirme (aynı gün aynı sokak):**
 
@@ -100,25 +136,33 @@ tutarsızlığı açıklamıyor.
 | 20261128 | K07 | 3 | 1, 2, 2 | 1, 1, 1 | 1,00, 1,00, 1,28 |
 | 20261128 | K10 | 3 | 5, 5, 5 | 5, 5, 4 | 4,64, 5,00, 4,22 |
 
+## Sınırlar
+
+- Tek gece, tek sürücü, 17 sokak; aynı sokağın geçişleri bağımsız değil.
+- Sürücü puanları dar aralıkta (23 / 31 geçiş 2 ya da 3; 4 tek sokak, 5 yok): bu test gecesi 1-5 çevirisini sınamaya
+  elverişli değildi.
+- Geliştirmedeki uyum iyimserdir (çeviri o veriye uyduruldu).
+- 3 test geçişinde ondalık puan sınıra kırpıldı (K12 gidiş, K14 gidiş, K31 dönüş);
+  sokak ortalamalarını biraz etkiler.
+- Geç gelen GPS: K11 (20261201_224141): ilk GPS konumu 17. saniyede, doğruluğu 31,5 m. Donmuş kod ilk konumdan önceki saniyeleri (başlangıçtaki duruş dahil) ilk konumun hızıyla
+  "hareketli" sayıyor; bu geçişte indeks etkisi önemsiz (denetimde 4,17 / 4,18).
+
 ## Okuma
 
-- **Kıyas:** Claude'un puanı sokakları kabaca doğru sıralıyor: karesel ağırlıklı kappa 0,50, ±1 içinde
-  rastgele karıştırmadan iyi (p 0,003), sokak düzeyinde Spearman 0,49. Ama tam uyumu
-  rastgeleden iyi değil (10 / 31; rastgele beklenen 10,3) ve her geçişe 2 demek
-  ortalama farkta daha iyi (0,61 / 0,74). Geliştirmede de sürücünün en sık puanı 2
-  idi: cevabı bilmeyen biri de "hep 2" diyebilirdi. Tezde "±1 içinde %94" tek başına
-  yazılmamalı.
-- **Sıralama mı, ölçek mi:** İkisi de var, ama asıl sorun indekste. İndeks tek düzgün sokağı (K17 Moda Cad., sürücü puanı
-  4) ayırıyor, ama sürücünün 1, 2 ve 3 verdiği sarsıntılı sokakları ayıramıyor (indeks ortancaları yukarıdaki çizelgede).
-  Testteki sokakların çoğu sarsıntılıydı ve sürücü puanları 1-3'te toplandı; geliştirmede 1'den 5'e yayılıyordu. Bu
-  yüzden testte puan ile indeks arasındaki eğim geliştirmedekinin yaklaşık yarısı (−1,69 / −3,43). Yuvarlama da
-  bilgi kaybettiriyor (Spearman 0,45 → 0,38).
-- **Tutarlılık:** Claude aynı sokağın iki yönüne sürücüden daha sık farklı puan veriyor (9 / 14'e karşı
-  12 / 14). Bu fark hızdan gelmiyor (Spearman 0,08): hız düzeltmesi işini görüyor. Fark, iki yönde
-  ölçülen sarsıntının farklı çıkmasından; gidiş ve dönüş yolun farklı yanlarından geçiyor, sürücü ise sokağı bir bütün
-  olarak puanlıyor.
-- **2.0 için yön (sınanmadı):** sürücünün sarsıntılı sokaklar arasındaki ayrımı genel sarsıntı düzeyinden başka bir şeye,
-  örneğin tek tek sert darbelerin sayısına dayanıyor olabilir (4. öneriyle bakılabilir). Sokak puanı iki yönün
-  ortalamasından verilirse daha kararlı olur. Her öneri ancak yeni bir test gecesiyle sınanabilir; Algoritma 1.0 değişmez.
+- **Kıyas:** algoritma tek düzgün sokağı (K17) ayırıyor; sarsıntılı sokaklar arasında sürücünün sıralamasını izlediği
+  gösterilemedi. K17 çıkınca kappa 0,50 → 0,25, Spearman
+  0,38 → 0,21; 9A'da 0,05 ve 0,06.
+  Claude her geçişe 2 demekten daha isabetli değil (ortalama fark 0,74 / 0,61); bunun
+  tersi de kesin değil. Tezde "±1 içinde %94" tek başına yazılmamalı: her geçişe 2 demek
+  de aynı oranı veriyor.
+- **Sıralama mı, ölçek mi:** asıl sorun indeksin tekrarlanabilirliğinde: K17 dışında aynı sokağın iki geçişi arasındaki
+  indeks farkı, sokaklar arasındaki fark kadar (ICC 0,23). 1-5 çevirisi bu veriyle sınanamadı: sürücü 4 tek
+  sokak, 5 yok; testteki eğimin küçük çıkması K17'ye ve dar puan aralığına bağlı.
+- **Tutarlılık:** Claude iki yöne 9 / 14 sokakta aynı puanı verdi. Ham sarsıntı farkı büyük ölçüde hızdan;
+  hız düzeltmesinden sonra kalan fark hızla ilişkisiz, ama yön etkisi mi oynaklık mı ayrılamıyor.
+- **Sonraki adım için yön (sınanmadı):** sürücü sarsıntılı sokakları genel sarsıntı düzeyinden başka bir şeyle, örneğin
+  tek tek sert darbelerle ayırıyor olabilir. Bu bir hipotezdir; sürücünün işaret sayısı puanla aynı kişiden geldiği için
+  kanıt sayılmaz. Yeni bir test gecesinde daha çok düzgün sokak ve her sokakta aynı yönde en az iki geçiş, tekrarlanabilirliği
+  ve yön etkisini ayırmayı sağlar. Algoritma 1.0 değişmez.
 
 Grafik: `grafikler/konfor_puani.png` (`analiz/konfor_puani_grafik.py`).
