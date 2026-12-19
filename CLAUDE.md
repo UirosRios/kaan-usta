@@ -124,7 +124,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     **HATA (kullanıcı "unavailable layer" uyarısı aldı, düzeltildi):** C dosyası başka klasördeki projeden okunup başka
     klasöre geçici kaydedildiği için TP / FP / FN'nin yolu `../qgis_duzeltilmis2/sonuc_10m.gpkg` yazılmıştı (oturumda o
     klasör vardı, çizim çalıştı, hata görünmedi). Düzeltildi (`./sonuc_10m.gpkg`); 42 `<datasource>` özgünle birebir aynı,
-    yalnız kullanıcının dosyalarının olduğu temiz klasörde 41 / 41 katman açıldı. **Kural:** QGIS'le okuma ve geçici
+    yalnız kullanıcının dosyalarının olduğu temiz klasörde 41 / 41 katman açıldı. Kullanıcı kendi QGIS'inde açtı: uyarı kalktı (19 Aralık). **Kural:** QGIS'le okuma ve geçici
     kaydetme aynı klasörde (veri dosyalarının yanında) yapılır; teslimden önce `<datasource>` listesi özgünle
     karşılaştırılır ve proje, `..` ile başka klasöre erişemeyen temiz bir klasörde açılıp geçersiz katman sayılır.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
