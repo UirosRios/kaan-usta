@@ -5,7 +5,7 @@ Tezin sahibi kullanıcının arkadaşı (YTÜ Harita Mühendisliği); kullanıc�
 Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıfırdan kurulur, `~/.claude` altındaki notlar kaybolur.
 Önemli bir karar veya durum değişince burayı güncelle.
 
-## Güncel durum (19 Aralık 2026) — yeni oturum buradan başlasın
+## Güncel durum (19 Aralık 2026, akşam) — yeni oturum buradan başlasın
 
 - **KALDIĞIMIZ YER (19 Aralık sonu; ayrıntı aşağıdaki 18-19 Aralık maddelerinde):**
   - Test gecesi (1-2 Aralık) karşılaştırması bitti: 10 m'de 63 TP / 35 FN / 37 FP, duyarlılık %64,3, kesinlik %63,0,
@@ -15,10 +15,21 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     hepsi `veri/test/grafikler/`'de. Ortak dil: sınıf adlarında TP / FP / FN; renkler doğru yeşil #009E73, fazladan
     kırmızı #D55E00, kaçırılan turuncu #E69F00; haritalarda işaret üçgen, Claude yıldız; **grafiklerde Gemini
     düzeltmeleri ve hocadan söz yok** (grafikler teze girecek).
-  - Hoca sayfası (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R, Claude Docs, rev 20) güncel; yalnız kullanıcıya açık.
-  - **Sıradaki iş (kullanıcıda):** hocaya önce yalnız kabul edilen dört grafiği onay için gönderecek; mesaj taslağı
-    `veri/test/hocaya_mesaj_taslagi.md` (henüz gönderilmedi). Açık soru: şemanın fazladan satırındaki "zemin biraz
-    sarsıntılı" yazısı veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
+  - Hoca sayfası (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R, Claude Docs, rev 22) güncel; yalnız kullanıcıya açık.
+  - **Hocanın cevabı geldi (19 Aralık):** grafikler ve mesaj (`veri/test/hocaya_mesaj_taslagi.md`) gönderildi; hoca
+    sonuçları kabul etti ("bulgularla tezini yazabilirsin"). İsteği: FP'lerin kaçı sokak başına / sonuna yakın, sayıyı
+    sonuç kısmına yorumla yaz (öngörü: giriş-çıkıştaki frenleme dikey ivmeyi etkiler). **Yapıldı (kullanıcı "ilk ikisini
+    yap"):** `analiz/uc_fazladan.py` → `veri/test/uc_fazladan_20261201-02.md` + `.csv` (keşif). Tanım geliştirmedeki
+    bulgununki: hareketli kısmın (GPS hızı ≥ 3 km/h ilk-son nokta) ilk / son 5 sn'si. **Test: 37 FP'nin 14'ü (%38) uçta,
+    giriş 5 / çıkış 9; TP Claude 17 / 63 (%27); süre payı %28; Fisher p 0,27 (çıkış 9 / 37 vs 6 / 63, p 0,08); geliştirme
+    10 / 20 vs 11 / 42, p 0,09.** Uçtaki 14: hepsi uca yol boyu ≤ 17,6 m; çıkışta hız hep düşüyor; C1 10, A 3 (A'nın 3'ü de
+    uçta), B 1. **Düzeltme:** neden incelemesindeki fazladan C1 ("uçta 0") 5 sn'yi kaydın başından sayıyordu (sürücü
+    beklerken hız < 3, algoritma nokta koymaz → hep 0); doğrusu C1 10 / C2 17. Grafik 8 A paneli (K21, girişte) yeniden
+    çizildi; hoca sayfasına "Sokak girişi ve çıkışı" alt bölümü (Yavaş inip çıkma'dan sonra), fazladan tablosunda "(10'u
+    sokak girişinde ya da çıkışında)", yeni Grafik 8, Dosyalar'a rapor + betik. Commit `9d9e0b5`.
+  - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
+    tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
+    veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
   - **Türkçe metinler:** `turkce-dogal-yazim` skill'i oturumda var (kullanıcı denetti); gönderilecek / yayımlanacak Türkçe
     metinler yazılıp `scripts/tara.py --kayit g|r|y|a` ile taranır, sonra verilir.
   - **Grafik ortamı:** sistem matplotlib'i bozuk olabilir; oturum klasöründe `python3 -m venv grafikenv &&
@@ -162,7 +173,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Pencereler önceden: hissedilen darbe basıştan −2 / +0,5 sn; aynı darbe Claude − basış −5 / +1 sn. Kaçırılan 35: A 3
   (aynı darbe, 11-16 m, sürücü ~4 sn geç bastı), B 5 (yakındaki Claude noktası başka işarete), C1 7 (tepe < 30), **C2 19
   (tepe ≥ 30 ama tepe / zemin < 7,5)**, C3 1 (hız). Fazladan 37: A 3 (aynı üç çift), B 7 (tek basış başka noktaya),
-  C2 27 (sürücü basmadı, geçiş ortası; uçta 0). Fazladan − doğru (döngüsel değil): tepe −8,1 m/s² (p 0,006), yavaş
+  C2 27 (sürücü basmadı; "uçta 0" YANLIŞ tanımdı, 19 Aralık'ta düzeltildi: C1 uçta 10, C2 ortada 17). Fazladan − doğru (döngüsel değil): tepe −8,1 m/s² (p 0,006), yavaş
   bileşen (0,25 sn ortalama, ±1 sn) −1,0 (p < 0,001), zemin −0,4 (p 0,32), oran, hız farksız. Kaçırılan − doğru: yavaş
   bileşen −0,4 (p 0,09), hız farksız. Yorum: fazladan = daha küçük ve gövdeyi daha az oynatan darbe (açıklamaya uyar),
   "zemin biraz sarsıntılı" desteklenmedi; kaçırılanın çoğu tepe / zemin koşulunda takıldı (zemin 6,2 / 4,6), ama "yavaş
