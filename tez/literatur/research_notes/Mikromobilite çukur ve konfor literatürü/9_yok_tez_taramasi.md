@@ -23,7 +23,7 @@ Sıfır sonuç veren aramalardan bazıları: "çukur" + "ivme"; "yol yüzeyi" + 
 - Künye: Özoğlu, F., (2024). Kara yolu yüzeyindeki bozuklukların akıllı telefon titreşim verileri
   kullanılarak evrişimli sinir ağı yardımıyla belirlenmesi. Doktora tezi, Yıldız Teknik Üniversitesi,
   Fen Bilimleri Enstitüsü, İstanbul. Tez No 859885. Danışman: Prof. Dr. Türkay Gökgöz.
-- Ozoglu ve Gökgöz makalesinin (raporda [19]) dayandığı doktora tezi. Model adı GESAM.
+- Ozoglu ve Gökgöz makalesinin (raporda [20]) dayandığı doktora tezi. Model adı GESAM.
 - Özette: CNN bu amaçla "ilk kez bu çalışmada" kullanıldı; doğrulama doğruluğu %93,24; test ve
   doğruluk analizine göre bozuklukları %80-87 aralığında doğru tespit ediyor; çukurla kasisi ayırmak
   sonraki çalışmaya bırakıldı.
@@ -53,7 +53,7 @@ Sıfır sonuç veren aramalardan bazıları: "çukur" + "ivme"; "yol yüzeyi" + 
 
 - Künye: Çelik, B., (2026). Mikromobilite taşıtlarında maruz kalınan titreşimlerin farklı yol
   üstyapıları açısından değerlendirilmesi. Yüksek lisans tezi, Ondokuz Mayıs Üniversitesi, Lisansüstü
-  Eğitim Enstitüsü, Samsun. Tez No 1026292. Danışman: Prof. Dr. Ufuk Kırbaş (raporda [72]'nin yazarı).
+  Eğitim Enstitüsü, Samsun. Tez No 1026292. Danışman: Prof. Dr. Ufuk Kırbaş (raporda [80]'nin yazarı).
 - Elektrikli skuter, Samsun. Üç üstyapı (asfalt, beton, kilit parke), her biri iyi / orta / kötü
   (9 yüzey); 10, 15, 20 km/sa. Ölçer Svantek SV 100A, sürücünün üst gövdesine yerleştirilmiş
   (tezde "ISO 2631-1 gereğince sürücünün üst gövde bölgesi referans alınarak"). Telefon kullanılmamış.
@@ -109,7 +109,7 @@ Sıfır sonuç veren aramalardan bazıları: "çukur" + "ivme"; "yol yüzeyi" + 
   Statik ölçüm, üç nokta.
 - Gül, C., (2022). Akıllı telefon ataletsel sensörleri ve jeodezik GNSS alıcısı entegrasyonu ile
   harmonik ve sismik yer değiştirmelerin kestirimi. Yüksek lisans tezi, YTÜ Harita Mühendisliği.
-  Tez No 748272. Danışman: Doç. Dr. Taylan Öcalan. (Raporda [74] Gül, Doğan, Öcalan 2021 ile aynı grup.)
+  Tez No 748272. Danışman: Doç. Dr. Taylan Öcalan. (Raporda [84] Gül, Doğan, Öcalan 2021 ile aynı grup.)
 - Arıkan, H., (2026). Hafif raylı sistem araçlarında yolcuların seyahat sırasında maruz kaldıkları
   titreşimin değerlendirilmesi: Samsun örneği. OMÜ, Tez No 1027661, danışman Ufuk Kırbaş (ISO 2631-1,
   tramvay; yalnız yöntem benzerliği).
@@ -137,7 +137,7 @@ bir tez bulunamadı. CBS ya da harita ile dil modeli birlikte geçen bir tez bul
 ## D. Görüntüyle yol kusuru (yalnız liste)
 
 Hekimoğlu 2026 (OMÜ, 1025039, görüntüyle çukur ve konum), Ateş 2019 (ODTÜ, 546712, asfalt
-görüntülerinde CNN), Kaya 2023 (Erzurum Teknik doktora, 843997, YOLO, danışman Çodur; raporda [69]
+görüntülerinde CNN), Kaya 2023 (Erzurum Teknik doktora, 843997, YOLO, danışman Çodur; raporda [77]
 Kaya ve Çodur ile aynı grup), Akkoç 2026 (SDÜ, 1018321, İHA videosu, çukur / kasis / rögar), Ilgaz
 2026 (Konya Teknik, 998398, YOLOv8), Deveci 2022 (Fırat, 732366, yol görüntüsü ve hareket duyargası),
 Sadak 2025 (İTÜ, 933271), Er 2023 (Çankaya, 993421), Yıldızlı 2022 (Hacettepe, 798219, İHA).

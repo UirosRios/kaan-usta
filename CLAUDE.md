@@ -220,8 +220,21 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   yakın, duyarlılık yok. Raporda "en yakın yerli öncül", saygılı "yöntem farkı" diliyle; sayılar tezle doğrudan
   kıyaslanmaz. Hacar & Gökgöz yol eşleştirme makaleleri: IJGI 2019 8(2):81 10.3390/ijgi8020081; IJEG 2021 6(3):146-156
   10.26833/ijeg.791324; Selçuk Üniv. 2018 6(Özel):779-786 10.15317/scitech.2018.167 (yalnız künye doğrulandı; Materyal ve
-  Yöntem'de eşleştirme için kısaca). **Kullanıcıya kalan:** YÖK Tez Merkezi araması (oturumdan erişilemiyor; sözcükler
-  raporda), 10 tam metin (DOI'ler raporda; ilk ikisi Nericell, Bíl 2015), 6 bulunamayan kaynak, ISO 2631-1 / 5349-1 ve
+  Yöntem'de eşleştirme için kısaca). **YÖK taraması (19 Aralık, kullanıcı istedi; tez.yok.gov.tr bu oturumdan curl ile çalışıyor: SearchTez
+  POST, sonuç tezSorguSonucYeni.jsp, ayrıntı tezBilgiDetay.jsp JSON, PDF getTezPdf.jsp → TezGoster):** 81 arama, 331
+  kayıt, 32 özet, 3 tam metin; not `9_yok_tez_taramasi.md`, rapor güncellendi (91 kaynak, yeniden numaralandı; Ozoglu &
+  Gökgöz artık [20], Özoğlu doktora [21]). Bulunanlar: Özoğlu (2024, YTÜ Harita doktora, Tez No 859885, danışman Gökgöz;
+  makalenin dayandığı tez; hata matrisinde duyarlılık 1, doğruluk 0,84-0,89 ama matris yalnız modelin ≥ 0,5 dediği,
+  sahada bakılan noktaları içeriyor: TN = 0,5-0,95 bandı, işaretlenmeyen yerlere bakılmadı; Rota 3 hassasiyeti metinde
+  0,85, tablodan 0,80; tezde eleştiri değil düzen farkı olarak yazılmalı); Çelik (2026, OMÜ, 1026292, danışman Ufuk
+  Kırbaş: e-scooter, Samsun, asfalt / beton / kilit parke × iyi / orta / kötü × 10-15-20 km/sa, ölçer sürücünün üst
+  gövdesinde; a_w asfalt 0,47-1,33, beton 1,01-2,22, kilit parke 2,64-3,41); Birhan (2025, Atatürk, 986136: kasis
+  geçişi, ayak + avuç, ISO 2631-1:1997 / 5349-1:2001); Tecimer 2012 (YTÜ), Uzun 2013 (SDÜ; raporda doğrulanamayan tez),
+  Orhan 2013 (ODTÜ; raporda "bulunamadı" denen kayıt) — hepsi otomobil. **Özgünlük:** "Türkiye'de ilk e-scooter
+  titreşim ölçümü" denemez; e-scooter'da çukur tespiti, sürücü işareti referansı, titreşim–sürücü puanı karşılaştırması
+  ve dil modelinin yazdığı algoritmanın saha sınaması YÖK'te de bulunamadı (YÖK'te lisans bitirme tezleri yok). Tezdeki
+  "17 sokağın hepsi en üst sınıfta" kısmen ölçerin gidonda olmasından gelebilir (Çelik'te gövdede asfalt < 2 m/s²).
+  **Kullanıcıya kalan:** 10 tam metin (DOI'ler raporda; ilk ikisi Nericell, Bíl 2015), 6 bulunamayan kaynak, ISO 2631-1 / 5349-1 ve
   TS EN ISO karşılıkları, YTÜ / YÖK yapay zekâ beyan kuralı; tezde Claude model adı ve sürümü yazılmalı. Sıradaki önerim:
   Materyal ve Yöntem taslağı.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
