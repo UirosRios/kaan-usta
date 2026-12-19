@@ -237,6 +237,22 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   **Kullanıcıya kalan:** 10 tam metin (DOI'ler raporda; ilk ikisi Nericell, Bíl 2015), 6 bulunamayan kaynak, ISO 2631-1 / 5349-1 ve
   TS EN ISO karşılıkları, YTÜ / YÖK yapay zekâ beyan kuralı; tezde Claude model adı ve sürümü yazılmalı. Sıradaki önerim:
   Materyal ve Yöntem taslağı.
+  **Tez yazım kararları (19 Aralık, kullanıcı onayladı):** sıra: (0) kararlar → (1) içindekiler iskeleti + şekil /
+  çizelge planı (onay) → (2) Materyal ve Yöntem → (3) Bulgular (ön kayıtlı önce, keşif ayrı ve etiketli) → (4) Giriş
+  (1.1 Amaç, 1.2 Literatür Özeti; raporun 8 paragraflık iskeleti) → (5) Sonuçlar ve Öneriler → (6) Özet / Abstract, önsöz,
+  listeler → (7) Word şablonuna aktarma (başlıksız grafikler) → (8) sayı denetimi betikle + kör denetim + Türkçe tarama →
+  danışman. Her bölüm: ana hat → onay → taslak → tara.py → kullanıcı ve Kaan okur → düzeltme. **Taslaklar bu açık depoya
+  konmaz** (intihal taraması, öğrenci no); kullanıcı ayrı bir **özel depo** açıyor (adı açılınca buraya yazılacak; Kaan
+  eklenecek); bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
+  sahiplenir; YTÜ / YÖK yapay zekâ beyan kuralı danışmana sorulacak. **Model adı hiçbir depoya yazılmaz** (Claude'un
+  çalışma kuralı): taslakta yer tutucu, gerçek ad Word birleştirmesinde depoya girmeyen yerel bilgi dosyasından (öğrenci
+  no gibi) ya da Kaan elle yazar. Kaynaklar taslakta yazar-yıl anahtarıyla, numaralar en sonda betikle ilk geçiş sırasına
+  göre. **Terimler:** doğru / kaçırılan / fazladan (TP / FN / FP); kesinlik (precision, PPV) = TP / (TP + FP); duyarlılık
+  (recall) = TP / (TP + FN); F1 puanı; şansla beklenen eşleşme; düzeltilmiş duyarlılık; İngilizceleri ilk geçişte
+  parantezde. **Doğruluk (accuracy) ölçü olarak kullanılmaz** (TN tanımsız, parça boyuna bağlı); "doğruluk" yalnız GPS konum
+  doğruluğu ve başkalarının aktarılan sonuçları için. **"Hassasiyet" kullanılmaz** (ML'de precision, tıpta sensitivity,
+  haritacılıkta tekrarlanabilirlik); bir cümleyle "Özoğlu (2024) kesinlik için hassasiyet terimini kullanmıştır". Açık:
+  "Claude'un puanı" mı "algoritmanın puanı" mı.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
