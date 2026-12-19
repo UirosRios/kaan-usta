@@ -116,8 +116,19 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     `veri/test/grafikler/harita_konfor_surucu.png`, `harita_konfor_claude.png` (300 dpi, yazar üst verisi silindi).
     Denetim: eski 41 katmanın kaynağı birebir aynı, düzenler dışında yalnız ekleme (silinen satır 0); düzenin katman
     listesine QGIS tam yol yazıyordu (kimlikle bulur, yol yedek) → `./konfor_puan.gpkg` yapıldı; temiz klasörde 43 / 43
-    katman açıldı, üç düzen çizildi. Kullanıcıya `.qgz` + `konfor_puan.gpkg` verildi (ikisi aynı klasöre); Windows'ta
-    denenmedi.
+    katman açıldı, üç düzen çizildi. Kullanıcıya `.qgz` + `konfor_puan.gpkg` verildi (ikisi aynı klasöre); kullanıcı
+    QGIS'inde açtı, iki düzen sorunsuz (19 Aralık).
+    **Üç çukur haritası (19 Aralık, kullanıcı "ham veri, sadece Claude çukurları, sadece insan çukurları"):** aynı
+    yöntemle (ilk haritanın kopyası, 1:2250, A4 yatay) düzenler `tez_ham_veri` (GPS noktaları, ilk haritadaki Blues
+    `dikey_rms` sınıfları, lejant "GPS noktaları: dikey sarsıntı (m/s²) (saniyede bir nokta; 1481 nokta)"),
+    `tez_claude_cukurlar` (100 nokta, kullanıcının `claude_cukurlar` biçimi: kırmızı yıldız, gölgeli), `tez_surucu_isaretleri`
+    (98 işaret, `insan_5254` kaynağı, kullanıcının `insan_cukurlar` biçimi: pembe üçgen); üçünde de "Sürülen güzergâh (31
+    geçiş)" (`kayitlar`, kahverengi ince çizgi). Projede kapalı "Çukur haritaları" grubu (yeni katman kopyaları
+    `harita_claude`, `harita_surucu`, `harita_gps`, `harita_guzergah`; mevcut katmanların biçimi değişmedi; yeni veri
+    dosyası yok). Claude / sürücü noktaları ilk haritadaki gibi etiket engeli 0,6. Denetim: eski 44 kaynak aynı, düzenler
+    dışında silinen satır 0, oturum izi yok, temiz klasörde 47 / 47 katman, 6 düzen. PNG'ler depoda:
+    `harita_ham_veri.png`, `harita_claude_cukurlar.png`, `harita_surucu_isaretleri.png` (300 dpi, yazar üst verisi
+    silindi). Windows'ta denenmedi.
   - **QGIS projesi son hâli (19 Aralık 18.52, kullanıcının zip'i; depoya konmaz, adını içerir):** renkler değişti: TP
     #1EC51F daire 3,5, FP #DB1E2A yıldız 4,5, FN #FF9100 üçgen 4,5 (ince koyu kenar), GPS noktaları Blues `dikey_rms` 5
     sınıf, altlık VersaTiles Graybeard (vector.openstreetmap.org; bulut oturumundan erişiliyor). Grafiklerdeki renklerden
