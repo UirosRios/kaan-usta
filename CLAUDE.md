@@ -234,7 +234,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   titreşim ölçümü" denemez; e-scooter'da çukur tespiti, sürücü işareti referansı, titreşim–sürücü puanı karşılaştırması
   ve dil modelinin yazdığı algoritmanın saha sınaması YÖK'te de bulunamadı (YÖK'te lisans bitirme tezleri yok). Tezdeki
   "17 sokağın hepsi en üst sınıfta" kısmen ölçerin gidonda olmasından gelebilir (Çelik'te gövdede asfalt < 2 m/s²).
-  **Kullanıcıya kalan:** 10 tam metin (DOI'ler raporda; ilk ikisi Nericell, Bíl 2015), 6 bulunamayan kaynak, ISO 2631-1 / 5349-1 ve
+  **Kullanıcıya kalan:** 8 tam metin (DOI'ler raporda; Nericell ve Bíl 2015 alındı, aşağıda), 6 bulunamayan kaynak, ISO 2631-1 / 5349-1 ve
   TS EN ISO karşılıkları, YTÜ / YÖK yapay zekâ beyan kuralı; tezde Claude model adı ve sürümü yazılmalı. Sıradaki önerim:
   Materyal ve Yöntem taslağı.
   **Tez yazım kararları (19 Aralık, kullanıcı onayladı):** sıra: (0) kararlar → (1) içindekiler iskeleti + şekil /
@@ -278,6 +278,18 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   depoya girmez; yoksa tez/sablon betikleriyle ve kapaklarla yeniden üretilir). Denetim için LibreOffice'e
   `libreoffice-math` gerekir (apt). Bölüm 2 Word / PDF kullanıcıya verildi (31 sayfa). Kütüphane e-postası gitti,
   Kaan özel depoya eklendi.
+  **Tam metinler (19 Aralık, kullanıcı gönderdi; PDF'ler depoya konmaz):** not `research_notes/.../10_tam_metin_bil_
+  nericell.md`, rapor düzeltildi. Bíl 2015: r = −0,94 11 kesitin ortanca DCI'sı ile 43 kişinin ortanca değerlendirmesi
+  arasında (n = 11, tür yazmıyor); ölçer ön çatalda 20 Hz, GPS gidonda; sabit 15 km/sa (tezin başvuru hızıyla aynı,
+  rastlantı), hız düzeltmesi yok. Nericell: ölçer telefon değil, harici WiTilt (310 Hz, iPAQ'a Bluetooth); eşik 5 km'lik
+  sürüşte (44 olay) seçilip 30 km'lik ayrı sürüşte (101 olay) sınandı; < 25 km/sa kaçırma %29 / %37, yanlış alarm %8 /
+  %14 (iyi yönlendirilmiş / yeniden yönlendirilmiş ölçer); FP paydası tümsek sayısı; slayttaki "35 km" fren sürüşü.
+  **Gevşek eşleştirme (19 Aralık, kullanıcı "bir iki cümle ile anabiliriz"):** `analiz/gevsek_eslestirme.py` →
+  `veri/test/gevsek_eslestirme_20261201-02.md` + `.csv`. Danışmana ilk giden %82 / %73,5 10 m'de birebir çıktı (82 / 18,
+  bulunmuş işaret 72 / 26; 82'nin 13'ü başka geçişle; 13 işaret 28 noktayı doğru saydırıyor). Aynı kural rastgele
+  noktalara %56,5 kesinlik / %54,9 duyarlılık veriyor (resmî kuralda 34,7 çift ≈ %35); şansın üstündeki pay gevşekte
+  kesinlikte 25,5, duyarlılıkta 18,6 puan, resmîde 28,3 / 28,9 → yükseliş kuraldan. Tezde 3.3.2'de bir iki cümle
+  (Gemini ve danışmandan söz edilmez; "geçiş sınırı ve bire bir koşulu olmadan eşleştirilseydi").
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
