@@ -83,6 +83,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   özet / abstract içindekilerden önce, "tablo", çizelge yazısı altta ve sola dayalı, karışık başlık biçimi, 6 anahtar
   kelime, IEEE + alfabetik kaynakça, kılavuzda olmayan özgeçmiş. Grafiklerin içindeki büyük başlıklar tezde şekil yazısıyla
   çakışabilir: başlıksız sürümler gerekebilir. Literatür taraması henüz yapılmadı.
+  **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
+  DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
+  dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
+  Yöntem'de). **Word şablonu üretildi** (kullanıcı "Yalnız Word şablonu" dedi): resmî Harita Müh. Bölümü ön / arka kapağı
+  (kullanıcı yükledi; "HARİTA MÜHENDİSLİĞİ BÖLÜMÜ" kapak resminde gömülü), kılavuz biçimleri, 15 sayfa; betikler
+  `tez/sablon/` (README), üretilen docx depoda değil (öğrenci numarası). Doğrulayıcı geçti, LibreOffice'te çizildi;
+  Word'de açılmadı; içindekiler / şekil / çizelge listeleri Word alanı (açılışta güncelleme sorar).
 - **Uygulama:** 2.1 (pubspec `2.1.0+6`), telefonda kurulu ve kullanılan derleme **43** (27 Kasım). O günden beri `lib/` /
   `android/` değişmedi; yeni APK yok.
 - **Algoritma 1.0 donmuş** (commit `a1b3b50`, 30 Kasım). Eşik 10 m, basış gecikmesi payı yok, oturtma yok, raporda şans düzeyi.
