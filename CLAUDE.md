@@ -15,7 +15,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     hepsi `veri/test/grafikler/`'de. Ortak dil: sınıf adlarında TP / FP / FN; renkler doğru yeşil #009E73, fazladan
     kırmızı #D55E00, kaçırılan turuncu #E69F00; haritalarda işaret üçgen, Claude yıldız; **grafiklerde Gemini
     düzeltmeleri ve hocadan söz yok** (grafikler teze girecek).
-  - Hoca sayfası (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R, Claude Docs, rev 22) güncel; yalnız kullanıcıya açık.
+  - Hoca sayfası (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R, Claude Docs, rev 23) güncel; yalnız kullanıcıya açık.
   - **Hocanın cevabı geldi (19 Aralık):** grafikler ve mesaj (`veri/test/hocaya_mesaj_taslagi.md`) gönderildi; hoca
     sonuçları kabul etti ("bulgularla tezini yazabilirsin"). İsteği: FP'lerin kaçı sokak başına / sonuna yakın, sayıyı
     sonuç kısmına yorumla yaz (öngörü: giriş-çıkıştaki frenleme dikey ivmeyi etkiler). **Yapıldı (kullanıcı "ilk ikisini
@@ -38,6 +38,14 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     (test %31 / süre %28; çıkışta Claude 15, sürücü 9; girişte 16 / 16). Okuma: çıkıştaki FP'ler frenden çok sokak
     ağzındaki gerçek darbelere + sürücünün dururken basmamasına uyuyor; girişteki birkaçı kalkışa (2'si ilk 1 m'de).
     Kesin değil. Hoca sayfasına konmadı (istenmedi).
+  - **Algoritma mı, sürücü mü? (19 Aralık, kullanıcı "rapora ve sayfaya ekle"):** `uc_fazladan` raporuna bölüm (bölüm
+    başına hareket süresi, Claude / işaret sayısı, payı, dakikadaki sıklığı, TP / FP / FN, binom). Test: süre 155 / 155 /
+    805 sn (%14 / %14 / %72); Claude 16 / 15 / 69 (dakikada 6,2 / 5,8 / 5,1); sürücü 16 / 9 / 73 (6,2 / 3,5 / 5,4); çıkışta
+    Claude beklenen 13,9 → 15 (p 0,77), sürücü 13,6 → 9 (p 0,24). Geliştirme: Claude çıkışta 12 (beklenen 9,3), sürücü iki
+    uçta seyrek. Hoca sayfası rev 23: "Sokak girişi ve çıkışı" bölümüne tablo + paragraflar; "nedeni ayıramıyor" paragrafı
+    "frenin ya da zemin penceresinin sahte sarsıntı ürettiğine dair iz yok; sürücü neden seyrek bastı ayrılamıyor" oldu.
+    Hocaya kısa mesaj: `veri/test/hocaya_mesaj_sokak_uclari.md` (henüz gönderilmedi; geliştirme cümlesini dürüstlük için
+    Claude ekledi, kullanıcı çıkarabilir).
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).

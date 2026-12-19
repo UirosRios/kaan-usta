@@ -151,6 +151,14 @@ def binom_ust(k, n, p):
     return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1))
 
 
+def binom_iki(k, n, p):
+    """İki yönlü kesin binom testi (olasılığı gözlenenden büyük olmayanların toplamı)."""
+    def pk(i):
+        return math.comb(n, i) * p ** i * (1 - p) ** (n - i)
+    p0 = pk(k)
+    return min(1.0, sum(pk(i) for i in range(n + 1) if pk(i) <= p0 * (1 + 1e-9)))
+
+
 def neden_oku():
     tablo = {}
     with open(NEDEN_CSV, encoding="utf-8") as f:
@@ -226,6 +234,43 @@ def main():
                      p_yaz(binom_ust(fu, len(f), pay[v]["uc"]))]
     test_tab.append("| Giriş ya da çıkış: FP ile süre payı (binom, tek yönlü) | " + " | ".join(hucreler) + " |")
 
+    # Sonradan bakılan (19 Aralık): uçta algoritma mı fazla nokta koyuyor, sürücü mü az basıyor?
+    YER_AD = {"giris": "Giriş (ilk 5 sn)", "cikis": "Çıkış (son 5 sn)", "orta": "Orta"}
+
+    def kim_tablosu(v):
+        _, olaylar, pv = veriler[v]
+        toplam_s = pv["toplam_s"]
+        sure = {"giris": pv["giris"] * toplam_s, "cikis": pv["cikis"] * toplam_s}
+        sure["orta"] = toplam_s - sure["giris"] - sure["cikis"]
+        c = {}
+        for o in olaylar:
+            c[(o["grup"], o["yer"])] = c.get((o["grup"], o["yer"]), 0) + 1
+        n_cl = sum(1 for o in olaylar if o["grup"] in ("dogru_claude", "fazladan"))
+        n_is = sum(1 for o in olaylar if o["grup"] in ("dogru_isaret", "kacirilan"))
+        out = ["| Bölüm | Hareket süresi | Claude noktası | Sürücü işareti | TP (Claude / işaret) | FP | FN |",
+               "|---|---|---|---|---|---|---|"]
+        pler = []
+        for y in ("giris", "cikis", "orta"):
+            cl = c.get(("dogru_claude", y), 0) + c.get(("fazladan", y), 0)
+            is_ = c.get(("dogru_isaret", y), 0) + c.get(("kacirilan", y), 0)
+            dk = sure[y] / 60
+            out.append(f"| {YER_AD[y]} | {sayi(sure[y], 0)} sn ({yuzde(sure[y], toplam_s)}) | "
+                       f"{cl} ({yuzde(cl, n_cl)}), dakikada {sayi(cl / dk)} | "
+                       f"{is_} ({yuzde(is_, n_is)}), dakikada {sayi(is_ / dk)} | "
+                       f"{c.get(('dogru_claude', y), 0)} / {c.get(('dogru_isaret', y), 0)} | {c.get(('fazladan', y), 0)} | "
+                       f"{c.get(('kacirilan', y), 0)} |")
+            if y != "orta":
+                pay_y = sure[y] / toplam_s
+                pler.append(f"{YER_AD[y].split(' ')[0].lower()}: Claude {cl} (beklenen {sayi(n_cl * pay_y)}, p = "
+                            f"{p_yaz(binom_iki(cl, n_cl, pay_y))}), sürücü {is_} (beklenen {sayi(n_is * pay_y)}, p = "
+                            f"{p_yaz(binom_iki(is_, n_is, pay_y))})")
+        out.append(f"| Toplam | {sayi(toplam_s, 0)} sn | {n_cl}, dakikada {sayi(n_cl / (toplam_s / 60))} | "
+                   f"{n_is}, dakikada {sayi(n_is / (toplam_s / 60))} | | | |")
+        return "\n".join(out), "; ".join(pler)
+
+    kim_test, kim_test_p = kim_tablosu("test")
+    kim_gel, kim_gel_p = kim_tablosu("gelistirme")
+
     uc_fp = sorted((o for o in grup("test", "fazladan") if o["yer"] != "orta"),
                    key=lambda o: (o["yer"] != "giris", o["kayit_no"], o["t_s"]))
     nokta = ["| Kayıt | Kesit | Yer | Uca (sn) | Uca, yol boyu (m) | Hız (km/h) | Hız değişimi (km/h, ±2 sn) | "
@@ -278,6 +323,31 @@ asıl karşılaştırma FP ile TP Claude noktası arasındadır. Fark iki veri s
 istatistiksel olarak kesin değil. Giriş ve çıkış ayrımı sonradan bakılmış bir alt kırılımdır. Geliştirme verisi
 algoritmanın ayarlandığı veridir (ayar bu ölçüte göre yapılmadı).
 
+## FP uçta neden fazla: algoritma mı, sürücü mü? (sonradan bakıldı)
+
+Fazladan nokta, sürücünün 10 m içinde basmadığı Claude noktasıdır. Bir bölümde FP iki yoldan artabilir: Claude orada
+olağandan çok nokta koyar ya da sürücü orada olağandan az basar. İkisi ayrı ayrı hareket süresiyle karşılaştırıldı:
+her geçişin girişi ve çıkışı 5'er sn olduğu için iki uç eşit süre tutar. Bölüm payı, o bölümdeki noktaların bütün
+noktalara oranı; TP'deki iki sayı, bir çiftin Claude noktası ile basışının bölüm sınırının iki yanına düşebilmesinden.
+
+**Test gecesi**
+
+{kim_test}
+
+Süre payına göre beklenenle karşılaştırma (binom, iki yönlü): {kim_test_p}.
+
+**Geliştirme**
+
+{kim_gel}
+
+Süre payına göre: {kim_gel_p}.
+
+Test gecesinde Claude üç bölümde de süre payına yakın oranda nokta koydu; sürücü ise çıkışta dakikada 3,5 kez bastı,
+girişte ve ortada 5-6 kez. Çıkışta Claude 15, sürücü 9: bu açık 9 FP'ye karşı 3 FN olarak görünüyor. Yani testteki
+çıkış fazlalığı algoritmanın frende fazla sinyal görmesinden çok sürücünün dururken daha seyrek basmasından geliyor.
+Geliştirmede iki taraf birlikte katkı yaptı: Claude çıkışta biraz fazla nokta koydu, sürücü iki uçta da ortadan seyrek
+bastı. Farkların hepsi şansla açıklanabilecek büyüklükte.
+
 ## Uçtaki fazladan noktalar (test, {len(uc_fp)})
 
 {chr(10).join(nokta)}
@@ -297,7 +367,10 @@ algoritmanın ayarlandığı veridir (ayar bu ölçüte göre yapılmadı).
 - Fazladan noktaların azımsanmayacak bir kısmı sokak girişinde ve çıkışında; pay, doğru eşleşen noktalardan ve hareket
   süresinin payından biraz yüksek. Fark en çok çıkışta, yani yavaşlayıp dururken. Hocanın öngörüsü de bu yöndeydi,
   ama test farkı tek başına şansla açıklanabilir.
-- Bu veri nedeni ayıramıyor. Olasılıklar: (1) frenleme ya da hızlanmanın kendisi; (2) sokak ağzındaki gerçek darbeler
+- Algoritma uçlarda olağandan belirgin fazla nokta koymuyor (yukarıdaki "algoritma mı, sürücü mü?" tabloları); testteki
+  çıkış fazlalığı büyük ölçüde sürücünün çıkışta seyrek basmasından geliyor. Fren ile yoldaki nesneyi ayırmak için
+  yapılan iki sınama: `uc_nedeni_20261201-02.md`.
+- Bu veri nedeni tek başına ayıramıyor. Olasılıklar: (1) frenleme ya da hızlanmanın kendisi; (2) sokak ağzındaki gerçek darbeler
   (kaldırım rampası, ızgara, kavşak kenarı) sürücünün işaretlemediği; (3) sürücünün dikkatinin o anda frende olması
   (geç basmaların üçü de uçta); (4) algoritmanın ±5 sn'lik zemin penceresinin çıkışta duruş anını da içine alması,
   zemin düşük kalınca oranın büyümesi (geliştirmede zemini yalnız hareketli örneklerden hesaplamak denendi, uçtaki
