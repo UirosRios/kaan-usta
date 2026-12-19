@@ -63,7 +63,12 @@ MAVI, TURUNCU, CAMGOBEGI = "#257de0", "#f47230", "#00b894"
 KESIT_RENKLERI = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]  # kesit_profil.py ile aynı sıra
 YON_ADI = {"gidis": "gidiş", "donus": "dönüş"}
 METIN, IKINCIL, IZGARA = "#191919", "#666666", "#e6e6e6"
-YESIL_KOYU = "#0b8a6c"  # sade biçimde ortanca çizgisi (çubuğun üst kenarı)
+YESIL_KOYU = "#0b8a6c"  # (eski sade biçimin ortanca çizgisi)
+# Sade biçimde sınıf renkleri, hoca grafikleriyle aynı (kullanıcı 19 Aralık: "renkleri uyumla"): doğru (TP) yeşil,
+# kaçırılan (FN) turuncu, fazladan (FP) kırmızı; Okabe-Ito tonları (analiz/hoca_grafikleri.py)
+SINIF_RENK = {"dogru": "#009E73", "kacirilan": "#E69F00", "fazladan": "#D55E00"}
+YILDIZ = {"dogru": dict(color="#009E73", edgecolor=METIN, linewidth=0.6),
+          "fazladan": dict(color="white", edgecolor="#D55E00", linewidth=1.4)}
 # Sade biçimde 0 noktasının üstündeki yazı: 0 noktasının değeri olayın olduğu saniyeyi özetler
 SIFIR_YAZISI = {"dogru": "Sürücü bu saniyede bastı", "kacirilan": "Sürücü bu saniyede bastı",
                 "fazladan": "Claude noktası bu saniyede"}
@@ -175,8 +180,8 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
         # Sade biçim: her sırada sıfırdan ortancaya saydam yeşil çubuk (kutu ve bıyık yok)
         for s in konum:
             med = statistics.median(sira_degerleri[s])
-            ax.bar(s, med, width=0.6, color=CAMGOBEGI, alpha=0.32, linewidth=0, zorder=1)
-            ax.plot([s - 0.3, s + 0.3], [med, med], color=YESIL_KOYU, linewidth=1.4, zorder=4,
+            ax.bar(s, med, width=0.6, color=SINIF_RENK[sinif], alpha=0.32, linewidth=0, zorder=1)
+            ax.plot([s - 0.3, s + 0.3], [med, med], color=SINIF_RENK[sinif], linewidth=1.4, zorder=4,
                     solid_capstyle="butt")
     elif konum:
         ax.boxplot([sira_degerleri[s] for s in konum], positions=konum, widths=0.42, showfliers=False,
@@ -200,11 +205,10 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
                        clip_on=False)
     for _, _, cl, kes in kayitlar:
         for x, y, eslesik in cl:
-            if sade:  # yalnız dairenin kendi Claude noktası; yeşil çubuklarla karışmasın diye turuncu
+            if sade:  # yalnız dairenin kendi Claude noktası; haritalardaki gibi TP dolu yeşil, FP içi boş kırmızı yıldız
                 if not eslesik:
                     continue
-                ax.scatter([x], [y], marker="*", s=70, color=TURUNCU, edgecolor="#8a3a10", linewidth=0.5, alpha=0.9,
-                           zorder=6)
+                ax.scatter([x], [y], marker="*", s=90, zorder=6, **YILDIZ[sinif])
                 continue
             ax.scatter([x], [y], marker="*", s=80 if renkler else 70, color=renkler[kes] if renkler else CAMGOBEGI,
                        edgecolor=METIN if renkler else "#0b5d4c", linewidth=0.6 if renkler else 0.5, alpha=0.9,
@@ -236,11 +240,12 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
                           label="Claude noktası (kendi tepe ivmesi; renk: kesit)"),
                    Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²")]
     elif sade:
-        ogeler = [Patch(facecolor=CAMGOBEGI, alpha=0.32, edgecolor="none",
+        ogeler = [Patch(facecolor=SINIF_RENK[sinif], alpha=0.32, edgecolor="none",
                         label="O sıradaki GPS noktalarının ortancası (en az 3 nokta olan sıralarda)")]
         if any(e for _, _, cl, _ in kayitlar for *_, e in cl):
-            ogeler.append(Line2D([], [], color=TURUNCU, marker="*", linestyle="none", markersize=9,
-                                 markeredgecolor="#8a3a10", label=("Dairenin merkezindeki Claude noktası" if sinif ==
+            ogeler.append(Line2D([], [], marker="*", linestyle="none", markersize=10,
+                                 color=YILDIZ[sinif]["color"], markeredgecolor=YILDIZ[sinif]["edgecolor"],
+                                 markeredgewidth=YILDIZ[sinif]["linewidth"], label=("Dairenin merkezindeki Claude noktası" if sinif ==
                                  "fazladan" else "İşaretle eşleşen Claude noktası") + " (kendi tepe ivmesi)"))
         ogeler.append(Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), label="Darbe eşiği 30 m/s²"))
     else:

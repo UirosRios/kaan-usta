@@ -24,6 +24,7 @@ Grafikler:
      (`ornek_sec`); ±15 m yerel harita, aynı geçişin GPS izi + dikey_tepe, işaret üçgen, Claude yıldız; TP dolu, FN / FP
      boş; çerçeve dışındaki en yakın karşılık okla.
 Sınıf adlarında kısaltma (kullanıcı, 19 Aralık): Doğru (TP), Fazladan (FP), Kaçırılan (FN); sıra TP, FP, FN.
+Grafiklerin üstünde Gemini'den düzeltilenler (güven skoru, 82 / 72, başka geçişler vb.) yazılmaz (kullanıcı, 19 Aralık).
 
 Kullanım: grafikenv/bin/python analiz/hoca_grafikleri.py [veri/test] [--grafik 1 … 9] [--cikti veri/test/grafikler]
   → hoca_<n>_<ad>.png + hoca_<n>_<ad>.csv
@@ -190,9 +191,8 @@ def grafik_1(I, C, cikti):
 
     fig.suptitle("Grafik 1 · Konum sapması: sürücü işareti ile Claude noktası arası uzaklık", fontsize=12.5,
                  color=METIN, weight="bold", x=0.06, ha="left", y=0.97)
-    fig.text(0.06, 0.03, ALT_YAZI + "\nGemini'nin grafiğindeki 82 / 72 sayıları başka geçişlerin noktalarını da "
-             "karşılık saydığı ve bire bir eşlemediği içindi; burada doğru 63."
-             + (f" B'de {alt} çift 0,1 m'den yakın, '≤ 0,1' çizgisinde gösterildi." if alt else ""), fontsize=7.8, color=IKINCIL)
+    fig.text(0.06, 0.03, ALT_YAZI + (f"\nB'de {alt} çift 0,1 m'den yakın, '≤ 0,1' çizgisinde gösterildi." if alt
+                                     else ""), fontsize=7.8, color=IKINCIL)
     yol = os.path.join(cikti, "hoca_1_konum_sapmasi.png")
     fig.savefig(yol, dpi=200)
     plt.close(fig)
@@ -397,7 +397,7 @@ def grafik_3(olay, cikti):
     fig, eks = plt.subplots(1, 3, figsize=(14, 5.6), gridspec_kw=dict(wspace=0.32))
     fig.subplots_adjust(left=0.06, right=0.98, top=0.70, bottom=0.2)
     bilgi = [("tepe", "A) Darbenin tepe ivmesi", "Tepe ivme (m/s²)", "m/s²", None, 1),
-             ("oran", "B) Tepe / zemin (güven skoru yerine)", "Tepe / zemin (zemin: ±5 sn ortanca)", "", None, 1),
+             ("oran", "B) Tepe / zemin", "Tepe / zemin (zemin: ±5 sn ortanca)", "", None, 1),
              ("hiz", "C) Hız", "Hız (km/h)", "km/h", None, 1)]
     for ax, (o, baslik, ylab, birim, sinir, b) in zip(eks, bilgi):
         kutu_grafigi(ax, deger[o], birim, taramali=("kacirilan",) if o != "hiz" else (), sinir=sinir, b=b)
@@ -422,7 +422,7 @@ def grafik_3(olay, cikti):
     fig.text(0.06, 0.905, "TP ve FP'de değerler Claude noktasının darbesi; FN'de (Claude noktası yok) sürücünün "
              "basışından 2 sn önce ile 0,5 sn sonra arasındaki en büyük sarsıntı ('hissedilen darbe').\nFN'nin "
              "çoğu tanım gereği eşiğin altında kalır (algoritma o yüzden kaçırdı), bu yüzden TP / FP ile "
-             "karşılaştırılmaz. Güven skoru gösterilmedi: tepe ve tepe / zeminin bir işlevi, ayrı bilgi taşımaz.",
+             "karşılaştırılmaz.",
              fontsize=8.5, color=IKINCIL, va="top")
     fig.text(0.06, 0.02, ALT_YAZI + "\nKeşif (ön kayıtta yok): p, ortanca farkının iki yönlü permütasyonu "
              f"({PERM_TEKRAR} tekrar, tohum 1); çoklu karşılaştırma düzeltmesi yok; olaylar geçişlerde kümeli, "
@@ -491,7 +491,7 @@ def grafik_4(olay, cikti):
     b.set_xlabel("Tepe ivme (m/s²)", fontsize=9, color=METIN)
     b.set_ylabel("Tepe / zemin", fontsize=9, color=METIN)
     eksen_sade(b, izgara="both")
-    b.set_title("B) Algoritmanın karar alanı (güven skoru yerine)", fontsize=10.5, color=METIN, loc="left", pad=30)
+    b.set_title("B) Algoritmanın karar alanı", fontsize=10.5, color=METIN, loc="left", pad=30)
     b.text(0, 1.02, "TP ve FP'nin hepsi gri bölgede: tanım gereği (algoritma ancak orada nokta koyar). Bilgi, "
                     "sınıra uzaklıkta\nve FN'lerin hangi koşulda takıldığında.", transform=b.transAxes, fontsize=8,
            color=IKINCIL, va="bottom")
@@ -580,8 +580,7 @@ def grafik_5(I, C, s, cikti):
     fig.text(0.07, 0.905, f"Her bantta sol çubuk Claude noktaları (100), sağ çubuk (taralı) sürücü işaretleri (98). "
              f"10 m içinde {ic_c} Claude noktası ve {ic_i} işaret var, ama TP 63:\nbir işarete iki Claude noktası "
              "yakın olabilir, eşleştirme bire bir olduğu için yalnız biri TP sayılır. Bu yüzden 10 m içindeki "
-             "kırmızı / turuncu parçalar 'yakın ama eşi başka noktaya gitmiş' noktalardır.\nBu grafik TP sayısı "
-             "vermez; Gemini'nin 82 / 72'si bu sayımdandı (üstelik başka geçişlerin noktalarıyla).", fontsize=8.5,
+             "kırmızı / turuncu parçalar 'yakın ama eşi başka noktaya gitmiş' noktalardır.", fontsize=8.5,
              color=IKINCIL, va="top")
     fig.text(0.07, 0.02, ALT_YAZI + " · keşif", fontsize=7.6, color=IKINCIL)
     yol = os.path.join(cikti, "hoca_5_en_yakin_karsilik.png")
@@ -655,8 +654,7 @@ def grafik_6(olay, gps, cikti):
     fig.suptitle("Grafik 6 · 10 m dairedeki ham GPS noktaları, sınıflara göre", fontsize=12.5, color=METIN,
                  weight="bold", x=0.07, ha="left", y=0.97)
     fig.text(0.07, 0.905, "Daire TP ve FN'de sürücü işaretinin, FP'de Claude noktasının çevresinde; yalnız aynı "
-             "geçişin GPS noktaları (kabul edilen 10 m daire grafikleriyle aynı kural).\nDairedeki nokta sayısı "
-             "gösterilmedi: GPS saniyede bir nokta verdiği için hızın yansıması (Grafik 3C).", fontsize=8.5,
+             "geçişin GPS noktaları (10 m daire grafikleriyle aynı kural).", fontsize=8.5,
              color=IKINCIL, va="top")
     fig.text(0.07, 0.02, ALT_YAZI + "\nKeşif: p, ortanca farkının iki yönlü permütasyonu (10000 tekrar, tohum 1); "
              "çoklu karşılaştırma düzeltmesi yok; olaylar bağımsız değil." + (f" Dairesinde GPS noktası olmayan "
@@ -874,8 +872,7 @@ def yakin_planlar(sinif, secim, gps, I, C, s, no, cikti, olay):
                     "sınıfından (A: 37 FP'nin 3'ü;\ntepeye göre ortanca). 10 m eşiği sonuçlar görülmeden seçildi, "
                     "değişmez.",
     }[sinif]
-    lej.text(0, 0.12, kural + "\nÖrnekler kuralla seçildi; temsilî örneklem değil, keşif.\nBaşka geçişlerin noktaları "
-             "gösterilmedi (karşılık sayılmaz).", transform=lej.transAxes, fontsize=8, color=IKINCIL, va="top")
+    lej.text(0, 0.12, kural + "\nÖrnekler kuralla seçildi; temsilî örneklem değil, keşif.", transform=lej.transAxes, fontsize=8, color=IKINCIL, va="top")
     toplam = sum(x["sinif"] == sinif for x in olay)
     baslik = {"dogru": f"Grafik 7 · Doğru (TP) örnekleri: {toplam} TP'den 5 yakın plan",
               "kacirilan": f"Grafik 9 · Kaçırılan (FN) örnekleri: {toplam} FN'den 5 yakın plan",

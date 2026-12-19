@@ -8,7 +8,7 @@ Kullanıcının elle (Paint) çizdiği yol kesitlerinin temiz hâli. Ölçüm de
     ulaşmaz (algoritmanın ikinci koşulu), algoritma bulmaz; sürücü hisseder ve basar,
   - fazladan, dar, keskin çatlak / ek yeri: biraz sarsıntılı zeminde ani ama küçük tepe eşiği az aşar, algoritma nokta
     koyar; vücut etkilenmediği için sürücü fark etmez, basmaz.
-Renkler karşılaştırma grafiğiyle aynı (kaçırılan turuncu, fazladan yeşil). Veriyle sınama dipnotta (keşif):
+Renkler hoca grafikleriyle aynı (kaçırılan turuncu, fazladan kırmızı; 19 Aralık). Veriyle sınama dipnotta (keşif):
 veri/test/neden_kacirilan_fazladan_20261201-02.md ve yavas_hareket_20261201-02.md.
 
 Kullanım: python3 analiz/sema_kacirilan_fazladan.py [çıktı.png]  (varsayılan veri/test/grafikler/sema_kacirilan_fazladan.png)
@@ -19,7 +19,8 @@ import math
 import os
 import sys
 
-TURUNCU, CAMGOBEGI, MAVI = "#f47230", "#00b894", "#257de0"
+# Sınıf renkleri hoca grafikleriyle aynı (19 Aralık): kaçırılan (FN) turuncu, fazladan (FP) kırmızı
+TURUNCU, KIRMIZI, MAVI = "#E69F00", "#D55E00", "#257de0"
 METIN, IKINCIL, IZGARA, ZEMIN = "#191919", "#666666", "#e6e6e6", "#d9d9d9"
 ESIK = 30.0
 
@@ -90,7 +91,7 @@ def ciz(yol):
          tasli_ivme, "Vücut sürekli sarsılır,\nçukurda biraz daha",
          "Tepe eşiği aşar ama zemin de sarsıntılı:\nçevresinden belirgin ayrılmaz", None,
          ("Sürücü", "hisseder, basar", True), ("Algoritma", "tepe çevresinden ayrılmıyor, bulmaz", False)),
-        ("Fazladan (FP)", "Dar, keskin çatlak / ek yeri", CAMGOBEGI, dar_cukur, lambda x: 0.0,
+        ("Fazladan (FP)", "Dar, keskin çatlak / ek yeri", KIRMIZI, dar_cukur, lambda x: 0.0,
          lambda x: 2.2 * taban(x) + 1.2 * math.sin(31.0 * x + 0.4) + 35.0 * math.exp(-((x - 5.0) / 0.07) ** 2),
          "Vücut etkilenmez", "Ani ama küçük tepe:\neşiği az aşar", "zemin biraz sarsıntılı",
          ("Sürücü", "fark etmez, basmaz", False), ("Algoritma", "ani tepeyi görür, nokta koyar", True)),
