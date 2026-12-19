@@ -44,8 +44,9 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     Claude beklenen 13,9 → 15 (p 0,77), sürücü 13,6 → 9 (p 0,24). Geliştirme: Claude çıkışta 12 (beklenen 9,3), sürücü iki
     uçta seyrek. Hoca sayfası rev 23: "Sokak girişi ve çıkışı" bölümüne tablo + paragraflar; "nedeni ayıramıyor" paragrafı
     "frenin ya da zemin penceresinin sahte sarsıntı ürettiğine dair iz yok; sürücü neden seyrek bastı ayrılamıyor" oldu.
-    Hocaya kısa mesaj: `veri/test/hocaya_mesaj_sokak_uclari.md` (henüz gönderilmedi; geliştirme cümlesini dürüstlük için
-    Claude ekledi, kullanıcı çıkarabilir).
+    Hocaya kısa mesaj `veri/test/hocaya_mesaj_sokak_uclari.md` **gönderildi (19 Aralık), son paragraf olmadan**: geliştirme
+    verisindeki fark, "istatistiksel olarak anlamlı değil" çekincesi ve "tezde yön gösteren bulgu" planı hocaya gitmedi.
+    Tezde bu çekince yazılmalı (sürücü çıkışta 9, beklenen 13,6, p 0,24; Claude 15 / 13,9, p 0,77).
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
