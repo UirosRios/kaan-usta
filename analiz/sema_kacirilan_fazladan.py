@@ -1,13 +1,15 @@
 """Şematik çizim: neden kaçırılan, neden fazladan (sürücünün açıklaması, 18 Aralık 2026).
 
-Kullanıcının elle (Paint) çizdiği iki yol kesitinin temiz hâli. Ölçüm değil, şema:
-  - kaçırılan: geniş, yumuşak çökük; sürücünün bütün vücudu aşağı iner, sürücü hisseder ve basar; sarsıntı eşiği
-    aşabilir ama yavaş yükselir, tepe çevresinden belirgin ayrılmaz, algoritma bulmaz,
-  - fazladan: dar, keskin çatlak / ek yeri; biraz sarsıntılı zeminde ani ama küçük tepe eşiği az aşar, algoritma nokta
+Kullanıcının elle (Paint) çizdiği yol kesitlerinin temiz hâli. Ölçüm değil, şema. 19 Aralık'tan beri üç satır
+(kullanıcı kaçırılanı ikiye ayırdı):
+  - kaçırılan 1, geniş, yumuşak çökük: sürücünün bütün vücudu aşağı iner, sürücü hisseder ve basar; yavaş değişim küçük
+    ivme üretir, tepe 30 m/s²'nin altında kalır, algoritma bulmaz,
+  - kaçırılan 2, sarsıntılı yolda küçük çukur: tepe 30'u aşar ama zemin de sarsıntılı olduğu için çevresinin 7,5 katına
+    ulaşmaz (algoritmanın ikinci koşulu), algoritma bulmaz; sürücü hisseder ve basar,
+  - fazladan, dar, keskin çatlak / ek yeri: biraz sarsıntılı zeminde ani ama küçük tepe eşiği az aşar, algoritma nokta
     koyar; vücut etkilenmediği için sürücü fark etmez, basmaz.
-  Kullanıcının düzeltmesi (18 Aralık): kaçırılanda eşik aşılabilir, fark değişimin yavaşlığında; fazladanda değişim
-  dramatik değil, zemin titreşimi biraz yüksek.
-Renkler karşılaştırma grafiğiyle aynı (kaçırılan turuncu, fazladan yeşil). Bu açıklama veriyle sınanmadı.
+Renkler karşılaştırma grafiğiyle aynı (kaçırılan turuncu, fazladan yeşil). Veriyle sınama dipnotta (keşif):
+veri/test/neden_kacirilan_fazladan_20261201-02.md ve yavas_hareket_20261201-02.md.
 
 Kullanım: python3 analiz/sema_kacirilan_fazladan.py [çıktı.png]  (varsayılan veri/test/grafikler/sema_kacirilan_fazladan.png)
 Gerekir: matplotlib.
@@ -38,6 +40,27 @@ def dar_cukur(x, merkez=5.0, yari=0.07, derin=0.32, kenar=0.02):
     return 0.0
 
 
+def tasli_yol(x, aralik=0.35, derin=0.035):
+    """Sarsıntılı (taşlı) yol: taşların arasında küçük çukurlar."""
+    return -derin * (1 - abs(math.sin(math.pi * x / aralik)))
+
+
+def kucuk_cukur(x):
+    """Taşlı yolda küçük çukur: dar, dik kenarlı, sığ."""
+    return tasli_yol(x) + dar_cukur(x, yari=0.18, derin=0.15, kenar=0.06)
+
+
+def tasli_ivme(x):
+    """Taşlı yolun sarsıntısı (şema): yüksek taban titreşimi ve her taşta 12-20 m/s²'lik darbe (hepsi eşiğin
+    altında); çukurun tepesi eşiği aşar ama çevresinden fazla ayrılmaz."""
+    v = 6.0 + 1.5 * math.sin(7.3 * x) + 1.0 * math.sin(17.1 * x + 1.0) + 0.8 * math.sin(31.0 * x)
+    for k in range(29):
+        xk = 0.175 + 0.35 * k
+        if abs(xk - 5.0) > 0.2:
+            v += (16.0 + 4.0 * math.sin(2.3 * k)) * math.exp(-((x - xk) / 0.03) ** 2)
+    return v + 34.0 * math.exp(-((x - 5.0) / 0.04) ** 2)
+
+
 def taban(x):
     """Sabit, küçük taban titreşimi (şema; rastgele değil)."""
     return 2.2 + 0.9 * math.sin(7.3 * x) + 0.6 * math.sin(17.1 * x + 1.0)
@@ -50,22 +73,29 @@ def ciz(yol):
     from matplotlib.patches import Ellipse, FancyArrowPatch
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
-    fig = plt.figure(figsize=(8.0, 6.4), dpi=300)
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], left=0.05, right=0.97, top=0.82, bottom=0.17,
-                          hspace=0.72, wspace=0.12)
+    fig = plt.figure(figsize=(8.0, 9.4), dpi=300)
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.25, 1], left=0.05, right=0.97, top=0.865, bottom=0.135,
+                          hspace=0.78, wspace=0.12)
     cizer = fig.canvas.get_renderer()
-    xs = [i / 400 * 10 for i in range(401)]
+    xs = [i / 2000 * 10 for i in range(2001)]
+    # (ad, tür, renk, yol, gövdenin yolu izlemesi, sarsıntı, gövde yazısı, sarsıntı yazısı, zemin yazısı, sürücü,
+    #  algoritma)
     satirlar = [
-        ("Kaçırılan", "Geniş, yumuşak çökük", TURUNCU, genis_cukur, True,
-         lambda x: taban(x) + 34.0 * math.exp(-((x - 5.0) / 1.45) ** 2) * (1 + 0.06 * math.sin(23.0 * x)),
-         "Vücut da aşağı iner", "Eşik aşılabilir ama değişim yavaş:\ntepe çevresinden belirgin ayrılmaz", None,
-         ("Sürücü", "hisseder, basar", True), ("Algoritma", "değişim yavaş, bulmaz", False)),
-        ("Fazladan", "Dar, keskin çatlak / ek yeri", CAMGOBEGI, dar_cukur, False,
+        ("Kaçırılan", "Geniş, yumuşak çökük", TURUNCU, genis_cukur, lambda x: 0.85 * genis_cukur(x),
+         lambda x: taban(x) + 9.0 * math.exp(-((x - 5.0) / 1.0) ** 2) * (1 + 0.06 * math.sin(23.0 * x)),
+         "Vücut da aşağı iner", "Yavaş değişim küçük ivme üretir:\ntepe eşiğin altında kalır", None,
+         ("Sürücü", "hisseder, basar", True), ("Algoritma", "tepe 30'un altında, bulmaz", False)),
+        ("Kaçırılan", "Sarsıntılı yolda küçük çukur", TURUNCU, kucuk_cukur,
+         lambda x: 0.022 * math.sin(2 * math.pi * x / 0.35) + 0.5 * dar_cukur(x, yari=0.18, derin=0.15, kenar=0.06),
+         tasli_ivme, "Vücut sürekli sarsılır,\nçukurda biraz daha",
+         "Tepe eşiği aşar ama zemin de sarsıntılı:\nçevresinden belirgin ayrılmaz", None,
+         ("Sürücü", "hisseder, basar", True), ("Algoritma", "tepe çevresinden ayrılmıyor, bulmaz", False)),
+        ("Fazladan", "Dar, keskin çatlak / ek yeri", CAMGOBEGI, dar_cukur, lambda x: 0.0,
          lambda x: 2.2 * taban(x) + 1.2 * math.sin(31.0 * x + 0.4) + 35.0 * math.exp(-((x - 5.0) / 0.07) ** 2),
          "Vücut etkilenmez", "Ani ama küçük tepe:\neşiği az aşar", "zemin biraz sarsıntılı",
          ("Sürücü", "fark etmez, basmaz", False), ("Algoritma", "ani tepeyi görür, nokta koyar", True)),
     ]
-    for r, (ad, tur, renk, cukur, govde_iner, ivme, govde_yazi, ivme_yazi, zemin_yazi, surucu,
+    for r, (ad, tur, renk, cukur, govde, ivme, govde_yazi, ivme_yazi, zemin_yazi, surucu,
             algoritma) in enumerate(satirlar):
         # Sol: yol, yandan görünüş (dikey ölçek abartılı)
         ax = fig.add_subplot(gs[r, 0])
@@ -81,17 +111,17 @@ def ciz(yol):
         ax.add_patch(FancyArrowPatch((2.05, 0.2), (2.95, 0.2), arrowstyle="-|>", mutation_scale=10, color=IKINCIL,
                                      linewidth=1.0, zorder=4))
         ax.text(2.5, 0.3, "gidiş", ha="center", va="bottom", fontsize=7, color=IKINCIL)
-        # Sürücünün vücudu (kesikli): geniş çöküğü izler, dar çatlakta düz kalır
-        gy = [1.05 + (0.85 * cukur(x) if govde_iner else 0.0) for x in xs]
+        # Sürücünün vücudu (kesikli): geniş çöküğü izler, taşlı yolda sarsılır, dar çatlakta düz kalır
+        gy = [1.05 + govde(x) for x in xs]
         ax.plot(xs, gy, color=MAVI, linewidth=1.6, linestyle=(0, (4, 2.5)), zorder=3)
         ax.text(9.95, 1.12, "Sürücünün vücudu", ha="right", va="bottom", fontsize=7, color=MAVI)
-        ax.annotate(govde_yazi, xy=(5.0, gy[200]), xytext=(6.9, 0.62 if govde_iner else 0.62), fontsize=7.5,
+        ax.annotate(govde_yazi, xy=(5.0, gy[len(xs) // 2]), xytext=(6.9, 0.6), fontsize=7.5,
                     color=METIN, ha="left", va="center",
                     arrowprops=dict(arrowstyle="-", color=IKINCIL, linewidth=0.7, shrinkA=2, shrinkB=2))
         ax.set_xlim(0, 10)
         ax.set_ylim(-0.75, 1.45)
         ax.axis("off")
-        ust = ax.get_position().y1 + 0.03
+        ust = ax.get_position().y1 + 0.022
         baslik = fig.text(0.05, ust, ad, fontsize=12, weight="bold", color=renk, ha="left", va="baseline")
         sag = fig.transFigure.inverted().transform(baslik.get_window_extent(cizer))[1][0]
         fig.text(sag + 0.012, ust, tur, fontsize=9, color=METIN, ha="left", va="baseline")
@@ -119,7 +149,7 @@ def ciz(yol):
         bx.set_xlabel("zaman", fontsize=7.5, color=IKINCIL, labelpad=2)
         bx.set_ylabel("sarsıntı", fontsize=7.5, color=IKINCIL, labelpad=2)
         # Alt satır: kim ne yapar
-        y = ax.get_position().y0 - 0.05
+        y = ax.get_position().y0 - 0.034
         x0 = 0.07
         for kim, ne, var in (surucu, algoritma):
             isaret, irenk = ("✓", "#1a7f37") if var else ("✗", "#b42318")
@@ -128,13 +158,15 @@ def ciz(yol):
             fig.text(x0 + 0.028 + (0.072 if kim == "Sürücü" else 0.098), y, ne, fontsize=8.5, color=METIN, ha="left",
                      va="center")
             x0 += 0.44
-    fig.text(0.05, 0.955, "Neden kaçırılan, neden fazladan? Sürücünün açıklaması", fontsize=12.5, weight="bold",
+    fig.text(0.05, 0.968, "Neden kaçırılan, neden fazladan? Sürücünün açıklaması", fontsize=12.5, weight="bold",
              color=METIN, ha="left")
-    fig.text(0.05, 0.922, "Şematik çizim, ölçüm değil · test gecesi 1-2 Aralık 2026 sonrası, 18 Aralık", fontsize=8,
-             color=IKINCIL, ha="left")
-    fig.text(0.05, 0.018, "Sürücü bütün vücudunun aşağı indiğini hissedince basar; algoritma yalnız ani (keskin) "
-             "değişimi, yani 30 m/s²'yi aşan ve çevresinden belirgin\nayrılan tepeyi sayar. Bu açıklama veriyle henüz "
-             "sınanmadı.", fontsize=6.8, color=IKINCIL, ha="left", linespacing=1.35)
+    fig.text(0.05, 0.945, "Şematik çizim, ölçüm değil · test gecesi 1-2 Aralık 2026", fontsize=8, color=IKINCIL,
+             ha="left")
+    fig.text(0.05, 0.012, "Algoritma bir darbeyi ancak tepe 30 m/s²'yi aşarsa ve çevresindeki ±5 sn'lik sarsıntının 7,5 "
+             "katı olursa (ani değişim) sayar. Veriyle sınama (keşif): kaçırılan\n35 işaretin 19'unda tepe 30'u aştı ama "
+             "çevresinden yeterince ayrılmadı (2. satır), 7'sinde 30'un altında kaldı. Geniş, yumuşak çöküğün yavaş "
+             "hareketi\nbu telefon verisiyle sıradan sarsıntıdan ayırt edilemedi (1. satır sınanamadı). Fazladanlar, doğru "
+             "eşleşenlerden daha küçük darbeler.", fontsize=6.8, color=IKINCIL, ha="left", linespacing=1.35)
     fig.savefig(yol, dpi=300, facecolor="white")
     plt.close(fig)
 
