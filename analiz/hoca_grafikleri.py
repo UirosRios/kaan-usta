@@ -672,7 +672,7 @@ def grafik_6(olay, gps, cikti):
 # ------------------------------------------------------------------------------------------------ grafik 7-9
 
 BES_KESIT = ["K17", "K21", "K24", "K28", "K29"]
-CERCEVE_M = 15.0
+CERCEVE_M = 12.0  # 10 m daireye yakınlaştırılmış (kullanıcı, 19 Aralık)
 NEDEN_SIRASI = ["A", "B", "C1", "C2", "C3"]
 
 
@@ -764,7 +764,13 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
         u = math.hypot(dx, dy) or 1.0
         nx, ny = dy / u, -dx / u  # izin sağı
         v = p["dikey_tepe"]
-        ax.text(x + 2.2 * nx, y + 2.2 * ny, f"{v:.0f} m/s²", fontsize=7.6, ha="center", va="center",
+        # yazı çerçeveden taşacaksa izin öbür yanına yazılır (yazı ~3 m geniş)
+        lx, ly = x + 2.2 * nx, y + 2.2 * ny
+        if abs(lx) > L - 1.6 or abs(ly) > L - 0.6:
+            lx, ly = x - 2.2 * nx, y - 2.2 * ny
+        if abs(lx) > L - 1.6 or abs(ly) > L - 0.6:
+            continue
+        ax.text(lx, ly, f"{v:.0f} m/s²", fontsize=7.6, ha="center", va="center",
                 color=METIN if v >= 30 else IKINCIL, weight="bold" if v >= 30 else "normal", zorder=4, clip_on=True)
     # aynı geçişin işaretleri ve Claude noktaları
     for c, cb in enumerate(C):
@@ -798,29 +804,29 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
             if I[i] is o["isaret"]:
                 ax.text((x1 + x2) / 2 + 0.8, (y1 + y2) / 2 + 0.8, f"{sayi(d, 2)} m", fontsize=7.5, color=METIN,
                         zorder=7, bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
-    # çerçeve dışındaki en yakın karşılık
+    # çerçeve dışındaki en yakın karşılık: kenarda kısa ok, uzaklık alt başlıkta (yazı haritayı örtmesin)
+    disarida = ""
     if o["sinif"] != "dogru":
         diger = C if o["sinif"] == "kacirilan" else I
         aday = [(mesafe_m(m["enlem"], m["boylam"], q["enlem"], q["boylam"]), q) for q in diger if q["kayit_no"] == k]
         ne = "Claude noktası" if o["sinif"] == "kacirilan" else "işaret"
         if not aday:
-            ax.text(0, -L + 1, f"bu geçişte hiç {ne} yok", ha="center", fontsize=7.5, color=METIN, zorder=8)
+            disarida = f"bu geçişte hiç {ne} yok"
         else:
             d, q = min(aday, key=lambda t: t[0])
             x, y = yerel(m, q)
             if max(abs(x), abs(y)) > L:
                 u = math.hypot(x, y)
                 ux, uy = x / u, y / u
-                sc = (L - 1.2) / max(abs(ux), abs(uy))
-                ax.annotate("", xy=(ux * sc, uy * sc), xytext=(ux * (sc - 3.5), uy * (sc - 3.5)),
-                            arrowprops=dict(arrowstyle="-|>", color=METIN, linewidth=1.2), zorder=8)
-                ax.text(ux * (sc - 4.2), uy * (sc - 4.2), f"en yakın {ne}\n{sayi(d, 0)} m", fontsize=8.2, color=METIN,
-                        ha="center", va="center", zorder=8, bbox=dict(facecolor="white", edgecolor="none", pad=0.8))
+                sc = (L - 0.3) / max(abs(ux), abs(uy))
+                ax.annotate("", xy=(ux * sc, uy * sc), xytext=(ux * (sc - 2.4), uy * (sc - 2.4)),
+                            arrowprops=dict(arrowstyle="-|>", color=METIN, linewidth=1.6, mutation_scale=14), zorder=8)
+                disarida = f"en yakın {ne} {sayi(d, 0)} m ötede (kenardaki ok yönünde)"
     ax.set_xlim(-L, L)
     ax.set_ylim(-L, L)
     ax.set_aspect("equal")
-    ax.set_xticks(range(-15, 16, 5), [f"{v:+d}".replace("-", "−").replace("+0", "0") for v in range(-15, 16, 5)])
-    ax.set_yticks(range(-15, 16, 5), [f"{v:+d}".replace("-", "−").replace("+0", "0") for v in range(-15, 16, 5)])
+    ax.set_xticks(range(-10, 11, 5), [f"{v:+d}".replace("-", "−").replace("+0", "0") for v in range(-10, 11, 5)])
+    ax.set_yticks(range(-10, 11, 5), [f"{v:+d}".replace("-", "−").replace("+0", "0") for v in range(-10, 11, 5)])
     ax.set_xlabel("Doğu (+) / batı (−) yönünde uzaklık (m)", fontsize=8.5, color=METIN)
     ax.set_ylabel("Kuzey (+) / güney (−) yönünde uzaklık (m)", fontsize=8.5, color=METIN)
     eksen_sade(ax, izgara="both")
@@ -841,13 +847,15 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
     else:
         satir2 = (NEDEN_KISA[o["sinif"]][n["sinif"]] + f"\nhız {sayi(n['hiz'], 0)} km/h · tepe {sayi(n['tepe'], 0)}"
                   f" m/s² · tepe / zemin {sayi(n['oran'], 1)}")
-    ax.set_title(satir1, fontsize=10.5, color=METIN, loc="left", pad=40)
+    if disarida:
+        satir2 += "\n" + disarida
+    ax.set_title(satir1, fontsize=10.5, color=METIN, loc="left", pad=52)
     ax.text(0, 1.015, satir2, transform=ax.transAxes, fontsize=8.6, color=IKINCIL, va="bottom")
 
 
 def yakin_planlar(sinif, secim, gps, I, C, s, no, cikti, olay):
-    fig, eks = plt.subplots(3, 2, figsize=(12.5, 20))
-    fig.subplots_adjust(left=0.08, right=0.97, top=0.895, bottom=0.05, wspace=0.25, hspace=0.38)
+    fig, eks = plt.subplots(2, 3, figsize=(19, 13))  # yatay sayfa (kullanıcı, 19 Aralık)
+    fig.subplots_adjust(left=0.05, right=0.985, top=0.84, bottom=0.07, wspace=0.22, hspace=0.42)
     for ax, o, harf in zip(eks.flat, secim, "ABCDE"):
         yakin_plan(ax, o, harf, gps, I, C, s)
     lej = eks.flat[5]
@@ -876,17 +884,17 @@ def yakin_planlar(sinif, secim, gps, I, C, s, no, cikti, olay):
                     "sınıfından (A: 37 FP'nin 3'ü;\ntepeye göre ortanca). 10 m eşiği sonuçlar görülmeden seçildi, "
                     "değişmez.",
     }[sinif]
-    lej.text(0, 0.16, kural + "\nÖrnekler kuralla seçildi; temsilî örneklem değil, keşif.", transform=lej.transAxes,
+    lej.text(0, 0.2, kural + "\nÖrnekler kuralla seçildi; temsilî örneklem değil, keşif.", transform=lej.transAxes,
              fontsize=9, color=IKINCIL, va="top")
     toplam = sum(x["sinif"] == sinif for x in olay)
     baslik = {"dogru": f"Grafik 7 · Doğru (TP) örnekleri: {toplam} TP'den 5 yakın plan",
               "kacirilan": f"Grafik 9 · Kaçırılan (FN) örnekleri: {toplam} FN'den 5 yakın plan",
               "fazladan": f"Grafik 8 · Fazladan (FP) örnekleri: {toplam} FP'den 5 yakın plan"}[sinif]
-    fig.suptitle(baslik, fontsize=14, color=METIN, weight="bold", x=0.08, ha="left", y=0.985)
-    fig.text(0.08, 0.968, "Kesitler K17, K21, K24, K28, K29 (sonuçlara bakmadan kuralla seçildi), yalnız gidiş geçişleri. "
-             "Her harita olayın çevresindeki ±15 m'yi gösterir;\nkuzey yukarıda, 0 noktası 10 m dairenin merkezi.",
-             fontsize=9.5, color=IKINCIL, va="top")
-    fig.text(0.08, 0.006, ALT_YAZI, fontsize=8, color=IKINCIL)
+    fig.suptitle(baslik, fontsize=15, color=METIN, weight="bold", x=0.05, ha="left", y=0.975)
+    fig.text(0.05, 0.945, "Kesitler K17, K21, K24, K28, K29 (sonuçlara bakmadan kuralla seçildi), yalnız gidiş geçişleri. "
+             f"Her harita olayın çevresindeki ±{CERCEVE_M:.0f} m'yi gösterir; kuzey yukarıda, 0 noktası 10 m dairenin "
+             "merkezi.", fontsize=10, color=IKINCIL, va="top")
+    fig.text(0.05, 0.012, ALT_YAZI, fontsize=8.5, color=IKINCIL)
     ad = {"dogru": "7_yakin_plan_tp", "fazladan": "8_yakin_plan_fp", "kacirilan": "9_yakin_plan_fn"}[sinif]
     yol = os.path.join(cikti, f"hoca_{ad}.png")
     fig.savefig(yol, dpi=200)
