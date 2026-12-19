@@ -209,6 +209,11 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Sonra (kullanıcı): sayfalar yine **yatay** (2 × 3, 19 × 13 in) ve haritalar daireye yakınlaştırıldı (±12 m); çerçeve
   dışındaki en yakın karşılık kenarda kısa ok + uzaklığı alt başlıkta; çerçeveden taşacak sarsıntı yazısı izin öbür
   yanına yazılır.
+  **Hocaya sayfa güncellendi (19 Aralık, rev 20, kullanıcı "grafikleri hoca sayfasına ekle"):** yeni bölüm "Sınıflara göre
+  ayrıntılı grafikler" (dokuz grafik, her biri kısa açıklamayla; "Yavaş inip çıkma"dan sonra, "Sınırlar"dan önce); dört
+  eski görüntü yeni renkli / TP-FN-FP'li hâlleriyle değiştirildi; "Grafikler nasıl okunur"da çubuk ve yıldız maddeleri
+  yeni renklere göre; Dosyalar'a `hoca_grafikleri.py`. Kullanıcı hocaya önce yalnız kabul edilen 4 grafiği (3 sade + şema)
+  onay için gönderecek; sade dille örnek açıklama metinleri sohbette verildi.
 - **18 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır, yalnız kullanıcıya
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.
