@@ -27,6 +27,17 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     beklerken hız < 3, algoritma nokta koymaz → hep 0); doğrusu C1 10 / C2 17. Grafik 8 A paneli (K21, girişte) yeniden
     çizildi; hoca sayfasına "Sokak girişi ve çıkışı" alt bölümü (Yavaş inip çıkma'dan sonra), fazladan tablosunda "(10'u
     sokak girişinde ya da çıkışında)", yeni Grafik 8, Dosyalar'a rapor + betik. Commit `9d9e0b5`.
+  - **Fren mi, yoldaki nesne mi? (19 Aralık, kullanıcı "önce 1 ve 2"):** kurallar sonuçlardan önce ayrı commit'le
+    (`b66d2d6`, `veri/test/uc_nedeni_kurallar.md`; yöntem yalnız TP'lerle ayarlandı), sonra `analiz/uc_nedeni.py` →
+    `veri/test/uc_nedeni_20261201-02.md` + `.csv`. Sınama 1 (ters geçişte aynı yer / aynı evre, ≥ 30 m/s², 10 m):
+    olumlu denetim zayıf (uçtaki 15 TP: 4 yer, 3 evre) → zayıf kanıt; test çıkış FP 8: 0 evre (2 yer, 5 ikisi, 1 hiçbiri),
+    giriş FP 5: 3 evre; ters geçişte aynı yerde sürücü işareti çıkış FP'lerin 6 / 8'inde (öbür uçta 1 / 8; kısmen evre
+    etkisi). Sınama 2 (ön-arka tekerlek çift vuruşu: ana tepeden 0,70-1,05 m önce ≥ %40 tepe, denetim 1,40-1,75 m):
+    TP test 75 / 33, geliştirme 67 / 21 (iz gerçek); test çıkış FP 8 / 9 – 4 / 9 (nesneye benziyor), geliştirme çıkış
+    5 / 6 – 5 / 6 (fark yok), giriş yalnız 3 değerlendirilebildi. Sonradan bakılan: Claude uçlara fazla nokta koymuyor
+    (test %31 / süre %28; çıkışta Claude 15, sürücü 9; girişte 16 / 16). Okuma: çıkıştaki FP'ler frenden çok sokak
+    ağzındaki gerçek darbelere + sürücünün dururken basmamasına uyuyor; girişteki birkaçı kalkışa (2'si ilk 1 m'de).
+    Kesin değil. Hoca sayfasına konmadı (istenmedi).
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).

@@ -10,7 +10,7 @@ Olaylar: analiz/uc_fazladan.py ile aynı (hareketli kısmın ilk / son 5 sn'si; 
 SINAMA 1, aynı yer mi aynı evre mi: uçtaki olay için aynı kesitin ters yönlü geçişlerinde (B) olayın konumunun 10 m
   çevresi (aynı yer, ters evre) ve B'nin ilgili ucuna yol boyu aynı uzaklıktaki noktanın 10 m çevresi (aynı evre, sokağın
   öbür ucu); hareketli örneklerin en büyük |dikey|'i >= 30 m/s² → darbe var. Sınıf: yer / evre / ikisi / hiçbiri.
-SINAMA 2, ön-arka tekerlek çift vuruşu: ana tepe (olay anı ±0,02 sn'deki en büyük |dikey|), v = GPS hızı (en az
+SINAMA 2, ön ve arka tekerleğin çift vuruşu: ana tepe (olay anı ±0,02 sn'deki en büyük |dikey|), v = GPS hızı (en az
   3 km/h); yakın pencere ana tepeden 1,05 / v ile 0,70 / v sn önce, uzak pencere (denetim) 1,75 / v ile 1,40 / v sn
   önce; pencerede ana tepenin >= %40'ı → iz var. Uzak pencere hareketli kısmın başından önceye taşarsa değerlendirilemez.
 
@@ -129,7 +129,7 @@ def zamani_bul(gecis, s_hedef):
 
 def yukle(veri):
     """uc_fazladan.oku + her geçişin sinyali + geçiş bilgileri (gün, kesit, yön)."""
-    gecisler, olaylar, _ = uf.oku(veri)
+    gecisler, olaylar, pay = uf.oku(veri)
     sinyal, bilgi = {}, {}
     klasor = uf.VERI[veri]
     for g in sorted(os.listdir(klasor)):
@@ -151,7 +151,7 @@ def yukle(veri):
             if r["esik_m"] == uf.ESIK_M:
                 bilgi[r["kayit_no"]].setdefault("claude" if r["taraf"] == "claude" else "isaret", []).append(r["t_s"])
         db.close()
-    return gecisler, olaylar, sinyal, bilgi
+    return gecisler, olaylar, sinyal, bilgi, pay
 
 
 def sinama1(o, gecisler, sinyal, bilgi):
@@ -191,7 +191,7 @@ def main():
     yalniz_tp = "--yalniz-tp" in sys.argv
     veriler = {v: yukle(v) for v in ("test", "gelistirme")}
     satir = []
-    for v, (gecisler, olaylar, sinyal, bilgi) in veriler.items():
+    for v, (gecisler, olaylar, sinyal, bilgi, _) in veriler.items():
         for o in olaylar:
             if o["grup"] not in ("fazladan", "dogru_claude"):
                 continue
@@ -244,6 +244,18 @@ def main():
         print("\n".join(tab1))
         return
 
+    # Sonradan bakılan (kurallarda yok): uçlarda algoritma mı fazla nokta koyuyor, sürücü mü az basıyor?
+    kim = ["| Veri | Claude noktası: giriş / çıkış (uç payı) | Sürücü işareti: giriş / çıkış (uç payı) | Hareket süresinin "
+           "payı: giriş / çıkış |", "|---|---|---|---|"]
+    for v in ("test", "gelistirme"):
+        _, olaylar, _, _, pay = veriler[v]
+        hucre = []
+        for gruplar_ in (("dogru_claude", "fazladan"), ("dogru_isaret", "kacirilan")):
+            rs = [o for o in olaylar if o["grup"] in gruplar_]
+            gi, ci = sum(o["yer"] == "giris" for o in rs), sum(o["yer"] == "cikis" for o in rs)
+            hucre.append(f"{gi} / {ci} (uçta {uf.yuzde(gi + ci, len(rs))}, toplam {len(rs)})")
+        kim.append(f"| {v} | {hucre[0]} | {hucre[1]} | %{100 * pay['giris']:.0f} / %{100 * pay['cikis']:.0f} |")
+
     # Nokta nokta: test, uçtaki FP'ler
     nokta = ["| Kayıt | Kesit | Yer | Uca (m) | S1: aynı yer (m/s²) | S1: aynı evre (m/s²) | S1 sınıf | B'de aynı yerde "
              "Claude / işaret | S2: yakın / uzak iz |", "|---|---|---|---|---|---|---|---|---|"]
@@ -290,7 +302,7 @@ aynı evrede (frene / kalkışa uyar).
 
 {chr(10).join(tab1)}
 
-## Sınama 2: ön tekerlek - arka tekerlek çift vuruşu
+## Sınama 2: ön ve arka tekerleğin çift vuruşu
 
 Ana tepeden önce, yol boyunca 0,70-1,05 m'de (yakın) ve 1,40-1,75 m'de (uzak, denetim) ana tepenin ≥ %40'ı kadar bir
 tepe. Yakın oranın uzak orandan büyük olması iki tekerleğin bir nesneyi aşmasının izidir. Test TP'lerinin oranları
@@ -303,6 +315,19 @@ pencereyi seçmek için kullanıldı (iyimser); geliştirme TP'leri bağımsız 
 {chr(10).join(nokta)}
 
 "–": B'de o noktanın 10 m çevresinde hareketli örnek yok. S1: sınama 1, S2: sınama 2.
+
+## Uçlarda kim fazla? (sonradan bakıldı, kurallarda yok)
+
+TP ve FP Claude noktaları ile TP ve FN sürücü işaretleri. Uçta: giriş ve çıkıştakilerin bütün noktalara oranı.
+
+{chr(10).join(kim)}
+
+## Okuma
+
+- **Sınama 1 zayıf kanıt.** Olumlu denetimde uçtaki 15 test TP'sinin yalnız 4'ü "yer" çıktı, 3'ü "evre"; bu sınama sürücünün onayladığı darbeleri de ayıramıyor. Uçtaki FP'lerde giriş ile çıkış ayrışıyor: çıkıştaki 8 FP'nin hiçbiri "evre" değil (2 yer, 5 ikisi, 1 hiçbiri), girişteki 5 FP'nin 3'ü "evre". Ters geçişte aynı yerin 10 m çevresinde sürücü işareti çıkıştaki 8 FP'nin 6'sında var, sokağın öbür ucunda 1'inde. Ama bu fark kısmen evreden geliyor: test gecesinde sürücü girişte 16, çıkışta 9 kez basmış.
+- **Sınama 2.** Test gecesinde çıkıştaki 9 FP'nin 8'inde ön tekerlek izi var, uzak pencerede 4'ünde. Bu, TP'lerin örüntüsüne (%75 ve %33), yani iki tekerleğin bir nesneyi aşmasına benziyor. Geliştirmede çıkıştaki 6 FP'nin 5'inde iki pencerede de iz var, fark yok. Girişte yalnız 3 FP değerlendirilebildi; öbür ikisi kalkıştan sonraki ilk 1 m içinde.
+- **Uçlarda kim fazla? (sonradan bakıldı, kurallarda yok)** Algoritma uçlara belirgin fazla nokta koymuyor: test gecesinde Claude noktalarının %31'i uçta, hareket süresinin payı %28. Çıkışta Claude 15 nokta koymuş, sürücü 9 kez basmış; girişte ikisi de 16. Testteki çıkış fazlalığı daha çok sürücünün çıkışta az basmasından geliyor. Geliştirmede çıkışta Claude 12, sürücü 7.
+- **Birlikte.** Test gecesinde çıkıştaki fazladan noktalar frenlemenin kendisinden çok sokak ağzındaki gerçek darbelere uyuyor. İki tekerleğin izi var, ters yönde aynı yerde de darbe ve çoğunlukla sürücü işareti var; sürücü bu darbeleri dururken işaretlememiş. Girişteki birkaç nokta ise yere değil kalkışa bağlı görünüyor: sürücünün itmesi ya da ayağını basamağa koyması olabilir. Sayılar küçük ve geliştirme verisi çift vuruş kısmını doğrulamıyor, bu yüzden kesin hüküm verilemez.
 """
     with open(CIKTI + ".md", "w", encoding="utf-8") as f:
         f.write(metin)
