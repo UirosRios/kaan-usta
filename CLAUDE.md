@@ -101,7 +101,23 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     grafiklerdeki sayılar koddan hesaplanıyor (hız üssü ve aralıkları raporla aynı tohum: 1,02 / 0,51-1,55, 1,05 /
     0,77-1,32). Önerilip yapılmayan: tez için başlıksız sürüm (şekil yazısıyla çakışır), "Claude'un puanı" / "Algoritma
     1.0'ın puanı" adının teze göre seçimi (kullanıcı kararı), 1C satır aralığı.
-    Öneri 7 (QGIS haritası) en sona kaldı.
+    **Öneri 7 yapıldı (19 Aralık, kullanıcı "başla, son gönderdiğin dosyanın üstüne; zemin türü gerek yok; ilk harita
+    gibi"):** QGIS projesine iki düzen: `tez_konfor_surucu`, `tez_konfor_claude` (`tez_mekansal_dogruluk`'un kopyası: A4
+    yatay, 1:2250, aynı kapsam, altlık C, ölçek çubuğu / kuzey oku bağlı, OSM atfı; harita katman listesi sabit: yalnız
+    puan katmanı + altlık). Veri: yeni `konfor_puan.gpkg` (katman `gecis_puan`; projedeki `puan_karsilastirma`
+    çizgileri + depodaki `konfor_puani_20261201-02.csv`'den yön ve puanlar; 31 geçişin hepsi CSV ile aynı); projede kapalı
+    "Konfor haritası" grubu (`konfor_surucu`, `konfor_claude`). 31 geçiş ayrı çizgi (ortalama yok), çizgi yolculuk yönüne
+    göre 0,8 mm sağa kaydırılı (gidiş / dönüş yan yana); renk sıralı mavi 700 / 550 / 400 / 250 / 100 (1 en koyu = en
+    kötü; ilk haritada koyu = sarsıntılı ile aynı dil), 1,2 mm + 1,7 mm koyu kenar (açık uçların gri zeminde görünmesi
+    için; dataviz doğrulayıcısı açık uç kontrastı için FAIL verdi, kenar bunu karşılıyor). İlk denemedeki 700-300
+    adımları ince çizgide ayrılmıyordu. Lejant: "Sürücünün / Claude'un konfor puanı (her çizgi bir geçiş; gidiş ve dönüş
+    yan yana)", sınıf başına geçiş sayısı (sürücü 6 / 14 / 9 / 2 / 0, Claude 8 / 18 / 2 / 1 / 2). Zemin türü yok
+    (kullanıcı: gerek yok; OSM'de 17 sokağın 14'ünde etiket var: 3 asfalt, 11 parke; kullanılmadı). PNG'ler depoda:
+    `veri/test/grafikler/harita_konfor_surucu.png`, `harita_konfor_claude.png` (300 dpi, yazar üst verisi silindi).
+    Denetim: eski 41 katmanın kaynağı birebir aynı, düzenler dışında yalnız ekleme (silinen satır 0); düzenin katman
+    listesine QGIS tam yol yazıyordu (kimlikle bulur, yol yedek) → `./konfor_puan.gpkg` yapıldı; temiz klasörde 43 / 43
+    katman açıldı, üç düzen çizildi. Kullanıcıya `.qgz` + `konfor_puan.gpkg` verildi (ikisi aynı klasöre); Windows'ta
+    denenmedi.
   - **QGIS projesi son hâli (19 Aralık 18.52, kullanıcının zip'i; depoya konmaz, adını içerir):** renkler değişti: TP
     #1EC51F daire 3,5, FP #DB1E2A yıldız 4,5, FN #FF9100 üçgen 4,5 (ince koyu kenar), GPS noktaları Blues `dikey_rms` 5
     sınıf, altlık VersaTiles Graybeard (vector.openstreetmap.org; bulut oturumundan erişiliyor). Grafiklerdeki renklerden
