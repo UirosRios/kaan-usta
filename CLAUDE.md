@@ -204,6 +204,26 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   özet / abstract içindekilerden önce, "tablo", çizelge yazısı altta ve sola dayalı, karışık başlık biçimi, 6 anahtar
   kelime, IEEE + alfabetik kaynakça, kılavuzda olmayan özgeçmiş. Grafiklerin içindeki büyük başlıklar tezde şekil yazısıyla
   çakışabilir: başlıksız sürümler gerekebilir. Literatür taraması henüz yapılmadı.
+  **Literatür taraması (19 Aralık, kullanıcı "önce literatür taraması", deep-research; araştırmacılar Sonnet):** notlar
+  `tez/literatur/research_notes/Mikromobilite çukur ve konfor literatürü/` (8 konu notu + `0_kaynak_dogrulama.md`: 191
+  kaynak Crossref / arXiv ile denetlendi: 147 doğrulandı, 11 düzeltildi, 17 Crossref dışı sayfa var, 10 doğrulanamadı, 6
+  bulunamadı; yalnız ilk üç gruba atıf), rapor `tez/literatur/reports/Mikromobilite çukur ve konfor literatürü.md` (80
+  numaralı kaynak, ilk geçiş sırasıyla; tezde yeniden numaralanır; her sayının yanında okuma düzeyi: tam metin / özet /
+  ikincil; tara.py HATA 0). Ana çizgi: yüksek oranlar (%80-95) çoğu pencere sınıflaması / aynı veriyle ayar / rastgele
+  bölmeden, karşılaştırılamaz; e-scooter'da sürücü işaretiyle bire bir eşleştirmeli çukur tespiti, mekânda şans düzeyi ve
+  dil modelinin yazdığı algoritmanın saha sınaması "bu taramada bulunamadı" ("ilk" denmez, YÖK taranmadı); e-scooter'da
+  ISO 2631-1 a_w hep ≥ 2 m/s². Bölüm "1.2 Literatür Özeti için önerilen iskelet" (8 paragraf) raporda.
+  **Ozoglu & Gökgöz** (YTÜ Harita Müh.) tam metin okundu (MDPI açık erişim): otomobil, iPhone 7 ivme + jiroskop, araçtaki
+  ikinci kişinin işareti, 85-90 Hz → 1000/s ara değer, 4 sn pencere, 6 × 4000 piksel CNN, 1132 örnek 70/30, doğrulama
+  %93,24; yeni üç güzergâhta 187 nokta, Çizelge 5 "tahmin doğruluğu" = (C+D)/A (çukur + kasis / model çukur dedi): 25/29,
+  21/24, 12/15 (%80-87,5); toplam 58/68 %85,3, yalnız çukur 45/68 %66,2 (makalede yok, çizelgeden hesaplandı); kesinliğe
+  yakın, duyarlılık yok. Raporda "en yakın yerli öncül", saygılı "yöntem farkı" diliyle; sayılar tezle doğrudan
+  kıyaslanmaz. Hacar & Gökgöz yol eşleştirme makaleleri: IJGI 2019 8(2):81 10.3390/ijgi8020081; IJEG 2021 6(3):146-156
+  10.26833/ijeg.791324; Selçuk Üniv. 2018 6(Özel):779-786 10.15317/scitech.2018.167 (yalnız künye doğrulandı; Materyal ve
+  Yöntem'de eşleştirme için kısaca). **Kullanıcıya kalan:** YÖK Tez Merkezi araması (oturumdan erişilemiyor; sözcükler
+  raporda), 10 tam metin (DOI'ler raporda; ilk ikisi Nericell, Bíl 2015), 6 bulunamayan kaynak, ISO 2631-1 / 5349-1 ve
+  TS EN ISO karşılıkları, YTÜ / YÖK yapay zekâ beyan kuralı; tezde Claude model adı ve sürümü yazılmalı. Sıradaki önerim:
+  Materyal ve Yöntem taslağı.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
