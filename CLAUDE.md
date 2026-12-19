@@ -290,6 +290,19 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   noktalara %56,5 kesinlik / %54,9 duyarlılık veriyor (resmî kuralda 34,7 çift ≈ %35); şansın üstündeki pay gevşekte
   kesinlikte 25,5, duyarlılıkta 18,6 puan, resmîde 28,3 / 28,9 → yükseliş kuraldan. Tezde 3.3.2'de bir iki cümle
   (Gemini ve danışmandan söz edilmez; "geçiş sınırı ve bire bir koşulu olmadan eşleştirilseydi").
+  **Bölüm 2 anlam denetimi (19 Aralık, kullanıcı istedi; ayrı ajan, salt okuma, 28 bulgu + 6 eksik):** düzeltmeler
+  uygulandı (özel depo). Kullanıcının kararları: (1) tezde sürücünün rolü yazılır, isimsiz: "tezin yazarı değil, geliştirme
+  çalışmasına katıldı, değerlendirme kararlarını onayladı; başvuru kaynağı ile kararları onaylayan aynı kişi"; (2) **yazar ve
+  sürücü bütün sonuçları denetleyip onayladı, QGIS'teki karşılaştırma / harita işinin bir kısmını kendileri yaptı** → tezde
+  özellikle yazılır, "denetim tamamen yapay zekâ ajanlarının" denmez; (3) **Gemini tezde hiç anılmaz** (yapay zekâ beyanında
+  da). Önemli düzeltmeler: "kurallarını insanlar koymuştur" → model algoritmayı tasarlayıp ayarladı, insanlar sınamayı
+  belirledi; eşik dosyası dondurmadan 13 dk önce ayrı commit (`7e1b32e`); konfor kural dosyalarında bazı sonuçlar önceden
+  görülmüştü, iki yönlü p / blok karıştırma / ICC sonradan; sürücü dosyası mühürsüz, 17 gün sürücüde kaldı, sürücü tahminleri
+  gördü (destek: 31 puanın `puanlama_yerel`'i test gecesinde, uygulama puan değişince yeniliyor); ON_KAYIT'taki "18 kesit"
+  tezde düzeltilir; 10 m = ortalama hızlarda 2,1-3,5 sn gecikme; ISO çekincesi (gidon, 62,5 Hz); test gecesi ıslak,
+  geliştirme yağışsız. Şekil 2.1: "dil modeline verilmedi", "Sürücü dosyaları depoya eklendi", "bir kısmının kuralları
+  önceden yazıldı". "Danışman" sözcüğü CLAUDE.md'nin eski kısımlarında (ör. "danışmanla planlandı", oturtma kararı) bir
+  yapay zekâ danışmanı için kullanılmış olabilir; tezde bu kararlar tez danışmanına mal edilmez.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve

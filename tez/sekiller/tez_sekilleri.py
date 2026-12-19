@@ -60,9 +60,9 @@ def sekil_akis():
             ("Tahminler ve ön kayıt\nnotu GitHub'a\n(aynı gece)", True),
         ]),
         ("18-19 Aralık: değerlendirme", 13.45, [
-            ("Sürücü dosyaları açıldı\n98 işaret, 31 puan", False),
+            ("Sürücü dosyaları depoya\neklendi: 98 işaret,\n31 puan", False),
             ("Karşılaştırma: 10 m,\nbire bir eşleştirme,\nşans düzeyi", False),
-            ("Keşif analizleri\n(kuralları önceden\nyazıldı)", False),
+            ("Keşif analizleri\n(bir kısmının kuralları\nönceden yazıldı)", False),
         ]),
     ]
     ustler = [7.6, 5.8, 4.0, 2.2]
@@ -88,7 +88,7 @@ def sekil_akis():
     # sürücü dosyalarının kapalı kaldığı süre
     xs = (8.0 + gen / 2 + 13.45 - gen / 2) / 2 + 0.1
     ax.plot([xs, xs], [1.05, 8.55], color="#444444", linewidth=0.9, linestyle=(0, (4, 3)), zorder=0)
-    ax.text(xs + 0.15, 1.15, "Sürücünün işaret ve puan dosyaları\nbu çizgiye kadar açılmadı", ha="left",
+    ax.text(xs + 0.15, 1.15, "Sürücünün işaret ve puan dosyaları\nbu çizgiye kadar dil modeline verilmedi", ha="left",
             va="top", fontsize=6.8, color="#333333")
     ax.add_patch(FancyBboxPatch((0.2, 0.55), 0.42, 0.3, boxstyle="round,pad=0.01,rounding_size=0.06",
                                 facecolor="#e8f1f8", edgecolor=MAVI, linewidth=1.4))
