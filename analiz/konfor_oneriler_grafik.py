@@ -1,4 +1,4 @@
-"""Konfor puanı öneri 4-6'nın grafikleri (keşif): Grafik 11 ve 12 (çukur grafikleri 1-9, konfor puanı 10).
+"""Konfor puanı öneri 4-6'nın grafikleri (keşif): Konfor Grafiği 2 ve 3 (çukur grafiklerinden ayrı dizi; Konfor Grafiği 1: konfor_puani_grafik.py).
 
 Girdi: veri/test/konfor_oneriler_20261201-02.csv (analiz/konfor_oneriler.py üretir).
   veri/test/grafikler/konfor_belirleyenler.png: sokak düzeyinde dört ölçü ile sürücünün puanı (öneri 4).
@@ -132,7 +132,7 @@ def belirleyenler(test):
                                     markeredgewidth=1.6, markersize=8, label="Tek geçişli sokak"),
                              Line2D([], [], color=METIN, linewidth=1.6, label="Eğilim")],
                     loc="lower left", frameon=False, fontsize=8.5)
-    fig.suptitle("Grafik 11 · Sürücünün konfor puanı neyle ilişkili? (17 sokak)", fontsize=12.5, color=METIN,
+    fig.suptitle("Konfor Grafiği 2 · Sürücünün konfor puanı neyle ilişkili? (17 sokak)", fontsize=12.5, color=METIN,
                  weight="bold", x=0.045, ha="left", y=0.975)
     fig.text(0.045, 0.905, "Test gecesi 1-2 Aralık 2026; her nokta bir sokak (geçişlerinin ortalaması); aynı puanlı "
              "yakın noktalar dikeyde hafifçe kaydırıldı. Ölçüler önceden seçildi.\np iki yönlü permütasyon; dört ölçüye "
@@ -238,7 +238,7 @@ def hiz_iso(test, gel):
     sade(b, izgara="x")
     b.spines["left"].set_visible(False)
 
-    fig.suptitle("Grafik 12 · Konfor puanında hız etkisi ve ISO 2631-1", fontsize=12.5, color=METIN, weight="bold",
+    fig.suptitle("Konfor Grafiği 3 · Hız etkisi ve ISO 2631-1", fontsize=12.5, color=METIN, weight="bold",
                  x=0.05, ha="left", y=0.975)
     fig.text(0.05, 0.905, "Test gecesi 1-2 Aralık 2026. Algoritma 1.0'ın sinyali (dondurulmuş kod); hiçbir sonuca göre "
              "değiştirilmedi.", fontsize=9, color=IKINCIL)

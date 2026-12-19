@@ -1,4 +1,4 @@
-"""Konfor puanı incelemesinin grafiği (keşif), Grafik 10 (çukur grafikleri 1-9): veri/test/grafikler/konfor_puani.png.
+"""Konfor puanı incelemesinin grafiği (keşif), Konfor Grafiği 1 (çukur grafiklerinden ayrı dizi): veri/test/grafikler/konfor_puani.png.
 
 Girdi: veri/test/konfor_puani_20261201-02.csv (analiz/konfor_puani.py üretir).
 A) sarsıntı indeksi ile sürücü puanı (test ve geliştirme, geliştirmedeki çeviri doğrusu),
@@ -168,7 +168,7 @@ def main():
     c.grid(axis="x", color=IZGARA, linewidth=0.6, zorder=0)
     c.spines["left"].set_visible(False)
 
-    fig.suptitle("Grafik 10 · Konfor puanı: Claude'un puanı sürücünün puanını ne kadar izliyor?", fontsize=12.5,
+    fig.suptitle("Konfor Grafiği 1 · Claude'un puanı sürücünün puanını ne kadar izliyor?", fontsize=12.5,
                  color=METIN, weight="bold", x=0.045, ha="left", y=0.975)
     fig.text(0.045, 0.905, "Test gecesi 1-2 Aralık 2026. Algoritma 1.0'ın puanı (dondurulmuş) ile sürücünün sürüşten hemen "
              "sonra verdiği 1-5 puanı.", fontsize=9, color=IKINCIL)
