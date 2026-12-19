@@ -63,6 +63,26 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     büyük; sokak dışarıda bırakmada 8'in 7'sinde aynı, K05'te 6,0) seçildi, 30 Kasım'da donduruldu; ±5 / ±0,5 sn
     ayarlanmadı. Testte FN'lerin 19'u bu koşulda takıldı; değişiklik ancak yeni sürüm + yeni test gecesiyle.
 
+- **TEZ YAZIMI (19 Aralık 2026 başladı):** kılavuz: YTÜ İnşaat Fakültesi "Bitirme Çalışması Yazım Kılavuzu" (docx) ve örnek
+  olarak sınıf arkadaşının bitirme tezi (PDF, derleme türü); ikisi de kullanıcının yüklemesi, **depoya konmaz**.
+  Kullanıcının kararları: **bölüm (ana) başlıkları 13 punto, alt başlıklar 12 punto** (kılavuzdaki 12 / 13 çelişkisi kılavuz
+  hatası); **Bölüm 3'ün adı "BULGULAR"**; **kapak: kılavuzun renkli kapağı**, örnek tezdeki gibi uyarlanır (İnşaat Fakültesi
+  kalır, "HARİTA MÜHENDİSLİĞİ BÖLÜMÜ / LİSANS BİTİRME ÇALIŞMASI"). Kapak: **Kaan USTA**, danışman **Doç. Dr. Müslüm HACAR**;
+  öğrenci numarası sohbette verildi, depoya yazılmadı (depo herkese açık; öğrenci numarası içeren tez dosyaları da
+  depoya konmaz). Kılavuz kuralları: A4; kenar üst / alt / sağ 2,5 cm, sol 3,5 cm; Times New Roman ya da Cambria; metin
+  11-12 punto (şekil / çizelge 9'a kadar); 1,5 satır, iki yana yaslı, paragraf başı girintisiz, paragraflar arası bir boş
+  satır; her bölüm yeni sayfada; "BÖLÜM 1: GİRİŞ" sola dayalı, tamamı büyük, kalın; alt başlık "2.1.1 Sayfa Numaralandırma"
+  (sözcük başları büyük, kalın); şekil yazısı şeklin altında, çizelge yazısı üstünde, ikisi ortalı, bölüm numarasıyla
+  (Şekil 3.2); "çizelge" denir (tablo değil); hepsine metinde atıf; denklem satır sonunda (2.1), kaynaklı, ardından
+  simgeler birimleriyle; kaynak metinde atıf sırasıyla [1], [2-6]; liste biçimi "Soyadı, A., (yıl). Başlık. Dergi cilt,
+  sayfa."; özet: amaç, yöntem, sonuç; şekil / çizelge / kaynak yok, kısaltma parantezde açılır, **tam 4 anahtar kelime**,
+  özet + anahtar kelime bir sayfayı geçmez (abstract aynı); sayfa no: kapak numarasız, ön sayfalar küçük Romen, metin
+  1'den, altta ortalı. Sıra: kapak, önsöz, içindekiler, simge listesi, kısaltma listesi, şekil listesi, çizelge listesi,
+  özet, abstract, Bölüm 1 Giriş (1.1 Amaç, 1.2 Literatür Özeti), Bölüm 2 Materyal ve Yöntem, Bölüm 3 Bulgular, Bölüm 4
+  Sonuçlar ve Öneriler, Kaynaklar (+ varsa destek / yayın çizelgesi). Örnek tezin kılavuza uymayan yanları (tekrarlanmaz):
+  özet / abstract içindekilerden önce, "tablo", çizelge yazısı altta ve sola dayalı, karışık başlık biçimi, 6 anahtar
+  kelime, IEEE + alfabetik kaynakça, kılavuzda olmayan özgeçmiş. Grafiklerin içindeki büyük başlıklar tezde şekil yazısıyla
+  çakışabilir: başlıksız sürümler gerekebilir. Literatür taraması henüz yapılmadı.
 - **Uygulama:** 2.1 (pubspec `2.1.0+6`), telefonda kurulu ve kullanılan derleme **43** (27 Kasım). O günden beri `lib/` /
   `android/` değişmedi; yeni APK yok.
 - **Algoritma 1.0 donmuş** (commit `a1b3b50`, 30 Kasım). Eşik 10 m, basış gecikmesi payı yok, oturtma yok, raporda şans düzeyi.
