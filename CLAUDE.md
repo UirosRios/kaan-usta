@@ -258,10 +258,12 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   dosyasıyla aynı, betik denetler). **ISO / TSE (19 Aralık, TSE kataloğu bu oturumdan açılıyor, iso.org 403):** TS ISO
   2631-1 İngilizce metin, kabul 25.04.2013 (+ /A1, aynı tarih), iptal değil → resmî Türkçe metin yok, konfor sınıfı
   adları bizim çevirimiz; TS EN ISO 5349-1 kabul 27.12.2005. **iso.org (kullanıcının ekran görüntüsü):** ISO 2631-1:1997
-  2. baskı, 2021'de onaylı, 1 değişiklik (yılı bakılacak), ISO/FDIS 2631-1 ile yakında yeni baskı bekleniyor (tezde
+  2. baskı, 2021'de onaylı, 1 değişiklik (Amd 1:2010; TSE'de ayrı belge TS ISO 2631-1/A1, 9 sayfa; ana belge 37 sayfa, değişikliği içermez), ISO/FDIS 2631-1 ile yakında yeni baskı bekleniyor (tezde
   kullanılan 1997 baskısı yazılır); ISO 5349-1:2001 1. baskı, 2026'da onaylı. YTÜ'den standart istenebiliyor:
   TS ISO 2631-1 + TS ISO 2631-1/A1 istenecek; bakılacaklar Wk ağırlığı, a_w tanımı, Ek C konfor sınırları ve adları,
-  ayakta duran için ölçüm yeri, değişikliğin içeriği. Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
+  ayakta duran için ölçüm yeri, değişikliğin içeriği. TSE kapsam metni: ölçüm vücudu taşıyan yüzeyden (ayakta
+  duranın ayakları), konfor 0,5-80 Hz → tezde çekince: ölçüm gidonda (standardın kapsamı dışında, el-kol = ISO 5349)
+  ve 125 Hz örnekleme en çok 62,5 Hz'i görür. Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
   sahiplenir; YTÜ / YÖK yapay zekâ beyan kuralı danışmana sorulacak. **Model adı hiçbir depoya yazılmaz** (Claude'un
   çalışma kuralı): taslakta yer tutucu, gerçek ad Word birleştirmesinde depoya girmeyen yerel bilgi dosyasından (öğrenci
   no gibi) ya da Kaan elle yazar. Kaynaklar taslakta yazar-yıl anahtarıyla, numaralar en sonda betikle ilk geçiş sırasına
