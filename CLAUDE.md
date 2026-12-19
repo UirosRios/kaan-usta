@@ -121,6 +121,12 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     PNG'ye proje üst verisinden "Author: <kullanıcının tam adı>" yazıyor**: depoya konmadan silindi (yalnız IHDR / pHYs /
     IDAT / IEND kaldı). Kullanıcının kendi dışa aktarımlarında da aynı bilgi olur (Proje → Özellikler → Üst veri).
     Yöntem: değişen katmanların `<maplayer>` bölümleri QGIS'ten alınıp özgün .qgs'e kondu.
+    **HATA (kullanıcı "unavailable layer" uyarısı aldı, düzeltildi):** C dosyası başka klasördeki projeden okunup başka
+    klasöre geçici kaydedildiği için TP / FP / FN'nin yolu `../qgis_duzeltilmis2/sonuc_10m.gpkg` yazılmıştı (oturumda o
+    klasör vardı, çizim çalıştı, hata görünmedi). Düzeltildi (`./sonuc_10m.gpkg`); 42 `<datasource>` özgünle birebir aynı,
+    yalnız kullanıcının dosyalarının olduğu temiz klasörde 41 / 41 katman açıldı. **Kural:** QGIS'le okuma ve geçici
+    kaydetme aynı klasörde (veri dosyalarının yanında) yapılır; teslimden önce `<datasource>` listesi özgünle
+    karşılaştırılır ve proje, `..` ile başka klasöre erişemeyen temiz bir klasörde açılıp geçersiz katman sayılır.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
