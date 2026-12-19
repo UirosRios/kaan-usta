@@ -246,7 +246,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   oturuma `add_repo` ile push erişimli eklenir, `/home/user/kaan-usta-priv`'e klonlanır, doğrudan `main`; kendi
   CLAUDE.md'si var; ilk commit `643ba56`: README, kurallar, `taslak/00_iskelet.md` = içindekiler iskeleti + şekil /
   çizelge planı, kullanıcının onayını bekliyor). Kaan'ı özel depoya kullanıcı ekler (ortak çalışan API'si bu
-  oturuma kapalı). Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
+  oturuma kapalı). **Bölüm 2 taslak 1 yazıldı** (özel depoda `taslak/02_materyal_yontem.md`, kaynak anahtarları `kaynaklar/kaynaklar.md`; Kuhn 1955 Crossref'te
+  doğrulandı, ISO 2631-1 doğrulanacak); sayılar `veri/veri_ozeti.md`'den (`analiz/veri_ozeti.py`, kesit başına özet).
+  **Kullanıcının cevapları (19 Aralık):** scooter kiralık HOP; telefon HOP'un gidon ortasındaki kendi tutucusunda,
+  ekran yukarı (kullanıcı tanıtım fotoğrafı gönderdi; teze girecekse kendi fotoğrafı daha iyi); test gecesi yol hafif
+  ıslak (hava servisi yağmurlu, 5 °C); test kesitlerini Kaan seçti (scooter'ın sık kullanıldığı ara sokaklar, gözle);
+  metinde "tek bir sürücü" yeterli; model adını kullanıcı doğrulayıp «MODEL_ADI» yerine yazacak. Yeni şekiller
+  (2.1 akış, 2.4 sinyal) henüz çizilmedi. Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
   sahiplenir; YTÜ / YÖK yapay zekâ beyan kuralı danışmana sorulacak. **Model adı hiçbir depoya yazılmaz** (Claude'un
   çalışma kuralı): taslakta yer tutucu, gerçek ad Word birleştirmesinde depoya girmeyen yerel bilgi dosyasından (öğrenci
   no gibi) ya da Kaan elle yazar. Kaynaklar taslakta yazar-yıl anahtarıyla, numaralar en sonda betikle ilk geçiş sırasına
