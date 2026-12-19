@@ -172,6 +172,16 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   sınanamadı). Hocaya sayfadaki şema ve "Sürücünün açıklaması" paragrafı bu üç satırlı hâle çevrildi (kullanıcı
   "Sayfayı güncelle"); sınama bölümünde 1. / 2. satıra atıf var. Fazladandaki "zemin biraz sarsıntılı" yazısı veriyle
   desteklenmedi; kaldırılması önerildi, cevap yok.
+  **Gemini'nin 9 grafiği yeniden çizilecek (19 Aralık, plan, henüz kod yok):** arkadaşın Gemini grafikleri (zip, depoda
+  yok) en yakın komşu / geçiş sınırsız / bire bir değil eşleme kullanmış (82 / 18 / 26, eşleşen insan 72; Fable denetimi
+  birebir yeniden üretti). Kullanıcı kararları: güven eşiği yok (güven = tepe / oranın işlevi, ≥ 0,5; Gemini'nin 0,55'i
+  doğru eşlemeyle kesinlik %74-78, duyarlılık %50, %90,9 değil); yerine tepe / zemin ve karar alanı (30 / 7,5 donmuş eşik
+  diye etiketli). Yakın planlar beş kesitin (K17 K21 K24 K28 K29) gidişinden (doğru 12, kaçırılan 7, fazladan 4) +
+  beşinci fazladan bütün veriden. Renkler Gemini'deki gibi (doğru yeşil, fazladan kırmızı, kaçırılan turuncu); haritada
+  işaret üçgen, Claude yıldız. Plan dosyası oturum klasöründeydi. Fable denetiminin düzeltmeleri: 63 çiftte basış − darbe
+  ortancası 0,58 sn (0,59 raporun n = 96 tanımı); 6. grafikte merkez mevcut kural (doğru / kaçırılan işaret, fazladan
+  Claude); p'ler ortanca farkı permütasyonu (MWU değil, rapordaki test); döngüsel görüntülere (4B, 6B, kaçırılanın
+  hissedilen darbesi) dipnot; 5B'de "bire bir değil" uyarısı; başka geçişlerin noktaları haritada yok.
 - **18 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır, yalnız kullanıcıya
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.
