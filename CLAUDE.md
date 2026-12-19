@@ -189,7 +189,15 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   2 m bantlar, ilk 4 m'de 53 / %84, ortanca 2,8 m; B: logaritmik eksen, kaçırılan / fazladanda aynı geçişte en yakın
   karşılık ortanca 28,5 / 28,4 m) ve `hoca_2_esik_duyarliligi.png` (duyarlılık + şansla beklenen 3-20 m, altta tablo;
   ön kayıtlı eşikler dolu, keşif boş) + CSV'ler. Renkler Okabe-Ito (doğru #009E73, fazladan #D55E00, kaçırılan #E69F00;
-  dataviz doğrulayıcısı geçti). Kullanıcıya gösterildi; 3-9 biçim onayından sonra.
+  dataviz doğrulayıcısı geçti). Kullanıcı biçimi onayladı; istek: sınıf adlarında TP / FP / FN de yazsın ("NP" yazdı,
+  kaçırılan için FN kullanıldı) → hoca grafiklerine, üç sade 10 m daire grafiğine (`--sade` başlıkları; eski grafikler
+  bayt bayt aynı) ve şemaya eklendi (şemanın renkleri eski: fazladan camgöbeği). **Grafik 3-9 çizildi (19 Aralık):**
+  3 tepe / tepe-zemin / hız (FP − TP tepe −8,1, p 0,006; oran p 0,82; hız p 0,26; FN hız p 0,73; FN taralı, farklı
+  tanım), 4 gecikme (63 çift, ortanca +0,58, çeyrekler 0,28 / 0,80, 8 erken) + karar alanı, 5 en yakın karşılık
+  (10 m içinde 71 Claude / 64 işaret, TP 63), 6 daire (en büyük dikey_tepe TP 48,6 / FP 39,6 / FN 39,6, tanım gereği;
+  doğruluk 5,12 / 5,00 / 5,25 m, p 0,59 / 0,66; bir TP dairesi 31,5 m, eksen dışı), 7-9 yakın planlar (TP: K24 0,31,
+  K21 1,32, K29 3,36, K17 3,62, K28 9,37 m; FP: K21 C2, K17 B, K29 C2 ×2, K30 A (sürücü 3,8 sn geç, 11,0 m); FN: K24 B,
+  K24 C1, K28 C2, K24 C2 (oran en küçük), K28 C2 (en büyük); Fable'ın hesabıyla aynı). Hocaya sayfaya henüz konmadı.
 - **18 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır, yalnız kullanıcıya
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.

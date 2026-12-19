@@ -147,6 +147,8 @@ def ciz(sinif, kayitlar, xlim, ylim, yol, renkler=None, kapsam=None, sade=False)
     from matplotlib.patches import Patch
 
     baslik, merkez, sifir, birim, cizgi_adi = GRUPLAR[sinif]
+    if sade:  # kullanıcının isteği (19 Aralık): sınıfın kısaltması da yazsın
+        baslik += {"dogru": " (TP)", "kacirilan": " (FN)", "fazladan": " (FP)"}[sinif]
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": IKINCIL,
                          "axes.labelcolor": METIN, "xtick.color": IKINCIL, "ytick.color": IKINCIL})
     fig, ax = plt.subplots(figsize=(8.0, 5.2), dpi=300)
