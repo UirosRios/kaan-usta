@@ -116,6 +116,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     katmanının kaynak katmanı `pois` olan 7 çizim biçimi silindi (poi-amenity, -leisure, -tourism, -shop, -man_made,
     -historic, -emergency; 298 → 291; katman bölümünden yalnız 371 satır silindi). Yer adları (Kilise, Mühürdar, CAFERAĞA)
     ve durak sembolleri (etiket biçimleri) duruyor. Son dosya kullanıcıya "1-2 aralık projesi.qgz" adıyla verildi.
+    **Harita PNG'si depoda (kullanıcı istedi):** `veri/test/grafikler/harita_mekansal_dogruluk_10m.png` (300 dpi, 3507 ×
+    2480, bulut oturumunda QGIS 4.2.3'le dışa aktarıldı: Segoe UI yok, yazılar başka yazı tipiyle). **QGIS dışa aktarımı
+    PNG'ye proje üst verisinden "Author: <kullanıcının tam adı>" yazıyor**: depoya konmadan silindi (yalnız IHDR / pHYs /
+    IDAT / IEND kaldı). Kullanıcının kendi dışa aktarımlarında da aynı bilgi olur (Proje → Özellikler → Üst veri).
     Yöntem: değişen katmanların `<maplayer>` bölümleri QGIS'ten alınıp özgün .qgs'e kondu.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
