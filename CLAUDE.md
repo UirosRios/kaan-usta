@@ -87,11 +87,20 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     çiftler 1,05 (0,77-1,32) → 1,05 reddedilmiyor, hız farkları küçük. (6) Wk ağırlığı standart çizelgeyle ≤ 0,001; a_w
     sokak 2,5-5,2 m/s², 17'si de "aşırı rahatsız" (> 2), ham RMS ile 0,98, a_w / RMS 0,43-0,54, gücün ortanca %65'i
     > 30 Hz; sürücüyle ρ a_w −0,40, RMS −0,46, indeks −0,49. `konfor_puani` raporunun son maddesi bu sonuca bağlandı.
-    **Konfor grafikleri numaralı (19 Aralık, kullanıcı):** çukur grafikleri gibi kalın "Grafik N · başlık": Grafik 10
-    `konfor_puani.png`, 11 `konfor_belirleyenler.png`, 12 `konfor_hiz_iso.png` (çukur 1-9'un devamı; dosya adları aynı).
-    Grafik 11: b paneli "Sürücünün çukur işareti"; her panelde eğilim çizgisi = Theil-Sen (ikili eğimlerin ortancası;
-    Spearman'la uyumlu; EKK hızda +0,09, Theil-Sen 0). Sokak bootstrap bandı denendi, puanlar az değer aldığı için
-    basamaklı çıktı → çizilmedi (belirsizlik başlıktaki %95 aralıkta).
+    **Konfor grafikleri (19 Aralık, kullanıcı):** ayrı dizi, kalın başlık "Konfor Grafiği N · …" (çukur grafikleri 1-9;
+    önce 10-12 yapıldı, kullanıcı "konfor ayrı bölüm, 1-3 olsun"): 1 `konfor_puani.png`, 2 `konfor_belirleyenler.png`,
+    3 `konfor_hiz_iso.png` (dosya adları aynı). 2b: "Sürücünün çukur işareti". **Eğilim çizgisi YOK** (Theil-Sen denendi;
+    Fable denetimi: puanlar 6 değer aldığı için hızda eğim tam 0, işarette tek çiftin yarısı; hiçbiri Holm'dan sonra
+    anlamlı değil; kullanıcı "çizgisiz uygula"). Denetimin diğer düzeltmeleri uygulandı: 3B "en düzgün sokak (K17)"
+    YANLIŞTI (ölçüme göre en düzgün K11: a_w 2,52, ln indeks 1,43; K17 sürücünün en iyi puanı) → grafikte ve
+    `konfor_oneriler` raporunda düzeltildi; 1B "±1 (29)" → "açık bantla birlikte ±1 içinde (29)"; eksenlerde ondalık
+    virgül; 1A kaydırma yalnız yakın aynı puanlı noktalara (eski sıra kuralı sahte eğim gösteriyordu), K17 çizgileri
+    noktalara değiyor; 3A başlığı "Hız artınca sarsıntı ne kadar artıyor?", eksen / çizgi ±0,6 (veri en çok 0,51); 3B
+    "puan = sürücünün sokak ortalaması", ISO Ek C adları "rahatsız edici değil / biraz / oldukça / rahatsız edici / çok /
+    aşırı rahatsız edici" + aralıkları (< 0,315, > 2; resmî TS karşılığı doğrulanmadı); "dondurulmuş" → "donmuş";
+    grafiklerdeki sayılar koddan hesaplanıyor (hız üssü ve aralıkları raporla aynı tohum: 1,02 / 0,51-1,55, 1,05 /
+    0,77-1,32). Önerilip yapılmayan: tez için başlıksız sürüm (şekil yazısıyla çakışır), "Claude'un puanı" / "Algoritma
+    1.0'ın puanı" adının teze göre seçimi (kullanıcı kararı), 1C satır aralığı.
     Öneri 7 (QGIS haritası) en sona kaldı.
   - **QGIS projesi son hâli (19 Aralık 18.52, kullanıcının zip'i; depoya konmaz, adını içerir):** renkler değişti: TP
     #1EC51F daire 3,5, FP #DB1E2A yıldız 4,5, FN #FF9100 üçgen 4,5 (ince koyu kenar), GPS noktaları Blues `dikey_rms` 5

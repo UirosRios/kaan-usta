@@ -130,9 +130,9 @@ bloklar) RMS'i alındı: a_w. Hıza göre düzeltilmedi: sürücünün o hızda 
 | 63 | 0,186 | 0,186 | 0,000 |
 
 **Sonuç:** sokak başına a_w 2,5-5,2 m/s² (ortanca 4,6).
-Standardın Ek C'sindeki yaklaşık konfor tepkilerine göre: aşırı rahatsız: 17 sokak.
-Ek C aralıkları: < 0,315 rahatsız etmiyor; 0,315-0,63 biraz rahatsız; 0,5-1 oldukça rahatsız; 0,8-1,6 rahatsız;
-1,25-2,5 çok rahatsız; > 2 aşırı rahatsız (m/s²; standartta da üst üste biniyor).
+Standardın Ek C'sindeki yaklaşık konfor tepkilerine göre: aşırı rahatsız edici: 17 sokak.
+Ek C aralıkları: < 0,315 rahatsız edici değil; 0,315-0,63 biraz rahatsız edici; 0,5-1 oldukça rahatsız edici;
+0,8-1,6 rahatsız edici; 1,25-2,5 çok rahatsız edici; > 2 aşırı rahatsız edici (m/s²; standartta da üst üste biniyor).
 
 - a_w ile ham RMS (geçiş düzeyinde, Spearman) 0,98; a_w / ham RMS oranı 0,43-0,54.
   a_w ham RMS'e yeni bir sıralama bilgisi eklemiyor, yalnız ölçeği küçültüyor (yüksek frekansları kısıyor).
@@ -141,7 +141,8 @@ Ek C aralıkları: < 0,315 rahatsız etmiyor; 0,315-0,63 biraz rahatsız; 0,5-1 
 - Hıza göre düzeltilmiş indeks sürücü puanını a_w'den ve ham RMS'ten biraz daha iyi izliyor; farklar küçük ve
   betimleme.
 
-**Okuma:** bütün sokaklar standardın en üst sınıfında, en düzgün sokak (K17) dahil: standardın sınıfları bu veride
+**Okuma:** bütün sokaklar standardın en üst sınıfında; sürücünün en iyi puan verdiği sokak (K17) ve ölçüme göre en
+düzgün sokak (K11) dahil: standardın sınıfları bu veride
 sokakları ayırmıyor. Sayılar gövdenin yaşadığı titreşim olarak okunmamalı:
 
 - Telefon gidonda; standart ise koltuktan ya da ayaktan gövdeye iletilen titreşim için. Titreşim gidondan kollara,

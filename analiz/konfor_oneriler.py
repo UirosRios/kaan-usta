@@ -35,8 +35,9 @@ TEKRAR, TOHUM = 10000, 1
 SERT_MS2, SERT_AYRIM_S = 30.0, 1.0
 
 # ISO 2631-1:1997 Ek C: yaklaşık konfor tepkileri (m/s², ağırlıklı ivme); aralıklar standartta da üst üste biniyor
-ISO_ARALIK = [(0.0, 0.315, "rahatsız etmiyor"), (0.315, 0.63, "biraz rahatsız"), (0.5, 1.0, "oldukça rahatsız"),
-              (0.8, 1.6, "rahatsız"), (1.25, 2.5, "çok rahatsız"), (2.0, math.inf, "aşırı rahatsız")]
+ISO_ARALIK = [(0.0, 0.315, "rahatsız edici değil"), (0.315, 0.63, "biraz rahatsız edici"),
+              (0.5, 1.0, "oldukça rahatsız edici"), (0.8, 1.6, "rahatsız edici"), (1.25, 2.5, "çok rahatsız edici"),
+              (2.0, math.inf, "aşırı rahatsız edici")]
 # Standardın Wk çizelgesindeki değerler (denetim için)
 WK_CIZELGE = {4: 0.967, 8: 1.036, 16: 0.768, 31.5: 0.405, 63: 0.186}
 
@@ -409,8 +410,8 @@ bloklar) RMS'i alındı: a_w. Hıza göre düzeltilmedi: sürücünün o hızda 
 
 **Sonuç:** sokak başına a_w {sayi(min(aw_s), 1)}-{sayi(max(aw_s), 1)} m/s² (ortanca {sayi(statistics.median(aw_s), 1)}).
 Standardın Ek C'sindeki yaklaşık konfor tepkilerine göre: {'; '.join(f"{ad}: {len(v)} sokak" for ad, v in bantlar.items())}.
-Ek C aralıkları: < 0,315 rahatsız etmiyor; 0,315-0,63 biraz rahatsız; 0,5-1 oldukça rahatsız; 0,8-1,6 rahatsız;
-1,25-2,5 çok rahatsız; > 2 aşırı rahatsız (m/s²; standartta da üst üste biniyor).
+Ek C aralıkları: < 0,315 rahatsız edici değil; 0,315-0,63 biraz rahatsız edici; 0,5-1 oldukça rahatsız edici;
+0,8-1,6 rahatsız edici; 1,25-2,5 çok rahatsız edici; > 2 aşırı rahatsız edici (m/s²; standartta da üst üste biniyor).
 
 - a_w ile ham RMS (geçiş düzeyinde, Spearman) {sayi(rho_aw_rms)}; a_w / ham RMS oranı {sayi(min(oran_aw))}-{sayi(max(oran_aw))}.
   a_w ham RMS'e yeni bir sıralama bilgisi eklemiyor, yalnız ölçeği küçültüyor (yüksek frekansları kısıyor).
@@ -419,7 +420,8 @@ Ek C aralıkları: < 0,315 rahatsız etmiyor; 0,315-0,63 biraz rahatsız; 0,5-1 
 - Hıza göre düzeltilmiş indeks sürücü puanını a_w'den ve ham RMS'ten biraz daha iyi izliyor; farklar küçük ve
   betimleme.
 
-**Okuma:** bütün sokaklar standardın en üst sınıfında, en düzgün sokak (K17) dahil: standardın sınıfları bu veride
+**Okuma:** bütün sokaklar standardın en üst sınıfında; sürücünün en iyi puan verdiği sokak (K17) ve ölçüme göre en
+düzgün sokak (K11) dahil: standardın sınıfları bu veride
 sokakları ayırmıyor. Sayılar gövdenin yaşadığı titreşim olarak okunmamalı:
 
 - Telefon gidonda; standart ise koltuktan ya da ayaktan gövdeye iletilen titreşim için. Titreşim gidondan kollara,

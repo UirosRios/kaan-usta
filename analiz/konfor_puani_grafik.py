@@ -49,34 +49,36 @@ def main():
 
     # --- A) indeks ve sürücü puanı
     a = fig.add_subplot(gs[0])
-    def sars(rs, ad):
-        sayac = {}
-        xs, ys = [], []
+    def sars(rs):
+        """Aynı puanlı ve (logaritmik eksende) yakın noktalar okunsun diye yalnız onlar dikeyde kaydırılır
+        (Konfor Grafiği 2'deki kural). Eski kural her noktayı sırayla kaydırıp sahte bir eğim görüntüsü veriyordu."""
+        esik = 0.04 * (math.log(16) - math.log(3.6))
+        yer, kayit = {}, {}  # kayıt numarası -> kaydırılmış y
         for r in sorted(rs, key=lambda r: r["indeks"]):
-            k = r["surucu"]
-            i = sayac.get(k, 0)
-            sayac[k] = i + 1
-            xs.append(r["indeks"])
-            ys.append(k + ((i % 5) - 2) * 0.07)
-        return xs, ys
-    gx, gy = sars(gel, "gel")
-    tx, ty = sars(test, "test")
+            kul = {round(yer[q["kayit_no"]] - q["surucu"], 2) for q in kayit.values()
+                   if q["surucu"] == r["surucu"] and abs(math.log(q["indeks"]) - math.log(r["indeks"])) < esik}
+            yer[r["kayit_no"]] = r["surucu"] + next(d for d in (0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24) if d not in kul)
+            kayit[r["kayit_no"]] = r
+        return yer
+    gyer, tyer = sars(gel), sars(test)
+    gx, gy = [r["indeks"] for r in gel], [gyer[r["kayit_no"]] for r in gel]
+    tx, ty = [r["indeks"] for r in test], [tyer[r["kayit_no"]] for r in test]
     a.scatter(gx, gy, s=46, facecolors="none", edgecolors=GRI, linewidths=1.4, zorder=3)
     a.scatter(tx, ty, s=46, color=MAVI, edgecolors="white", linewidths=0.8, zorder=4)
     xs = [3.5 + 0.05 * i for i in range(260)]
     a.plot(xs, [min(5, max(1, P["puan_a"] + P["puan_b"] * math.log(x))) for x in xs], color=METIN, linewidth=2,
            zorder=2)
     x_ok = 7.2
-    a.annotate("Geliştirmedeki çeviri doğrusu\npuan = 9,89 − 3,43 × ln(indeks)", xy=(x_ok, P["puan_a"] + P["puan_b"] * math.log(x_ok)),
+    a.annotate(f"Geliştirmedeki çeviri doğrusu\npuan = {sayi(P['puan_a'], 2)} − {sayi(-P['puan_b'], 2)} × ln(indeks)",
+               xy=(x_ok, P["puan_a"] + P["puan_b"] * math.log(x_ok)),
                xytext=(8.6, 4.75), fontsize=8.5, color=METIN, va="top",
                arrowprops=dict(arrowstyle="-", color=IKINCIL, linewidth=0.8))
-    k17 = sorted(r["indeks"] for r in test if r["kesit"] == "K17")
-    for xk in k17:
-        a.annotate("", xy=(xk, 4.0), xytext=(6.6, 4.5),
+    for r in (r for r in test if r["kesit"] == "K17"):
+        a.annotate("", xy=(r["indeks"], tyer[r["kayit_no"]]), xytext=(6.6, 4.5),
                    arrowprops=dict(arrowstyle="-", color=IKINCIL, linewidth=0.7, shrinkA=0, shrinkB=4))
     a.text(6.6, 4.53, "K17 Moda Cad.", fontsize=8.5, color=METIN, va="bottom", ha="center")
     k11 = [r for r in test if r["kesit"] == "K11"][0]
-    a.text(k11["indeks"] * 1.05, 2.86, "K11 Rızapaşa", fontsize=8.5, color=METIN, va="center")
+    a.text(k11["indeks"] * 1.05, tyer[k11["kayit_no"]] - 0.14, "K11 Rızapaşa", fontsize=8.5, color=METIN, va="center")
     a.set_xscale("log")
     a.set_xticks([4, 5, 6, 8, 10, 12, 14])
     a.set_xticklabels(["4", "5", "6", "8", "10", "12", "14"])
@@ -87,8 +89,8 @@ def main():
     a.set_xlabel("Sarsıntı indeksi (15 km/h'e göre düzeltilmiş RMS, m/s², logaritmik eksen)", fontsize=9, color=METIN)
     a.set_ylabel("Sürücünün konfor puanı (1 en kötü)", fontsize=9, color=METIN)
     a.set_title("A) Sarsıntı indeksi ve sürücünün puanı", fontsize=10.5, color=METIN, loc="left", pad=30)
-    a.text(0, 1.02, "Dolu: test gecesi (31 geçiş) · boş: geliştirme (19 geçiş). Puanlar okunsun diye dikeyde hafifçe\n"
-           "kaydırıldı. Testte 1, 2 ve 3 alan sokakların indeksi üst üste biniyor.", transform=a.transAxes, fontsize=8,
+    a.text(0, 1.02, f"Dolu: test gecesi ({len(test)} geçiş) · boş: geliştirme ({len(gel)} geçiş). Aynı puanlı yakın noktalar\n"
+           "dikeyde hafifçe kaydırıldı. Testte 1, 2 ve 3 alan sokakların indeksi üst üste biniyor.", transform=a.transAxes, fontsize=8,
            color=IKINCIL, va="bottom")
     a.legend(handles=[Line2D([], [], marker="o", linestyle="", color=MAVI, markersize=7, label="Test gecesi"),
                       Line2D([], [], marker="o", linestyle="", markerfacecolor="none", markeredgecolor=GRI,
@@ -116,8 +118,14 @@ def main():
     b.set_ylabel("Sürücünün puanı", fontsize=9, color=METIN)
     tam = sum(r["surucu"] == r["claude"] for r in test)
     bir = sum(abs(r["surucu"] - r["claude"]) <= 1 for r in test)
-    b.set_title("B) Aynı geçişte iki puan (31 geçiş)", fontsize=10.5, color=METIN, loc="left", pad=30)
-    b.text(0, 1.02, f"Koyu köşegen: tam uyum ({tam}), açık bant: ±1 ({bir}). Her geçişe 2 demek:\ntam 14, ±1 29. Sürücünün 4 verdiği iki geçiş tek bir sokağın (K17).",
+    sp = [r["surucu"] for r in test]
+    mod = min(set(sp), key=lambda v: (-sp.count(v), v))  # testte sürücünün en sık puanı
+    tam_m = sum(v == mod for v in sp)
+    bir_m = sum(abs(v - mod) <= 1 for v in sp)
+    dort = sorted({r["kesit"] for r in test if r["surucu"] == 4})
+    b.set_title(f"B) Aynı geçişte iki puan ({len(test)} geçiş)", fontsize=10.5, color=METIN, loc="left", pad=30)
+    b.text(0, 1.02, f"Koyu köşegen: tam uyum ({tam}); açık bantla birlikte ±1 içinde ({bir}).\nHer geçişe {mod} demek: "
+           f"tam {tam_m}, ±1 {bir_m}. Sürücünün 4 verdiği {sum(v == 4 for v in sp)} geçiş: {', '.join(dort)}.",
            transform=b.transAxes, fontsize=8, color=IKINCIL, va="bottom")
 
     # --- C) gidiş ve dönüş
@@ -170,7 +178,7 @@ def main():
 
     fig.suptitle("Konfor Grafiği 1 · Claude'un puanı sürücünün puanını ne kadar izliyor?", fontsize=12.5,
                  color=METIN, weight="bold", x=0.045, ha="left", y=0.975)
-    fig.text(0.045, 0.905, "Test gecesi 1-2 Aralık 2026. Algoritma 1.0'ın puanı (dondurulmuş) ile sürücünün sürüşten hemen "
+    fig.text(0.045, 0.905, "Test gecesi 1-2 Aralık 2026. Algoritma 1.0'ın puanı (donmuş) ile sürücünün sürüşten hemen "
              "sonra verdiği 1-5 puanı.", fontsize=9, color=IKINCIL)
     os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
     fig.savefig(CIKTI, dpi=200)

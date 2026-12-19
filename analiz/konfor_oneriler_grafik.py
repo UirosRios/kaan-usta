@@ -7,9 +7,9 @@ Kullanım: grafikenv/bin/python analiz/konfor_oneriler_grafik.py
 """
 
 import csv
-import itertools
 import math
 import os
+import random
 import statistics
 import sys
 
@@ -21,7 +21,11 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BURASI)
-from konfor_oneriler import ISO_ARALIK, P, bootstrap_rho, egim_orijin, iki_yonlu_p, spearman  # noqa: E402
+from konfor_oneriler import ISO_ARALIK, P, aralik, bootstrap_rho, egim_orijin, holm, iki_yonlu_p, spearman  # noqa: E402
+from matplotlib.ticker import FuncFormatter  # noqa: E402
+
+VIRGUL = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",").replace("-", "−"))  # eksenlerde ondalık virgül
+TEKRAR, TOHUM = 10000, 1
 
 KOK = os.path.normpath(os.path.join(BURASI, ".."))
 GIRDI = os.path.join(KOK, "veri", "test", "konfor_oneriler_20261201-02.csv")
@@ -68,16 +72,6 @@ def sokak_ort(test):
             for k, v in sok.items()}
 
 
-def theil_sen(x, y):
-    """Dayanıklı eğilim doğrusu: ikili eğimlerin ortancası, kesişim (y - eğim x)'in ortancası. Spearman gibi uç
-    noktalara dayanıklı. Döner (eğim, kesişim) ya da x hep aynıysa None."""
-    eg = [(y[j] - y[i]) / (x[j] - x[i]) for i, j in itertools.combinations(range(len(x)), 2) if x[j] != x[i]]
-    if not eg:
-        return None
-    b = statistics.median(eg)
-    return b, statistics.median(yi - b * xi for xi, yi in zip(x, y))
-
-
 def belirleyenler(test):
     so = sokak_ort(test)
     sk = sorted(so)
@@ -92,6 +86,7 @@ def belirleyenler(test):
     y16 = [so[k]["surucu"] for k in sk16]
     etiket = {"ln_indeks": {"K17": "K17"}, "isaret_100m": {"K17": "K17", "K31": "K31", "K24": "K24", "K16": "K16, K21, K29"},
               "sert_100m": {"K17": "K17"}, "hiz": {"K17": "K17"}}
+    pler = []
     for ax, (alan, baslik, xad) in zip(eksen, olcu):
         x = [so[k][alan] for k in sk]
         # aynı puanlı ve yakın noktalar okunsun diye dikeyde hafifçe kaydırılır
@@ -103,6 +98,7 @@ def belirleyenler(test):
             yk[k] = so[k]["surucu"] + next(d for d in (0.0, 0.08, -0.08, 0.16, -0.16, 0.24) if d not in kul)
         r, p, (ci, _) = spearman(y, x), iki_yonlu_p(y, x), bootstrap_rho(y, x)
         r16 = spearman(y16, [so[k][alan] for k in sk16])
+        pler.append(p)
         iki = [k for k in sk if so[k]["n"] == 2]
         bir = [k for k in sk if so[k]["n"] == 1]
         ax.scatter([so[k][alan] for k in iki], [yk[k] for k in iki], s=60, color=MAVI, edgecolors="white",
@@ -112,12 +108,10 @@ def belirleyenler(test):
         for k, ad in etiket[alan].items():
             ax.annotate(ad, (so[k][alan], yk[k]), xytext=(7, 0), textcoords="offset points", fontsize=8,
                         color=METIN, va="center", zorder=4)
-        # eğilim: Theil-Sen doğrusu (yalnız göz için; ilişki ölçüsü Spearman, belirsizliği başlıktaki %95 aralık).
-        # Sokak bootstrap bandı denendi: puanlar az sayıda değer aldığı için basamaklı çıktı, okuru yanıltır; çizilmedi.
-        x0, x1 = min(x) - 0.06 * xa, max(x) + 0.14 * xa
-        eg, kes = theil_sen(x, y)
-        ax.plot([x0, x1], [kes + eg * x0, kes + eg * x1], color=METIN, linewidth=1.6, zorder=2)
-        ax.set_xlim(x0, x1)
+        # Eğilim çizgisi yok (kullanıcı kararı, 19 Aralık; bağımsız denetim önerisi): hiçbir ilişki Holm'dan sonra
+        # anlamlı değil; puanlar az değer aldığı için Theil-Sen eğimi hızda tam 0, işarette tek çiftin yarısı çıkıyordu.
+        ax.set_xlim(min(x) - 0.06 * xa, max(x) + 0.14 * xa)
+        ax.xaxis.set_major_formatter(VIRGUL)
         ax.set_ylim(0.6, 4.4)
         ax.set_yticks([1, 2, 3, 4])
         ax.set_xlabel(xad, fontsize=9, color=METIN)
@@ -129,16 +123,18 @@ def belirleyenler(test):
     eksen[0].legend(handles=[Line2D([], [], marker="o", linestyle="", color=MAVI, markeredgecolor="white", markersize=8,
                                     label="İki geçişli sokak"),
                              Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=MAVI,
-                                    markeredgewidth=1.6, markersize=8, label="Tek geçişli sokak"),
-                             Line2D([], [], color=METIN, linewidth=1.6, label="Eğilim")],
+                                    markeredgewidth=1.6, markersize=8, label="Tek geçişli sokak")],
                     loc="lower left", frameon=False, fontsize=8.5)
     fig.suptitle("Konfor Grafiği 2 · Sürücünün konfor puanı neyle ilişkili? (17 sokak)", fontsize=12.5, color=METIN,
                  weight="bold", x=0.045, ha="left", y=0.975)
+    ph = holm(pler)
+    anlamli = [olcu[i][1][3:] for i, v in enumerate(ph) if v < 0.05]
+    holm_metin = ("hiçbiri 0,05'in altında değil" if not anlamli else "0,05'in altında kalan: " + ", ".join(anlamli))
+    r_ic = spearman([so[k]["ln_indeks"] for k in sk], [so[k]["sert_100m"] for k in sk])
     fig.text(0.045, 0.905, "Test gecesi 1-2 Aralık 2026; her nokta bir sokak (geçişlerinin ortalaması); aynı puanlı "
              "yakın noktalar dikeyde hafifçe kaydırıldı. Ölçüler önceden seçildi.\np iki yönlü permütasyon; dört ölçüye "
-             "Holm düzeltmesinden sonra hiçbiri 0,05'in altında değil. Sarsıntı indeksi ile sert darbe sayısı birbiriyle "
-             "0,92 ilişkili.\nEğilim çizgisi göz için: ikili eğimlerin ortancası (Theil-Sen; Spearman gibi uç noktalara "
-             "dayanıklı). Belirsizlik her panelin başlığındaki %95 aralıkta.", fontsize=9, color=IKINCIL, va="top")
+             f"Holm düzeltmesinden sonra {holm_metin}. Sarsıntı indeksi ile sert darbe sayısı birbiriyle "
+             f"{sayi(r_ic)} ilişkili (Spearman).", fontsize=9, color=IKINCIL, va="top")
     yol = os.path.join(CIKTI, "konfor_belirleyenler.png")
     fig.savefig(yol, dpi=200)
     print("->", yol)
@@ -146,7 +142,7 @@ def belirleyenler(test):
 
 def hiz_iso(test, gel):
     fig = plt.figure(figsize=(17, 7.2))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.25], wspace=0.22, left=0.05, right=0.985, top=0.79, bottom=0.11)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.25], wspace=0.22, left=0.05, right=0.985, top=0.765, bottom=0.11)
 
     # --- A) çift içi hız üssü
     a = fig.add_subplot(gs[0])
@@ -167,7 +163,34 @@ def hiz_iso(test, gel):
         gcift += [(math.log(v[j]["hiz"] / v[i]["hiz"]), math.log(v[j]["rms"] / v[i]["rms"]))
                   for i in range(len(v)) for j in range(i + 1, len(v))]
     us = egim_orijin([c[1] for c in cift], [c[2] for c in cift])
-    xs = [-0.75, 0.75]
+    # aralıklar raporla aynı yöntem ve tohumla: testte çiftler, geliştirmede sokaklar yeniden örneklenerek
+    rng = random.Random(TOHUM)
+    bs = []
+    for _ in range(TEKRAR):
+        s_ = [cift[rng.randrange(len(cift))] for _ in cift]
+        v = egim_orijin([c[1] for c in s_], [c[2] for c in s_])
+        if v is not None:
+            bs.append(v)
+    ci = aralik(bs)
+    gruplar = []
+    for key in sorted(gg):
+        v = sorted(gg[key], key=lambda r: r["kayit_no"])
+        cc = [(math.log(v[j]["hiz"] / v[i]["hiz"]), math.log(v[j]["rms"] / v[i]["rms"]))
+              for i in range(len(v)) for j in range(i + 1, len(v))]
+        if cc:
+            gruplar.append(cc)
+    us_gel = egim_orijin([c[0] for c in gcift], [c[1] for c in gcift])
+    rng = random.Random(TOHUM)
+    bs = []
+    for _ in range(TEKRAR):
+        s_ = [c for _ in gruplar for c in gruplar[rng.randrange(len(gruplar))]]
+        v = egim_orijin([c[0] for c in s_], [c[1] for c in s_])
+        if v is not None:
+            bs.append(v)
+    ci_gel = aralik(bs)
+    print("hız üssü test", round(us, 3), [round(c, 3) for c in ci], "geliştirme", round(us_gel, 3), [round(c, 3) for c in ci_gel])
+    xmax = 0.6  # verinin en büyük |ln hız oranı| 0,51 (geliştirme); çizgiler veri bölgesinde kalsın
+    xs = [-xmax, xmax]
     a.plot(xs, [P["hiz_ussu"] * x for x in xs], color=METIN, linewidth=2, zorder=2)
     a.plot(xs, [us * x for x in xs], color=MAVI, linewidth=2, linestyle=(0, (5, 3)), zorder=2)
     a.axhline(0, color=IKINCIL, linewidth=0.6, zorder=1)
@@ -178,16 +201,19 @@ def hiz_iso(test, gel):
     for k, x, y in cift:
         if k in ("K17", "K12", "K13", "K31"):
             a.annotate(k, (x, y), xytext=(7, 0), textcoords="offset points", fontsize=8, color=METIN, va="center")
-    a.set_xlim(-0.75, 0.75)
+    a.set_xlim(-xmax, xmax)
     a.set_ylim(-0.8, 0.8)
+    a.xaxis.set_major_formatter(VIRGUL)
+    a.yaxis.set_major_formatter(VIRGUL)
     a.set_xlabel("ln(hız oranı): ikinci geçiş / birinci geçiş", fontsize=9, color=METIN)
     a.set_ylabel("ln(sarsıntı RMS oranı)", fontsize=9, color=METIN)
-    a.set_title("A) Hız iki katına çıkınca sarsıntı kaç katına çıkıyor?", fontsize=10.5, color=METIN, loc="left", pad=34)
+    a.set_title("A) Hız artınca sarsıntı ne kadar artıyor?", fontsize=10.5, color=METIN, loc="left", pad=50)
     a.text(0, 1.02, "Aynı sokağın iki geçişi. Eğim = hız üssü; 1 ise sarsıntı hızla aynı oranda artar.\n"
-           "Test 14 çift: 1,02 (%95 0,51 ile 1,55). Geliştirme 16 çift: 1,05 (0,77 ile 1,32).",
+           f"Test {len(cift)} çift: {sayi(us)} (%95 {sayi(ci[0])} ile {sayi(ci[1])}). Geliştirme {len(gcift)} çift: "
+           f"{sayi(us_gel)} ({sayi(ci_gel[0])} ile {sayi(ci_gel[1])}).",
            transform=a.transAxes, fontsize=8.5, color=IKINCIL, va="bottom")
-    a.legend(handles=[Line2D([], [], color=METIN, linewidth=2, label="Algoritma 1.0'ın üssü (1,05)"),
-                      Line2D([], [], color=MAVI, linewidth=2, linestyle=(0, (5, 3)), label="Testten kestirilen (1,02)"),
+    a.legend(handles=[Line2D([], [], color=METIN, linewidth=2, label=f"Algoritma 1.0'ın üssü ({sayi(P['hiz_ussu'])})"),
+                      Line2D([], [], color=MAVI, linewidth=2, linestyle=(0, (5, 3)), label=f"Testten kestirilen ({sayi(us)})"),
                       Line2D([], [], marker="o", linestyle="", color=MAVI, markeredgecolor="white", markersize=8,
                              label="Test: gidiş ile dönüş"),
                       Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=GRI,
@@ -212,6 +238,12 @@ def hiz_iso(test, gel):
         sol, sag = max(alt, 0.1), min(ust, 20)
         b.plot([sol, sag], [yj, yj], color="#bdbdbd" if j % 2 else "#9e9e9e", linewidth=5, solid_capstyle="butt",
                zorder=2)
+        if alt == 0:
+            ad = f"{ad} (< {sayi(ust, 3).rstrip('0')})"
+        elif ust == math.inf:
+            ad = f"{ad} (> {sayi(alt, 0)})"
+        else:
+            ad = f"{ad} ({sayi(alt, 3).rstrip('0').rstrip(',')}-{sayi(ust, 3).rstrip('0').rstrip(',')})"
         if ust < 20:
             b.text(sag * 1.05, yj, ad, fontsize=7.5, color=IKINCIL, va="center", ha="left")
         else:
@@ -226,10 +258,12 @@ def hiz_iso(test, gel):
     b.set_yticks([])
     b.set_xlabel("m/s² (logaritmik eksen)", fontsize=9, color=METIN)
     b.set_title("B) ISO 2631-1 ağırlıklı ivme (a_w) ve standardın konfor aralıkları", fontsize=10.5, color=METIN,
-                loc="left", pad=34)
-    b.text(0, 1.02, "Üstte standardın Ek C'sindeki yaklaşık tepkiler (aralıklar standartta da üst üste biniyor). "
-           "17 sokağın hepsi\n2 m/s²'nin üstünde, en düzgün sokak (K17) dahil. Telefon gidonda: gövdeye ulaşan "
-           "titreşim değil.", transform=b.transAxes, fontsize=8.5, color=IKINCIL, va="bottom")
+                loc="left", pad=50)
+    ustte = sum(so[k]["a_w"] > 2 for k in sk)
+    b.text(0, 1.02, "Üstte standardın Ek C'sindeki yaklaşık tepkiler, m/s² (aralıklar standartta da üst üste biniyor). "
+           f"{ustte} / {n} sokak\n2 m/s²'nin üstünde, sürücünün en iyi puan verdiği sokak (K17) dahil. Telefon gidonda: "
+           "gövdeye ulaşan titreşim değil.\nSatırlardaki puan: sürücünün sokak ortalaması.", transform=b.transAxes,
+           fontsize=8.5, color=IKINCIL, va="bottom")
     b.legend(handles=[Line2D([], [], marker="o", linestyle="", color=MAVI, markeredgecolor="white", markersize=8,
                              label="a_w (Wk ağırlıklı)"),
                       Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=GRI,
@@ -240,7 +274,7 @@ def hiz_iso(test, gel):
 
     fig.suptitle("Konfor Grafiği 3 · Hız etkisi ve ISO 2631-1", fontsize=12.5, color=METIN, weight="bold",
                  x=0.05, ha="left", y=0.975)
-    fig.text(0.05, 0.905, "Test gecesi 1-2 Aralık 2026. Algoritma 1.0'ın sinyali (dondurulmuş kod); hiçbir sonuca göre "
+    fig.text(0.05, 0.905, "Test gecesi 1-2 Aralık 2026. Algoritma 1.0'ın sinyali (donmuş kod); hiçbir sonuca göre "
              "değiştirilmedi.", fontsize=9, color=IKINCIL)
     yol = os.path.join(CIKTI, "konfor_hiz_iso.png")
     fig.savefig(yol, dpi=200)
