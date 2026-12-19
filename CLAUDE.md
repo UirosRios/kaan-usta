@@ -91,15 +91,24 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   - **QGIS projesi son hâli (19 Aralık 18.52, kullanıcının zip'i; depoya konmaz, adını içerir):** renkler değişti: TP
     #1EC51F daire 3,5, FP #DB1E2A yıldız 4,5, FN #FF9100 üçgen 4,5 (ince koyu kenar), GPS noktaları Blues `dikey_rms` 5
     sınıf, altlık VersaTiles Graybeard (vector.openstreetmap.org; bulut oturumundan erişiliyor). Grafiklerdeki renklerden
-    (#009E73 / #D55E00 / #E69F00) farklı; tek dizi seçimi kullanıcıya soruldu. Yeni düzen `tez_mekansal_dogruluk` (A4 yatay,
+    (#009E73 / #D55E00 / #E69F00) farklı; kullanıcı: farklı kalsın. Yeni düzen `tez_mekansal_dogruluk` (A4 yatay,
     harita 1:2200, sayfadan 2-3 mm taşıyor). **Düzeltildi (kullanıcı "scalebar bağlantılı değil, sen düzelt"):** ölçek
     çubuğu haritaya bağlı değildi, bölme 28,66 mm'de kalmıştı (çubuğun "150 m"si gerçekte 126 m); bağlandı, 2 × 75 m doğru
     uzunlukta (68 mm) Ağabey Sk. ucundaki noktaların üstüne bindiği için 2 × 50 m (22,73 mm; 300 dpi çıktıda ölçüldü);
     kuzey oku haritaya bağlandı, 1,07° eğikliği sıfırlandı (ızgara kuzeyi; gerçek kuzeyle fark 0,64°); ölçek, kuzey oku
     ve lejant sayfanın içine alındı (sağ alt / sağ üst / sol alt köşeye sabit; önce "150 m"nin "m"si, okun ucu ve lejantın
     son satırı kesiliyordu). Yöntem: .qgs'te yalnız üç `LayoutItem` satırı değiştirildi (QGIS'le başsız kaydetmek harita
-    penceresi durumunu siliyor, kullanıcı adını yazıyor); QGIS 4.2.3'te açılıp çizildi. Önerilen (yapılmadı): lejanda
-    mavi GPS noktaları, OSM atfı, sınıf adları grafiklerdeki gibi ("Doğru (TP)").
+    penceresi durumunu siliyor, kullanıcı adını yazıyor); QGIS 4.2.3'te açılıp çizildi.
+    **Kullanıcı: renkler farklı kalabilir** (grafik ve harita ayrı ayrı rahat okunsun). **İkinci tur (kullanıcı istedi):**
+    ölçek 1:2250, merkez 3 m kuzeye (en üstteki FN üçgeni 1:2200'de sayfadan taşıyordu; şimdi üst pay 2,0, alt 1,5 mm);
+    lejant sol üst köşeye (64 mm boyundaki lejant sol altta 54 noktanın üstüne biniyordu; sol üst 80 × 70 mm boş), adlar
+    "Doğru (TP), n = 63" / "Fazladan (FP), n = 37" / "Kaçırılan (FN), n = 35", + "GPS noktaları: dikey sarsıntı (m/s²)"
+    (0-2,3 / 2,3-4,5 / 4,5-6,6 / 6,6-8,8 / 8,8 ve üstü); "Altlık: © OpenStreetMap katkıcıları" (8 pt, sağ altta, ölçek
+    çubuğunun altında); ölçek çubuğuna yarı saydam beyaz zemin ("100 m" altlıktaki sokak adıyla çakışıyordu). Yöntem:
+    değişiklikler QGIS API'siyle, özgün .qgs'e yalnız `<Layouts>` bölümü kondu (yeniden kaydetmede o bölümde yalnız yazı
+    tipine bağlı boyut ve WKT yuvarlaması değişiyor). 50 m = 22,22 mm (ölçüldü 22,44 mm, kenar çizgisiyle). Görülen,
+    yapılmayan: altlığın sokak adları (beyaz haleli) veri işaretlerinin üstüne çiziliyor; TP / FP / FN katmanları
+    "Engelleme" (Blocking) yapılırsa adlar işaretlerden kaçar.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
