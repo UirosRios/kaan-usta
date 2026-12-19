@@ -257,8 +257,11 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   çizildi:** `tez/sekiller/tez_sekilleri.py` → `sekil_2_1_akis.png`, `sekil_2_4_sinyal.png` (grafikenv; noktalar Claude
   dosyasıyla aynı, betik denetler). **ISO / TSE (19 Aralık, TSE kataloğu bu oturumdan açılıyor, iso.org 403):** TS ISO
   2631-1 İngilizce metin, kabul 25.04.2013 (+ /A1, aynı tarih), iptal değil → resmî Türkçe metin yok, konfor sınıfı
-  adları bizim çevirimiz; TS EN ISO 5349-1 kabul 27.12.2005. ISO baskı yılı (1997 / 2001) ve Amd 1:2010 kullanıcı
-  iso.org'dan doğrulayacak; Ek C ve Wk metni için YTÜ kütüphanesinin standart erişimi sorulacak. Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
+  adları bizim çevirimiz; TS EN ISO 5349-1 kabul 27.12.2005. **iso.org (kullanıcının ekran görüntüsü):** ISO 2631-1:1997
+  2. baskı, 2021'de onaylı, 1 değişiklik (yılı bakılacak), ISO/FDIS 2631-1 ile yakında yeni baskı bekleniyor (tezde
+  kullanılan 1997 baskısı yazılır); ISO 5349-1:2001 1. baskı, 2026'da onaylı. YTÜ'den standart istenebiliyor:
+  TS ISO 2631-1 + TS ISO 2631-1/A1 istenecek; bakılacaklar Wk ağırlığı, a_w tanımı, Ek C konfor sınırları ve adları,
+  ayakta duran için ölçüm yeri, değişikliğin içeriği. Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
   sahiplenir; YTÜ / YÖK yapay zekâ beyan kuralı danışmana sorulacak. **Model adı hiçbir depoya yazılmaz** (Claude'un
   çalışma kuralı): taslakta yer tutucu, gerçek ad Word birleştirmesinde depoya girmeyen yerel bilgi dosyasından (öğrenci
   no gibi) ya da Kaan elle yazar. Kaynaklar taslakta yazar-yıl anahtarıyla, numaralar en sonda betikle ilk geçiş sırasına
