@@ -62,6 +62,8 @@ RENK = {"dogru": YESIL, "kacirilan": TURUNCU, "fazladan": KIRMIZI}
 AD = {"dogru": "Doğru (TP)", "kacirilan": "Kaçırılan (FN)", "fazladan": "Fazladan (FP)"}  # kullanıcı: kısaltma da yazsın
 SIRA = ["dogru", "fazladan", "kacirilan"]  # Gemini'deki sıra: TP, FP, FN
 MAVI = "#257de0"
+# Yakın planlarda TP işareti ile TP Claude noktası ikisi de yeşil; ayırt edilsin diye iki ton (kullanıcı, 19 Aralık)
+YESIL_ISARET, YESIL_YILDIZ = "#00603F", "#5FD4A6"
 METIN, IKINCIL, IZGARA = "#191919", "#666666", "#e6e6e6"
 ALT_YAZI = ("Test gecesi 1-2 Aralık 2026 · 98 sürücü işareti, 100 Claude noktası · eşleştirme: aynı geçiş, bire bir, "
             "10 m (eşik 29 Kasım'da sonuçlar görülmeden seçildi)")
@@ -748,12 +750,12 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
             dx, dy = (p2[0] - p1[0]) / math.dist(p1, p2), (p2[1] - p1[1]) / math.dist(p1, p2)
             ax.annotate("", xy=(mx + 0.6 * dx, my + 0.6 * dy), xytext=(mx - 0.6 * dx, my - 0.6 * dy),
                         arrowprops=dict(arrowstyle="-|>", color="#5b6773", linewidth=1, mutation_scale=9), zorder=2)
-    son = None  # yavaş / duran sürüşte üst üste binen yazılar: son yazılan noktadan 1,8 m'den yakınsa yazılmaz
+    son = None  # yavaş / duran sürüşte üst üste binen yazılar: son yazılan noktadan 2,5 m'den yakınsa (< 30) yazılmaz
     for j, ((x, y), p) in enumerate(iz):
         if abs(x) > L or abs(y) > L or p["dikey_tepe"] is None:
             continue
         ax.scatter(x, y, s=12, color="#3d4752", zorder=3)
-        if son is not None and math.dist(son, (x, y)) < 1.8 and p["dikey_tepe"] < 30:
+        if son is not None and math.dist(son, (x, y)) < 2.5 and p["dikey_tepe"] < 30:
             continue
         son = (x, y)
         a_ = iz[max(j - 1, 0)][0]
@@ -762,7 +764,7 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
         u = math.hypot(dx, dy) or 1.0
         nx, ny = dy / u, -dx / u  # izin sağı
         v = p["dikey_tepe"]
-        ax.text(x + 1.3 * nx, y + 1.3 * ny, f"{v:.0f}", fontsize=6.8, ha="center", va="center",
+        ax.text(x + 2.2 * nx, y + 2.2 * ny, f"{v:.0f} m/s²", fontsize=7.6, ha="center", va="center",
                 color=METIN if v >= 30 else IKINCIL, weight="bold" if v >= 30 else "normal", zorder=4, clip_on=True)
     # aynı geçişin işaretleri ve Claude noktaları
     for c, cb in enumerate(C):
@@ -773,8 +775,8 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
             continue
         kk = sinif_c[id(cb)]
         ben = cb is o["claude"]
-        ax.scatter(x, y, marker="*", s=260 if ben else 150, zorder=6,
-                   color=YESIL if kk == "dogru" else "white", edgecolor=METIN if kk == "dogru" else KIRMIZI,
+        ax.scatter(x, y, marker="*", s=300 if ben else 170, zorder=7,  # yıldız üstte: üçgenle çakışınca ikisi de görünsün
+                   color=YESIL_YILDIZ if kk == "dogru" else "white", edgecolor=METIN if kk == "dogru" else KIRMIZI,
                    linewidth=0.6 if kk == "dogru" else 1.6)
     for i, ib in enumerate(I):
         if ib["kayit_no"] != k:
@@ -784,8 +786,8 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
             continue
         kk = sinif_i[id(ib)]
         ben = ib is o["isaret"]
-        ax.scatter(x, y, marker="^", s=150 if ben else 90, zorder=6,
-                   color=YESIL if kk == "dogru" else "white", edgecolor=METIN if kk == "dogru" else TURUNCU,
+        ax.scatter(x, y, marker="^", s=170 if ben else 100, zorder=6,
+                   color=YESIL_ISARET if kk == "dogru" else "white", edgecolor=METIN if kk == "dogru" else TURUNCU,
                    linewidth=0.6 if kk == "dogru" else 1.6)
     for i, c, d in s["ciftler"]:
         if I[i]["kayit_no"] != k:
@@ -812,19 +814,21 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
                 sc = (L - 1.2) / max(abs(ux), abs(uy))
                 ax.annotate("", xy=(ux * sc, uy * sc), xytext=(ux * (sc - 3.5), uy * (sc - 3.5)),
                             arrowprops=dict(arrowstyle="-|>", color=METIN, linewidth=1.2), zorder=8)
-                ax.text(ux * (sc - 4.2), uy * (sc - 4.2), f"en yakın {ne}\n{sayi(d, 0)} m", fontsize=7, color=METIN,
+                ax.text(ux * (sc - 4.2), uy * (sc - 4.2), f"en yakın {ne}\n{sayi(d, 0)} m", fontsize=8.2, color=METIN,
                         ha="center", va="center", zorder=8, bbox=dict(facecolor="white", edgecolor="none", pad=0.8))
     ax.set_xlim(-L, L)
     ax.set_ylim(-L, L)
     ax.set_aspect("equal")
-    ax.set_xticks([-10, 0, 10], ["−10", "0", "10 m"])
-    ax.set_yticks([-10, 0, 10], ["−10", "0", "10"])
+    ax.set_xticks(range(-15, 16, 5), [f"{v:+d}".replace("-", "−").replace("+0", "0") for v in range(-15, 16, 5)])
+    ax.set_yticks(range(-15, 16, 5), [f"{v:+d}".replace("-", "−").replace("+0", "0") for v in range(-15, 16, 5)])
+    ax.set_xlabel("Doğu (+) / batı (−) yönünde uzaklık (m)", fontsize=8.5, color=METIN)
+    ax.set_ylabel("Kuzey (+) / güney (−) yönünde uzaklık (m)", fontsize=8.5, color=METIN)
     eksen_sade(ax, izgara="both")
     n = o["neden"]
     satir1 = f"{harf}) {n['kesit']} gidiş · {n['kayit_no']} · {sayi(m['t_s'], 1)} sn"
     if o["sinif"] == "dogru":
         satir2 = (f"çift {sayi(o['mesafe'], 2)} m · basış − darbe {isaretli(o['isaret']['t_s'] - o['claude']['t_s'])} sn"
-                  f"\nhız {sayi(n['hiz'], 0)} km/h · tepe {sayi(n['tepe'], 0)} · tepe / zemin {sayi(n['oran'], 1)}")
+                  f"\nhız {sayi(n['hiz'], 0)} km/h · tepe {sayi(n['tepe'], 0)} m/s² · tepe / zemin {sayi(n['oran'], 1)}")
     elif n["sinif"] == "A":
         if o["sinif"] == "fazladan":  # aynı darbeye basılmış, eşleşmemiş işaret (neden incelemesinin penceresi)
             es = [a_ for a_ in I if a_["kayit_no"] == k and -1.0 <= a_["t_s"] - m["t_s"] <= 5.0]
@@ -832,25 +836,25 @@ def yakin_plan(ax, o, harf, gps, I, C, s):
         else:
             es = [c_ for c_ in C if c_["kayit_no"] == k and -1.0 <= m["t_s"] - c_["t_s"] <= 5.0]
             dt = min((m["t_s"] - c_["t_s"] for c_ in es), key=abs)
-        satir2 = (NEDEN_KISA[o["sinif"]][n["sinif"]] + f"\nsürücü darbeden {sayi(dt, 1)} sn sonra bastı, işaret "
-                  f"{sayi(n['ilgili_m'], 1)} m ötede · hız {sayi(n['hiz'], 0)} km/h · tepe {sayi(n['tepe'], 0)}")
+        satir2 = (NEDEN_KISA[o["sinif"]][n["sinif"]] + f"\nsürücü {sayi(dt, 1)} sn geç bastı, işaret "
+                  f"{sayi(n['ilgili_m'], 1)} m ötede · hız {sayi(n['hiz'], 0)} km/h · tepe {sayi(n['tepe'], 0)} m/s²")
     else:
         satir2 = (NEDEN_KISA[o["sinif"]][n["sinif"]] + f"\nhız {sayi(n['hiz'], 0)} km/h · tepe {sayi(n['tepe'], 0)}"
-                  f" · tepe / zemin {sayi(n['oran'], 1)}")
-    ax.set_title(satir1, fontsize=9, color=METIN, loc="left", pad=24)
-    ax.text(0, 1.015, satir2, transform=ax.transAxes, fontsize=7.4, color=IKINCIL, va="bottom")
+                  f" m/s² · tepe / zemin {sayi(n['oran'], 1)}")
+    ax.set_title(satir1, fontsize=10.5, color=METIN, loc="left", pad=40)
+    ax.text(0, 1.015, satir2, transform=ax.transAxes, fontsize=8.6, color=IKINCIL, va="bottom")
 
 
 def yakin_planlar(sinif, secim, gps, I, C, s, no, cikti, olay):
-    fig, eks = plt.subplots(2, 3, figsize=(14, 10.2))
-    fig.subplots_adjust(left=0.05, right=0.98, top=0.85, bottom=0.08, wspace=0.28, hspace=0.42)
+    fig, eks = plt.subplots(3, 2, figsize=(12.5, 20))
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.895, bottom=0.05, wspace=0.25, hspace=0.38)
     for ax, o, harf in zip(eks.flat, secim, "ABCDE"):
         yakin_plan(ax, o, harf, gps, I, C, s)
     lej = eks.flat[5]
     lej.axis("off")
-    ogeler = [Line2D([], [], marker="^", linestyle="none", markersize=10, color=YESIL, markeredgecolor=METIN,
+    ogeler = [Line2D([], [], marker="^", linestyle="none", markersize=11, color=YESIL_ISARET, markeredgecolor=METIN,
                      label="Sürücü işareti, eşleşti (TP)"),
-              Line2D([], [], marker="*", linestyle="none", markersize=13, color=YESIL, markeredgecolor=METIN,
+              Line2D([], [], marker="*", linestyle="none", markersize=15, color=YESIL_YILDIZ, markeredgecolor=METIN,
                      label="Claude noktası, eşleşti (TP)"),
               Line2D([], [], color=YESIL, linewidth=1.6, label="Eşleşen çift"),
               Line2D([], [], marker="^", linestyle="none", markersize=10, color="white", markeredgecolor=TURUNCU,
@@ -858,11 +862,11 @@ def yakin_planlar(sinif, secim, gps, I, C, s, no, cikti, olay):
               Line2D([], [], marker="*", linestyle="none", markersize=13, color="white", markeredgecolor=KIRMIZI,
                      markeredgewidth=1.6, label="Claude noktası, eşleşmedi (FP)"),
               Line2D([], [], color="#8a96a3", linewidth=1.3, marker="o", markersize=4, markerfacecolor="#3d4752",
-                     markeredgecolor="#3d4752", label="Aynı geçişin GPS izi (ok: gidiş yönü);\nsayı: o noktanın "
-                     "dikey_tepe'si (m/s², ≥ 30 koyu)"),
+                     markeredgecolor="#3d4752", label="Aynı geçişin GPS izi (ok: gidiş yönü);\nyazı: o GPS noktasındaki "
+                     "en büyük\ndikey sarsıntı (30 m/s² ve üstü koyu)"),
               Line2D([], [], color=RENK[sinif], linestyle=(0, (4, 3)), label="10 m daire (merkez: " +
                      ("Claude noktası" if sinif == "fazladan" else "sürücü işareti") + ")")]
-    lej.legend(handles=ogeler, loc="upper left", frameon=False, fontsize=8.5, labelspacing=1.15)
+    lej.legend(handles=ogeler, loc="upper left", frameon=False, fontsize=10, labelspacing=1.3)
     kural = {
         "dogru": "Seçim: beş kesitin gidişindeki 12 TP çifti mesafeye göre\nsıralandı; en küçük, %25, ortanca, %75 ve "
                  "en büyük.",
@@ -872,15 +876,17 @@ def yakin_planlar(sinif, secim, gps, I, C, s, no, cikti, olay):
                     "sınıfından (A: 37 FP'nin 3'ü;\ntepeye göre ortanca). 10 m eşiği sonuçlar görülmeden seçildi, "
                     "değişmez.",
     }[sinif]
-    lej.text(0, 0.12, kural + "\nÖrnekler kuralla seçildi; temsilî örneklem değil, keşif.", transform=lej.transAxes, fontsize=8, color=IKINCIL, va="top")
+    lej.text(0, 0.16, kural + "\nÖrnekler kuralla seçildi; temsilî örneklem değil, keşif.", transform=lej.transAxes,
+             fontsize=9, color=IKINCIL, va="top")
     toplam = sum(x["sinif"] == sinif for x in olay)
     baslik = {"dogru": f"Grafik 7 · Doğru (TP) örnekleri: {toplam} TP'den 5 yakın plan",
               "kacirilan": f"Grafik 9 · Kaçırılan (FN) örnekleri: {toplam} FN'den 5 yakın plan",
               "fazladan": f"Grafik 8 · Fazladan (FP) örnekleri: {toplam} FP'den 5 yakın plan"}[sinif]
-    fig.suptitle(baslik, fontsize=12.5, color=METIN, weight="bold", x=0.05, ha="left", y=0.975)
-    fig.text(0.05, 0.935, "Kesitler K17, K21, K24, K28, K29: hocanın beş kesit isteği için sonuçlara bakmadan kuralla "
-             "seçilmişti; yalnız gidiş geçişleri. ±15 m yerel harita, kuzey yukarı.", fontsize=8.5, color=IKINCIL)
-    fig.text(0.05, 0.02, ALT_YAZI, fontsize=7.6, color=IKINCIL)
+    fig.suptitle(baslik, fontsize=14, color=METIN, weight="bold", x=0.08, ha="left", y=0.985)
+    fig.text(0.08, 0.968, "Kesitler K17, K21, K24, K28, K29 (sonuçlara bakmadan kuralla seçildi), yalnız gidiş geçişleri. "
+             "Her harita olayın çevresindeki ±15 m'yi gösterir;\nkuzey yukarıda, 0 noktası 10 m dairenin merkezi.",
+             fontsize=9.5, color=IKINCIL, va="top")
+    fig.text(0.08, 0.006, ALT_YAZI, fontsize=8, color=IKINCIL)
     ad = {"dogru": "7_yakin_plan_tp", "fazladan": "8_yakin_plan_fp", "kacirilan": "9_yakin_plan_fn"}[sinif]
     yol = os.path.join(cikti, f"hoca_{ad}.png")
     fig.savefig(yol, dpi=200)

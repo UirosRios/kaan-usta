@@ -202,6 +202,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   turuncu, FP kırmızı), yıldız haritalardaki gibi (TP dolu yeşil, FP içi boş kırmızı); şemada kaçırılan #E69F00,
   fazladan #D55E00 (eski sade olmayan grafikler bayt bayt aynı). **Grafiklerde Gemini'den düzeltilenler yazılmaz**
   ("güven skoru yerine", 82 / 72, başka geçişler, nokta sayısının çıkarılması notları kaldırıldı).
+  Kullanıcı: grafikler teze girecek, **grafiklerde hocadan söz edilmez**. Yakın planlar (7-9) büyütüldü: 3 satır × 2
+  sütun, eksen adları (doğu / batı, kuzey / güney yönünde uzaklık, m), sarsıntı yazıları "… m/s²" (2,5 m'den sık
+  yazılmaz, ≥ 30 hep yazılır), TP işareti koyu yeşil #00603F, TP Claude yıldızı açık yeşil #5FD4A6 (yıldız üstte).
+  Kullanıcıya dokuz grafik sade dille anlatıldı.
 - **18 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır, yalnız kullanıcıya
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.
