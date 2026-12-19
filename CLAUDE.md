@@ -56,7 +56,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     %94" tek başına yazılmaz.** Sürücü 1 / 2 / 3 sokaklarının indeks ortancası 11,0 / 11,0 / 9,6 (indeks ayırmıyor), K17
     (4) ~5,3; eğim test −1,69, geliştirme −3,43 (geliştirmeye EKK aynen 9,89 / −3,43 çıktı). Tutarlılık: iki yöne aynı
     puan sürücü 12 / 14, Claude 9 / 14.
-    **Fable denetimi (19 Aralık, salt okuma, kullanıcı istedi):** sayıların hepsi doğrulandı (formül bağımsız yazıldı, 50
+    **kör denetim (19 Aralık, salt okuma, kullanıcı istedi):** sayıların hepsi doğrulandı (formül bağımsız yazıldı, 50
     geçiş aynı); yorumlar düzeltildi, rapor + grafik yeniden üretildi (kullanıcı "Düzeltmeleri yap"). **Düzeltilmiş okuma:**
     sıralama tek sokağa (K17) dayanıyor: K17'siz kappa 0,25, Spearman 0,21 (sokak 0,39); 9A'da 0,05 / 0,06 (sokak 0,23).
     p'ler artık iki yönlü (kappa, Spearman) + sokaklar blok karıştırılarak (±1 0,012, fark 0,118, kappa 0,024, Spearman
@@ -90,7 +90,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     **Konfor grafikleri (19 Aralık, kullanıcı):** ayrı dizi, kalın başlık "Konfor Grafiği N · …" (çukur grafikleri 1-9;
     önce 10-12 yapıldı, kullanıcı "konfor ayrı bölüm, 1-3 olsun"): 1 `konfor_puani.png`, 2 `konfor_belirleyenler.png`,
     3 `konfor_hiz_iso.png` (dosya adları aynı). 2b: "Sürücünün çukur işareti". **Eğilim çizgisi YOK** (Theil-Sen denendi;
-    Fable denetimi: puanlar 6 değer aldığı için hızda eğim tam 0, işarette tek çiftin yarısı; hiçbiri Holm'dan sonra
+    kör denetim: puanlar 6 değer aldığı için hızda eğim tam 0, işarette tek çiftin yarısı; hiçbiri Holm'dan sonra
     anlamlı değil; kullanıcı "çizgisiz uygula"). Denetimin diğer düzeltmeleri uygulandı: 3B "en düzgün sokak (K17)"
     YANLIŞTI (ölçüme göre en düzgün K11: a_w 2,52, ln indeks 1,43; K17 sürücünün en iyi puanı) → grafikte ve
     `konfor_oneriler` raporunda düzeltildi; 1B "±1 (29)" → "açık bantla birlikte ±1 içinde (29)"; eksenlerde ondalık
@@ -204,7 +204,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   özet / abstract içindekilerden önce, "tablo", çizelge yazısı altta ve sola dayalı, karışık başlık biçimi, 6 anahtar
   kelime, IEEE + alfabetik kaynakça, kılavuzda olmayan özgeçmiş. Grafiklerin içindeki büyük başlıklar tezde şekil yazısıyla
   çakışabilir: başlıksız sürümler gerekebilir. Literatür taraması henüz yapılmadı.
-  **Literatür taraması (19 Aralık, kullanıcı "önce literatür taraması", deep-research; araştırmacılar Sonnet):** notlar
+  **Literatür taraması (19 Aralık, kullanıcı "önce literatür taraması", deep-research; araştırmacı ajanlar):** notlar
   `tez/literatur/research_notes/Mikromobilite çukur ve konfor literatürü/` (8 konu notu + `0_kaynak_dogrulama.md`: 191
   kaynak Crossref / arXiv ile denetlendi: 147 doğrulandı, 11 düzeltildi, 17 Crossref dışı sayfa var, 10 doğrulanamadı, 6
   bulunamadı; yalnız ilk üç gruba atıf), rapor `tez/literatur/reports/Mikromobilite çukur ve konfor literatürü.md` (80
@@ -289,7 +289,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   `sonuc_10m.gpkg`: dogru daire, cizgi, kacirilan üçgen, fazladan yıldız) / Adım 7 sonuç 5 m ve 15 m / Adım 8 puan
   (`puan.gpkg`) / Adım 1-4 (15 m seçim alanları `ayni_gecis_15m`'e eklendi, `aday_5m` yeni) / İNSAN / CLAUDE. Kullanıcı ve
   arkadaşı bunu kontrol edecek; test (1-2 Aralık) karşılaştırmasını kendileri QGIS'te yapacak, Claude'unki en son.
-  **Kör denetim (18 Aralık, kullanıcı istedi; Fable modelinde ayrı ajan, salt okuma, test eşleştirmesi yasak):** bu oturumun
+  **Kör denetim (18 Aralık, kullanıcı istedi; ayrı ajan, salt okuma, test eşleştirmesi yasak):** bu oturumun
   26 iddiasından 25'i doğrulandı. Yanlış çıkan: çakışma grup sayısı 32 değil 31. Claude'un grup numaralama kodu, iki önceki
   grubu birbirine bağlayan satırda grupları birleştirmiyordu (birleşim-bul gerekir); bu yüzden 15 m'de `20261125_030223`
   kaydındaki 5 satırlık grup ikiye bölünmüştü. Seçim ve sonuçlar etkilenmedi (42 çift programla aynı). Paketteki
@@ -400,7 +400,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   grafiği (`tampon_10m_karsilastirma.png`, `_hizali.png`) bu listede yok; depoda duruyor.
   Veriyle sınanmadı: kaçırılanların yalnız 8 / 35'inde basış saniyesi ve öncesinde ≥ 30 tepe yok (açıklamaya uyan);
   27'sinde ≥ 30 tepe var ama 10 m içinde Claude noktası yok (başka neden: taban oranı, 10 m dışı, başka işaretle eşleşme).
-  **İkinci kör denetim (18 Aralık, kullanıcı istedi; Fable, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
+  **İkinci kör denetim (18 Aralık, kullanıcı istedi; ayrı ajan, salt okuma):** test karşılaştırmasının 19 iddiasının 19'u
   doğrulandı. Ajan eşleştirmeyi kendi kesin çözücüsüyle gün dosyalarından yeniden hesapladı (`_macar`'dan bağımsız), sayılar,
   9A / 9B, puan, proje (41 / 41 katman, stiller korunmuş), rehber ve commit tutarlı.
 - **19 Aralık:** şema üç satıra ayrıldı (kullanıcı istedi): kaçırılan 1 geniş, yumuşak çökük (sarsıntı yavaş, tepe
@@ -409,13 +409,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   sınanamadı). Hocaya sayfadaki şema ve "Sürücünün açıklaması" paragrafı bu üç satırlı hâle çevrildi (kullanıcı
   "Sayfayı güncelle"); sınama bölümünde 1. / 2. satıra atıf var. Fazladandaki "zemin biraz sarsıntılı" yazısı veriyle
   desteklenmedi; kaldırılması önerildi, cevap yok.
-  **Gemini'nin 9 grafiği yeniden çizildi (19 Aralık; önce plan + Fable denetimi, sonra kod, aşağıda):** arkadaşın Gemini grafikleri (zip, depoda
-  yok) en yakın komşu / geçiş sınırsız / bire bir değil eşleme kullanmış (82 / 18 / 26, eşleşen insan 72; Fable denetimi
+  **Gemini'nin 9 grafiği yeniden çizildi (19 Aralık; önce plan + kör denetim, sonra kod, aşağıda):** arkadaşın Gemini grafikleri (zip, depoda
+  yok) en yakın komşu / geçiş sınırsız / bire bir değil eşleme kullanmış (82 / 18 / 26, eşleşen insan 72; kör denetim
   birebir yeniden üretti). Kullanıcı kararları: güven eşiği yok (güven = tepe / oranın işlevi, ≥ 0,5; Gemini'nin 0,55'i
   doğru eşlemeyle kesinlik %74-78, duyarlılık %50, %90,9 değil); yerine tepe / zemin ve karar alanı (30 / 7,5 donmuş eşik
   diye etiketli). Yakın planlar beş kesitin (K17 K21 K24 K28 K29) gidişinden (doğru 12, kaçırılan 7, fazladan 4) +
   beşinci fazladan bütün veriden. Renkler Gemini'deki gibi (doğru yeşil, fazladan kırmızı, kaçırılan turuncu); haritada
-  işaret üçgen, Claude yıldız. Plan dosyası oturum klasöründeydi. Fable denetiminin düzeltmeleri: 63 çiftte basış − darbe
+  işaret üçgen, Claude yıldız. Plan dosyası oturum klasöründeydi. kör denetimin düzeltmeleri: 63 çiftte basış − darbe
   ortancası 0,58 sn (0,59 raporun n = 96 tanımı); 6. grafikte merkez mevcut kural (doğru / kaçırılan işaret, fazladan
   Claude); p'ler ortanca farkı permütasyonu (MWU değil, rapordaki test); döngüsel görüntülere (4B, 6B, kaçırılanın
   hissedilen darbesi) dipnot; 5B'de "bire bir değil" uyarısı; başka geçişlerin noktaları haritada yok.
@@ -434,7 +434,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   (10 m içinde 71 Claude / 64 işaret, TP 63), 6 daire (en büyük dikey_tepe TP 48,6 / FP 39,6 / FN 39,6, tanım gereği;
   doğruluk 5,12 / 5,00 / 5,25 m, p 0,59 / 0,66; bir TP dairesi 31,5 m, eksen dışı), 7-9 yakın planlar (TP: K24 0,31,
   K21 1,32, K29 3,36, K17 3,62, K28 9,37 m; FP: K21 C2, K17 B, K29 C2 ×2, K30 A (sürücü 3,8 sn geç, 11,0 m); FN: K24 B,
-  K24 C1, K28 C2, K24 C2 (oran en küçük), K28 C2 (en büyük); Fable'ın hesabıyla aynı). (Sonra hoca sayfasına kondu, aşağıda.)
+  K24 C1, K28 C2, K24 C2 (oran en küçük), K28 C2 (en büyük); denetçi ajanın hesabıyla aynı). (Sonra hoca sayfasına kondu, aşağıda.)
   **Sonra (19 Aralık, kullanıcı):** renkler uyumlandı: sade daire grafiklerinde çubuk = sınıf rengi (TP yeşil, FN
   turuncu, FP kırmızı), yıldız haritalardaki gibi (TP dolu yeşil, FP içi boş kırmızı); şemada kaçırılan #E69F00,
   fazladan #D55E00 (eski sade olmayan grafikler bayt bayt aynı). **Grafiklerde Gemini'den düzeltilenler yazılmaz**
