@@ -169,7 +169,9 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
 - **19 Aralık:** şema üç satıra ayrıldı (kullanıcı istedi): kaçırılan 1 geniş, yumuşak çökük (sarsıntı yavaş, tepe
   30'un altında), kaçırılan 2 sarsıntılı yolda küçük çukur (taş darbeleri 12-20, çukur ~37: eşiği aşar ama zeminin
   7,5 katına ulaşmaz), fazladan aynı. Dipnot veriyle sınamayı özetler (19 / 35 C2, 7 / 35 tepe < 30, 1. satır
-  sınanamadı). Yeni şemanın onayı ve hocaya sayfadaki eski şemanın değiştirilmesi bekleniyor.
+  sınanamadı). Hocaya sayfadaki şema ve "Sürücünün açıklaması" paragrafı bu üç satırlı hâle çevrildi (kullanıcı
+  "Sayfayı güncelle"); sınama bölümünde 1. / 2. satıra atıf var. Fazladandaki "zemin biraz sarsıntılı" yazısı veriyle
+  desteklenmedi; kaldırılması önerildi, cevap yok.
 - **18 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır, yalnız kullanıcıya
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.
