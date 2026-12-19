@@ -47,6 +47,17 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     Hocaya kısa mesaj `veri/test/hocaya_mesaj_sokak_uclari.md` **gönderildi (19 Aralık), son paragraf olmadan**: geliştirme
     verisindeki fark, "istatistiksel olarak anlamlı değil" çekincesi ve "tezde yön gösteren bulgu" planı hocaya gitmedi.
     Tezde bu çekince yazılmalı (sürücü çıkışta 9, beklenen 13,6, p 0,24; Claude 15 / 13,9, p 0,77).
+  - **Konfor puanı incelemesi (19 Aralık, kullanıcı "ilk üçüyle başla"):** kurallar sonuçlardan önce (`3ec780b`,
+    `veri/test/konfor_puani_kurallar.md`), sonra `analiz/konfor_puani.py` → `veri/test/konfor_puani_20261201-02.md` + `.csv`;
+    grafik `analiz/konfor_puani_grafik.py` → `grafikler/konfor_puani.png` (A indeks-puan, B 5 × 5 kabarcık, C gidiş-dönüş).
+    Test 31 geçiş (sürücü 1: 6, 2: 14, 3: 9, 4: 2, 5: 0): Claude tam 10 (rastgele karıştırma beklenen 10,3, p 0,64), ±1 29
+    (p 0,003), ortalama mutlak fark 0,74, karesel ağırlıklı kappa 0,50 (p 0,003), Spearman 0,38 (yuvarlanmamış indeksle
+    0,45; sokak düzeyinde 0,49, p 0,024). **"Hep 2" (geliştirmenin de en sık puanı) tam 14, ±1 29, fark 0,61: tezde "±1
+    %94" tek başına yazılmaz.** Sürücü 1 / 2 / 3 sokaklarının indeks ortancası 11,0 / 11,0 / 9,6 (indeks ayırmıyor), K17
+    (4) ~5,3; eğim test −1,69, geliştirme −3,43 (geliştirmeye EKK aynen 9,89 / −3,43 çıktı). Tutarlılık: iki yöne aynı
+    puan sürücü 12 / 14, Claude 9 / 14; Claude farkı hızla ilişkisiz (ρ 0,08), iki yönde ölçülen RMS farkından. Okuma: asıl
+    sorun indekste; 2.0 için yön (sınanmadı): sert darbe sayısı, iki yönün ortalaması. Öneriler 4-7 (sürücünün puanını
+    ne belirliyor, hız, ISO 2631, harita) bekliyor.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
