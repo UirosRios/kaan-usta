@@ -88,6 +88,18 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     sokak 2,5-5,2 m/s², 17'si de "aşırı rahatsız" (> 2), ham RMS ile 0,98, a_w / RMS 0,43-0,54, gücün ortanca %65'i
     > 30 Hz; sürücüyle ρ a_w −0,40, RMS −0,46, indeks −0,49. `konfor_puani` raporunun son maddesi bu sonuca bağlandı.
     Öneri 7 (QGIS haritası) en sona kaldı.
+  - **QGIS projesi son hâli (19 Aralık 18.52, kullanıcının zip'i; depoya konmaz, adını içerir):** renkler değişti: TP
+    #1EC51F daire 3,5, FP #DB1E2A yıldız 4,5, FN #FF9100 üçgen 4,5 (ince koyu kenar), GPS noktaları Blues `dikey_rms` 5
+    sınıf, altlık VersaTiles Graybeard (vector.openstreetmap.org; bulut oturumundan erişiliyor). Grafiklerdeki renklerden
+    (#009E73 / #D55E00 / #E69F00) farklı; tek dizi seçimi kullanıcıya soruldu. Yeni düzen `tez_mekansal_dogruluk` (A4 yatay,
+    harita 1:2200, sayfadan 2-3 mm taşıyor). **Düzeltildi (kullanıcı "scalebar bağlantılı değil, sen düzelt"):** ölçek
+    çubuğu haritaya bağlı değildi, bölme 28,66 mm'de kalmıştı (çubuğun "150 m"si gerçekte 126 m); bağlandı, 2 × 75 m doğru
+    uzunlukta (68 mm) Ağabey Sk. ucundaki noktaların üstüne bindiği için 2 × 50 m (22,73 mm; 300 dpi çıktıda ölçüldü);
+    kuzey oku haritaya bağlandı, 1,07° eğikliği sıfırlandı (ızgara kuzeyi; gerçek kuzeyle fark 0,64°); ölçek, kuzey oku
+    ve lejant sayfanın içine alındı (sağ alt / sağ üst / sol alt köşeye sabit; önce "150 m"nin "m"si, okun ucu ve lejantın
+    son satırı kesiliyordu). Yöntem: .qgs'te yalnız üç `LayoutItem` satırı değiştirildi (QGIS'le başsız kaydetmek harita
+    penceresi durumunu siliyor, kullanıcı adını yazıyor); QGIS 4.2.3'te açılıp çizildi. Önerilen (yapılmadı): lejanda
+    mavi GPS noktaları, OSM atfı, sınıf adları grafiklerdeki gibi ("Doğru (TP)").
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
@@ -674,7 +686,8 @@ Türkçe Excel biçimi: sütun ayırıcı `;`, ondalık ayırıcı `,`. Başlık
   Varsayılan değişirse raporu ve `analiz/ornek*` örnek çıktılarını yeniden üret.
 - **QGIS 4.2.3 bulut oturumuna kurulabilir** (18 Aralık; kullanıcının sürümü): conda-forge'dan micromamba ile
   (`api.anaconda.org/package/conda-forge/micromamba` → `bin/micromamba`; `micromamba create -p <oturum>/qgis4 -c conda-forge
-  qgis=4.2.3 python`, ~3,3 GB, birkaç dk). Paket `libdraco.so.9` istiyor, ortama draco 1.5.9 (`.so.11`) geliyor: `ln -s
+  qgis=4.2.3 python`, ~3,3 GB, birkaç dk; 19 Aralık: micromamba 2.10 `conda.anaconda.org/conda-forge/linux-64/
+  micromamba-2.10.0-0.tar.bz2`, Python bağları `share/qgis/python` → PYTHONPATH'e eklenir). Paket `libdraco.so.9` istiyor, ortama draco 1.5.9 (`.so.11`) geliyor: `ln -s
   libdraco.so.11 lib/libdraco.so.9` ile açıldı. Başsız: `QT_QPA_PLATFORM=offscreen`, `QgsApplication([], True)`. Kullanıcının
   4.2.3 projesi okundu, katmanı değiştirilip yazıldı, baştan açılıp denetlendi, önizleme çizildi (altlık ağsız çizilmez).
   Bununla üretildi: "gelistirme_prova.zip" (prova projesi: 1-2 Aralık projesinin stilleri, HAM VERİ grubu yok çünkü
