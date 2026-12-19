@@ -182,6 +182,14 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   ortancası 0,58 sn (0,59 raporun n = 96 tanımı); 6. grafikte merkez mevcut kural (doğru / kaçırılan işaret, fazladan
   Claude); p'ler ortanca farkı permütasyonu (MWU değil, rapordaki test); döngüsel görüntülere (4B, 6B, kaçırılanın
   hissedilen darbesi) dipnot; 5B'de "bire bir değil" uyarısı; başka geçişlerin noktaları haritada yok.
+  Sonraki kararlar: kaçırılandan kuralla 5 örnek; beşinci fazladan A sınıfı (K30, `20261202_000350`, 24,5 sn, 11,0 m;
+  başlıkta "10 m önceden seçildi, değişmez"); 5B sınıfa göre boyalı bantlar; Gemini'nin 5A'sı 1A ile birleşti (bire bir
+  eşlemede aynı 63 mesafe), grafik 5 tek panel; 6A (nokta sayısı = hız) önerildi çıkarılsın, cevap yok.
+  **Çizildi (19 Aralık):** `analiz/hoca_grafikleri.py` → `veri/test/grafikler/hoca_1_konum_sapmasi.png` (A: 63 çift
+  2 m bantlar, ilk 4 m'de 53 / %84, ortanca 2,8 m; B: logaritmik eksen, kaçırılan / fazladanda aynı geçişte en yakın
+  karşılık ortanca 28,5 / 28,4 m) ve `hoca_2_esik_duyarliligi.png` (duyarlılık + şansla beklenen 3-20 m, altta tablo;
+  ön kayıtlı eşikler dolu, keşif boş) + CSV'ler. Renkler Okabe-Ito (doğru #009E73, fazladan #D55E00, kaçırılan #E69F00;
+  dataviz doğrulayıcısı geçti). Kullanıcıya gösterildi; 3-9 biçim onayından sonra.
 - **18 Aralık sonu:** her şey `main`'de. Açık sorular: (1) şemanın kaçırılan grafiği (19 Aralık'ta çözüldü, yukarıda); (2) hocaya sayfa (https://claude.ai/artifact/SqpxQT2iuSkc5EXj9KBF9R) hazır, yalnız kullanıcıya
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.
