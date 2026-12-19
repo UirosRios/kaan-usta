@@ -33,11 +33,16 @@ A sınıfında işaret ile Claude noktası arası (en yakın): 14,7 m (ortanca, 
 |---|---|---|---|
 | A | sürücü bastı ama işaret 10 m'den uzak (kaçırılan olarak sayıldı) | 3 | %8 |
 | B | sürücünün yakındaki basışı başka bir Claude noktasıyla eşleşti | 7 | %19 |
-| C1 | sürücü basmadı; nokta geçişin ilk ya da son 5 sn'sinde | 0 | %0 |
-| C2 | sürücü basmadı; nokta geçişin ortasında | 27 | %73 |
+| C1 | sürücü basmadı; nokta sokak girişinde ya da çıkışında (hareketin ilk ya da son 5 sn'si) | 10 | %27 |
+| C2 | sürücü basmadı; nokta geçişin ortasında | 17 | %46 |
 | | **Toplam** | **37** | |
 
 A sınıfında Claude noktası ile işaret arası (en yakın): 14,7 m.
+
+C1 / C2 ayrımı: hareketli kısım GPS hızının 3 km/h'i aştığı ilk ve son GPS noktası arasıdır; C1 bunun ilk ya da son
+5 sn'si. **Düzeltme (19 Aralık 2026):** ilk sürüm 5 sn'yi ivme kaydının başından ve sonundan sayıyordu ve C1'i 0 buldu.
+Sürücü başta ve sonda durarak beklediği, algoritma da 3 km/h'in altında nokta koymadığı için o tanım hiçbir noktayı
+yakalayamazdı. Sokak girişi ve çıkışının ayrıntılı analizi: `uc_fazladan_20261201-02.md`.
 
 ## Darbe ölçüleri (ortanca, parantezde çeyrekler)
 

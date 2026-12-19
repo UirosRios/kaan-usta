@@ -16,7 +16,12 @@ Kaçırılan sınıfları (ilk uyan): A) o pencerede eşleşmemiş Claude noktas
   C2) tepe >= 30 ama tepe / zemin < 7,5 (çevresinden belirgin ayrılmıyor), C3) iki koşul da tamam ama hız < 3 km/h,
   C4) diğer.
 Fazladan sınıfları: A) o pencerede kaçırılan bir işaret var (sürücü bastı, ama 10 m'den uzak); B) o pencerede başka
-  Claude noktasıyla eşleşmiş bir işaret var; C) sürücü basmadı: C1) geçişin ilk ya da son 5 sn'sinde, C2) ortasında.
+  Claude noktasıyla eşleşmiş bir işaret var; C) sürücü basmadı: C1) sokak girişi / çıkışı: hareketli kısmın (GPS hızı
+  >= 3 km/h olan ilk ve son GPS noktası arası) ilk ya da son 5 sn'si, C2) ortası.
+  DÜZELTME (19 Aralık 2026): ilk sürüm 5 sn'yi ivme kaydının başından / sonundan sayıyordu. Sürücü başta ve sonda durarak
+  beklediği (ortanca 6,7 / 5,8 sn) ve algoritma 3 km/h'in altında nokta koymadığı için o tanım hiçbir noktayı
+  yakalayamazdı (C1 0 / 27 çıkmıştı). Doğru tanımla C1 10, C2 17. Geliştirmedeki "fazladanların yarısı geçiş uçlarının
+  5 sn'sinde" bulgusu (20'nin 10'u) bu tanımla yeniden üretilir. Ayrıntılı uç analizi: analiz/uc_fazladan.py.
 Ölçüler (her olayın darbesi için; doğruda eşleşen Claude noktası, fazladanda Claude noktası, kaçırılanda hissedilen darbe):
   tepe (|dikey|, m/s²), zemin (±5 sn ortanca, kendi ±0,5 sn'si hariç; algoritmanın tabanı), oran (tepe / zemin), hız.
   İlk sürümdeki "yavaş bileşen" (0,25 sn ortalama, ±1 sn) geri çekildi: darbenin boyunu izliyordu (tepe ile Spearman 0,70).
@@ -56,7 +61,7 @@ KACIRILAN_AD = {"A": "Claude darbeyi buldu ama nokta işaretten 10 m'den uzak",
 OLCU_AD = {"tepe": "tepe (m/s²)", "zemin": "zemin (m/s²)", "oran": "tepe / zemin", "hiz": "hız (km/h)"}
 FAZLADAN_AD = {"A": "sürücü bastı ama işaret 10 m'den uzak (kaçırılan olarak sayıldı)",
                "B": "sürücünün yakındaki basışı başka bir Claude noktasıyla eşleşti",
-               "C1": "sürücü basmadı; nokta geçişin ilk ya da son 5 sn'sinde",
+               "C1": "sürücü basmadı; nokta sokak girişinde ya da çıkışında (hareketin ilk ya da son 5 sn'si)",
                "C2": "sürücü basmadı; nokta geçişin ortasında"}
 
 
@@ -66,6 +71,9 @@ class Sinyal:
         self.t = ivme[0]
         self.d = dikey_sarsinti(*ivme)
         self.a = [abs(v) for v in self.d]
+        # Hareketli kısım: GPS hızı >= 3 km/h olan ilk ve son GPS noktası (sürücü başta ve sonda durarak bekler)
+        hareket = [g["t"] for g in kayit.gps if g["hiz_kmh"] is not None and g["hiz_kmh"] >= P["hareket_kmh"]]
+        self.hareket = (hareket[0], hareket[-1])
 
     def aralik(self, t0, t1):
         return bisect.bisect_left(self.t, t0), bisect.bisect_right(self.t, t1)
@@ -80,7 +88,7 @@ class Sinyal:
         hiz = konum_at(self.kayit.gps, t[i])[2]
         return {"t_darbe": t[i], "tepe": a[i], "zemin": zemin, "oran": a[i] / zemin if zemin > 0 else float("inf"),
                 "hiz": hiz,
-                "uc": t[i] - t[0] < UC_S or t[-1] - t[i] < UC_S}
+                "uc": t[i] - self.hareket[0] < UC_S or self.hareket[1] - t[i] < UC_S}
 
     def indeks(self, ts):
         """Dosyadaki (3 ondalığa yuvarlanmış) zamana en yakın örnek."""
@@ -271,6 +279,11 @@ A sınıfında işaret ile Claude noktası arası (en yakın): {ozet(r["ilgili_m
 {say("fazladan", FAZLADAN_AD)}
 
 A sınıfında Claude noktası ile işaret arası (en yakın): {ozet(r["ilgili_m"] for r in fA)} m.
+
+C1 / C2 ayrımı: hareketli kısım GPS hızının 3 km/h'i aştığı ilk ve son GPS noktası arasıdır; C1 bunun ilk ya da son
+5 sn'si. **Düzeltme (19 Aralık 2026):** ilk sürüm 5 sn'yi ivme kaydının başından ve sonundan sayıyordu ve C1'i 0 buldu.
+Sürücü başta ve sonda durarak beklediği, algoritma da 3 km/h'in altında nokta koymadığı için o tanım hiçbir noktayı
+yakalayamazdı. Sokak girişi ve çıkışının ayrıntılı analizi: `uc_fazladan_20261201-02.md`.
 
 ## Darbe ölçüleri (ortanca, parantezde çeyrekler)
 

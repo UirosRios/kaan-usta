@@ -312,7 +312,7 @@ NEDEN_KISA = {
                   "C3": "C3: iki koşul tamam, ama hız 3 km/h'in altında"},
     "fazladan": {"A": "A: sürücü bastı, ama işaret 10 m'den uzak (FN sayıldı)",
                  "B": "B: sürücünün yakındaki basışı başka Claude noktasıyla eşleşti",
-                 "C1": "C1: sürücü basmadı; geçişin ilk / son 5 sn'si",
+                 "C1": "C1: sürücü basmadı; sokak girişi ya da çıkışı (ilk / son 5 sn)",
                  "C2": "C2: sürücü basmadı; geçişin ortası"},
 }
 
