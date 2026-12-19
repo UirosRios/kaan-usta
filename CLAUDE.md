@@ -242,8 +242,11 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   (1.1 Amaç, 1.2 Literatür Özeti; raporun 8 paragraflık iskeleti) → (5) Sonuçlar ve Öneriler → (6) Özet / Abstract, önsöz,
   listeler → (7) Word şablonuna aktarma (başlıksız grafikler) → (8) sayı denetimi betikle + kör denetim + Türkçe tarama →
   danışman. Her bölüm: ana hat → onay → taslak → tara.py → kullanıcı ve Kaan okur → düzeltme. **Taslaklar bu açık depoya
-  konmaz** (intihal taraması, öğrenci no); kullanıcı ayrı bir **özel depo** açıyor (adı açılınca buraya yazılacak; Kaan
-  eklenecek); bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
+  konmaz** (intihal taraması, öğrenci no); taslaklar özel depo **`UirosRios/kaan-usta-priv`**'de (19 Aralık açıldı;
+  oturuma `add_repo` ile push erişimli eklenir, `/home/user/kaan-usta-priv`'e klonlanır, doğrudan `main`; kendi
+  CLAUDE.md'si var; ilk commit `643ba56`: README, kurallar, `taslak/00_iskelet.md` = içindekiler iskeleti + şekil /
+  çizelge planı, kullanıcının onayını bekliyor). Kaan'ı özel depoya kullanıcı ekler (ortak çalışan API'si bu
+  oturuma kapalı). Bu depo açık kalır (mühür kanıtı, danışman bağlantıları). Taslağı Claude yazar, Kaan kendi diliyle
   sahiplenir; YTÜ / YÖK yapay zekâ beyan kuralı danışmana sorulacak. **Model adı hiçbir depoya yazılmaz** (Claude'un
   çalışma kuralı): taslakta yer tutucu, gerçek ad Word birleştirmesinde depoya girmeyen yerel bilgi dosyasından (öğrenci
   no gibi) ya da Kaan elle yazar. Kaynaklar taslakta yazar-yıl anahtarıyla, numaralar en sonda betikle ilk geçiş sırasına
