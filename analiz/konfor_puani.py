@@ -480,10 +480,11 @@ uyumluyken sürücüyle çok daha yüksek tam uyum beklenemez.
   sokak, 5 yok; testteki eğimin küçük çıkması K17'ye ve dar puan aralığına bağlı.
 - **Tutarlılık:** Claude iki yöne {ayni_c} / {len(iki)} sokakta aynı puanı verdi. Ham sarsıntı farkı büyük ölçüde hızdan;
   hız düzeltmesinden sonra kalan fark hızla ilişkisiz, ama yön etkisi mi oynaklık mı ayrılamıyor.
-- **Sonraki adım için yön (sınanmadı):** sürücü sarsıntılı sokakları genel sarsıntı düzeyinden başka bir şeyle, örneğin
-  tek tek sert darbelerle ayırıyor olabilir. Bu bir hipotezdir; sürücünün işaret sayısı puanla aynı kişiden geldiği için
-  kanıt sayılmaz. Yeni bir test gecesinde daha çok düzgün sokak ve her sokakta aynı yönde en az iki geçiş, tekrarlanabilirliği
-  ve yön etkisini ayırmayı sağlar. Algoritma 1.0 değişmez.
+- **Hipotez ve sonrası:** sürücü sarsıntılı sokakları genel sarsıntı düzeyinden başka bir şeyle, örneğin tek tek sert
+  darbelerle ayırıyor olabilir. Bu, konfor puanının 4. önerisinde sınandı ve desteklenmedi: sert darbe sayısı indeksle aynı
+  bilgiyi taşıyor (`konfor_oneriler_20261201-02.md`). Yeni test sürüşü yapılmayacak; tekrarlanabilirliği ve yön etkisini
+  ayırmak için gereken (daha çok düzgün sokak, her sokakta aynı yönde en az iki geçiş) tezde öneri olarak yazılır.
+  Algoritma 1.0 değişmez.
 
 Grafik: `grafikler/konfor_puani.png` (`analiz/konfor_puani_grafik.py`).
 """

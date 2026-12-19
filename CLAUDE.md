@@ -72,8 +72,22 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     hipotez; en çok 4 önceden yazılmış ölçü, K17'li / K17'siz, model yok. (5) çift içi hız üssü 1,02 (0,50-1,55; ajan
     hesapladı, "önceden görülen"); raporlayıp kapat. (6) ISO 2631 Wk: değer düşük, her sokak en üst sınıfta (> 2 m/s²),
     Wk-RMS ham RMS ile 0,98, 125 Hz bandı sınırlı ("önceden görülen") → tezde bir paragraf. (7) harita: sunum değeri,
-    zemin türü sonuçlara bakmadan yazılmalı. Yeni test gecesi önerisi: daha çok düzgün sokak, her sokakta aynı yönde ≥ 2
-    geçiş.
+    zemin türü sonuçlara bakmadan yazılmalı.
+  - **YENİ TEST SÜRÜŞÜ YAPILMAYACAK (kullanıcı, 19 Aralık).** Test gecesinden sonraki bütün keşif bulguları doğrulanamaz,
+    tezde hipotez / tartışma / öneri olarak yazılır (daha çok düzgün sokak, her sokakta aynı yönde ≥ 2 geçiş: öneri).
+  - **Konfor öneri 4-6 yapıldı (19 Aralık, kullanıcı "öneri 4-6 arasını yap, 7'yi en son yaparız"):** kurallar önce
+    (`58f0356`, `veri/test/konfor_oneriler_kurallar.md`), sonra `analiz/konfor_oneriler.py` (numpy; grafikenv) →
+    `veri/test/konfor_oneriler_20261201-02.md` + `.csv`; grafikler `analiz/konfor_oneriler_grafik.py` →
+    `grafikler/konfor_belirleyenler.png`, `konfor_hiz_iso.png`. (4) sokak düzeyinde sürücü puanıyla Spearman (p iki yönlü,
+    Holm 4): ln indeks −0,49 (p 0,047, Holm 0,17; K17'siz −0,39), sert darbe / 100 m (≥ 30, 1 sn ayrık, hareketli, oran
+    koşulu yok) −0,50 (0,043; −0,40), ln indeksle 0,92 ilişkili, indeks sabit kısmi −0,15 → "sert darbeyle ayırıyor"
+    hipotezi desteklenmedi; sürücü işareti / 100 m +0,32 (TERS yön, p 0,21; kısmi +0,40): en kötü puanlı K16 / K21 / K29
+    100 m'de 0,9-1,2 işaret, K31 6,1 / K24 4,8 → işaret genel sarsıntıyı değil zeminden ayrılan darbeyi gösteriyor gibi
+    (sürüş kuralına uyar; hipotez); hız +0,21. (5) çift içi hız üssü test 1,02 (0,51-1,55), K17'siz 1,00, geliştirme bütün
+    çiftler 1,05 (0,77-1,32) → 1,05 reddedilmiyor, hız farkları küçük. (6) Wk ağırlığı standart çizelgeyle ≤ 0,001; a_w
+    sokak 2,5-5,2 m/s², 17'si de "aşırı rahatsız" (> 2), ham RMS ile 0,98, a_w / RMS 0,43-0,54, gücün ortanca %65'i
+    > 30 Hz; sürücüyle ρ a_w −0,40, RMS −0,46, indeks −0,49. `konfor_puani` raporunun son maddesi bu sonuca bağlandı.
+    Öneri 7 (QGIS haritası) en sona kaldı.
   - **Önerilip yapılmayan (kullanıcı seçmedi):** QGIS katmanı (giriş / çıkış dilimleri + FP'ler, elle saymak için) ve
     tezin sonuç bölümü için Türkçe paragraf. Açık soru: şemanın fazladan satırındaki "zemin biraz sarsıntılı" yazısı
     veriyle desteklenmiyor, kaldırılsın mı (cevap yok).
@@ -329,7 +343,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   açık, paylaşımı kullanıcı yapar; (3) yavaş hareketi sınamak için önerilen (sayfada yazıyor): sürücünün üzerinde ikinci
   telefon ya da her işarette hissin türü (ani / yavaş) için ayrı tuş; ikisi de istenmedi.
 - **Sürücü körlüğü artık yok:** kullanıcı geliştirme sonuçlarını (gecikme 0,75 sn, şans düzeyi vb.) 1 Aralık'ta gördü. Yeni test
-  sürüşü yapılırsa bunu sınır olarak yaz.
+  sürüşü yapılmayacak (19 Aralık); yapılırsa bunu sınır olarak yaz.
 - **Hocaya sayfalar** (aşağıda "Kullanıcı ve çalışma tercihleri"): Sistem Özeti, Veri Sözlüğü, Algoritma (7 Aralık; "Basitçe"
   bölümü + "Teknik ayrıntı"). Kaynak HTML'ler oturumun geçici klasöründeydi, kayboldu: güncellemek için `Artifact read` ile oku,
   yeni dosyaya yaz, aynı URL'ye yayımla.
