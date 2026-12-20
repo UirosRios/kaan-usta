@@ -303,6 +303,14 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   geliştirme yağışsız. Şekil 2.1: "dil modeline verilmedi", "Sürücü dosyaları depoya eklendi", "bir kısmının kuralları
   önceden yazıldı". "Danışman" sözcüğü CLAUDE.md'nin eski kısımlarında (ör. "danışmanla planlandı", oturtma kararı) bir
   yapay zekâ danışmanı için kullanılmış olabilir; tezde bu kararlar tez danışmanına mal edilmez.
+  **Bölüm 2 taslak 2 (20 Aralık; kullanıcı Word'de 2.4'e kadar düzeltti):** anlatıcı tez yazarı (Kaan); "insanlar"
+  yerine yapan söylenmez ya da "tarafımca" (Kaan), "sürücüyle birlikte tarafımızca", "danışmanımın önerisiyle"; etken
+  birinci şahıs fiil yok; Kaan bütün kararlarda sürücüyle birlikteydi (kullanıcı). Cümle sonu -mıştır %48 → %25; "-dı" ve
+  "-mektedir" yok; noktalı virgül, iki nokta, "ise", çıplak "(2.4.1)" göndermesi azaltıldı (YTÜ örnek tezi: -mektedir
+  %41, -dır %19, birinci şahıs 0). Ayrı ajan denetiminden sonra: kod denetimi insana mal edilmez (insanlar sonuçları
+  denetleyip onayladı), "dört temel karar" + öteki ayrıntılar dil modelinin önerisi, konfor ve test denetimlerini yapay zekâ
+  ajanlarının yaptığı beyanda. Kurallar özel deponun CLAUDE.md'sinde. Word: `word_aktar.py --bilgi <yerel json>` model
+  adını Word'de doldurur (depoda yer tutucu kalır). Word / PDF kullanıcıya verildi (33 sayfa).
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
