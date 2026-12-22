@@ -311,6 +311,14 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   denetleyip onayladı), "dört temel karar" + öteki ayrıntılar dil modelinin önerisi, konfor ve test denetimlerini yapay zekâ
   ajanlarının yaptığı beyanda. Kurallar özel deponun CLAUDE.md'sinde. Word: `word_aktar.py --bilgi <yerel json>` model
   adını Word'de doldurur (depoda yer tutucu kalır). Word / PDF kullanıcıya verildi (33 sayfa).
+  **ISO 2631-1 metni geldi ve okundu (22 Aralık; TSE nüshası YTÜ'ye lisanslı: PDF ve çizelgeleri depoya konmaz):** Wk
+  ağırlığı, Ek A değişkenleri, a_w tanımı ve Ek C aralıkları betikle aynı. Tezde dikkat: standart **sınır değer koymaz** (Ek C
+  bilgilendirici: toplu taşımada yaklaşık tepkiler, üç eksenli toplam a_v için; bizimki yalnız dikey a_w); ayakta duranda ölçüm yeri
+  ayakların bastığı yüzey, uzuvlara doğrudan iletilen titreşim kapsam dışı. Ani tepeli sinyalde ek ölçü ister (tepe çarpanı
+  > 9, MTVV / a_w > 1,5, VDV oranı > 1,75). Deneme hesabı (depoda betik / rapor YOK, teze girmez): 31 geçişin 30'u en az bir
+  koşulu aşıyor (tepe çarpanı 7, MTVV 30, VDV 5 geçiş); üç eksenli a_v sokak başına 2,9-6,1 m/s²: hepsi yine > 2. Bekleyen
+  kullanıcı kararı: 2.5.6'daki "standardın sınırları" cümlesi ve bu ölçülerin rapora eklenmesi. A1 nüshası 2009 taslağı
+  (DAmd 1), hesabı etkilemiyor; TSE kapağındaki "1985" yanlış, metin 1997 baskısı.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
