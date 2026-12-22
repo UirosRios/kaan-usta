@@ -315,10 +315,18 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   ağırlığı, Ek A değişkenleri, a_w tanımı ve Ek C aralıkları betikle aynı. Tezde dikkat: standart **sınır değer koymaz** (Ek C
   bilgilendirici: toplu taşımada yaklaşık tepkiler, üç eksenli toplam a_v için; bizimki yalnız dikey a_w); ayakta duranda ölçüm yeri
   ayakların bastığı yüzey, uzuvlara doğrudan iletilen titreşim kapsam dışı. Ani tepeli sinyalde ek ölçü ister (tepe çarpanı
-  > 9, MTVV / a_w > 1,5, VDV oranı > 1,75). Deneme hesabı (depoda betik / rapor YOK, teze girmez): 31 geçişin 30'u en az bir
-  koşulu aşıyor (tepe çarpanı 7, MTVV 30, VDV 5 geçiş); üç eksenli a_v sokak başına 2,9-6,1 m/s²: hepsi yine > 2. Bekleyen
-  kullanıcı kararı: 2.5.6'daki "standardın sınırları" cümlesi ve bu ölçülerin rapora eklenmesi. A1 nüshası 2009 taslağı
+  > 9, MTVV / a_w > 1,5, VDV oranı > 1,75). **Ek ölçüler (22 Aralık,
+  kullanıcı onayladı; sonradan eklendi, keşif):** `analiz/iso_ek_olculer.py` → `veri/test/iso_ek_olculer_20261201-02.md` + `.csv`: 31
+  geçişin 30'u en az bir koşulu aşıyor (tepe çarpanı 7, MTVV 30, VDV 5 geçiş); üç eksenli a_v sokak başına 2,9-6,1 m/s²: 17
+  kesitin hepsi yine > 2. `konfor_oneriler` raporuna not eklendi, sayıları aynı. Tezde 2.5.6 paragrafı yenilendi. A1 nüshası 2009 taslağı
   (DAmd 1), hesabı etkilemiyor; TSE kapağındaki "1985" yanlış, metin 1997 baskısı.
+  **Bölüm 2 taslak 3 (22 Aralık, kullanıcının ikinci Word turu işlendi, Word / PDF verildi):** sokak adları **tabelalardaki
+  gibi** (Rızapaşa, Gürbüztürk, Kilaptancı, Muratbey, Dr. Şakirpaşa, Hacı Hüssam, Hüseyinbey; OSM yazımı kullanılmaz); K19 =
+  Leylek Sk. ve Tuğlacı Eminbey Sk., K29 = Dr. Şakirpaşa Sk. ve İlter Ertüzün Sk. "Filtre" (süzgeç değil), "sürücü işareti", |d| =
+  dikey sarsıntının mutlak değeri. **K16 yanlışı:** Mühürdar Karakolu Sokağı, Mühürdar Caddesi'nin (K10) parçası DEĞİL;
+  `ON_KAYIT.md`'de öyle yazılı (mühürlü, değiştirilmez), tezde düzeltildi; "aynı cadde" yalnız K17 için doğru, sayılar değişmez.
+  Word'de boş çıkan şekil / çizelge listelerinin nedeni Türkçe Windows'un liste ayracıydı (`TOC \t "Şekil Yazısı,1"`); özel depodaki
+  `betikler/listeler.py` SEQ alanlarıyla kurup sayfa numaralarını dolu yazıyor (kullanıcının Word'ünde henüz görülmedi).
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve

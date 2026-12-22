@@ -141,8 +141,12 @@ Ek C aralıkları: < 0,315 rahatsız edici değil; 0,315-0,63 biraz rahatsız ed
 - Hıza göre düzeltilmiş indeks sürücü puanını a_w'den ve ham RMS'ten biraz daha iyi izliyor; farklar küçük ve
   betimleme.
 
-**Okuma:** bütün sokaklar standardın en üst sınıfında; sürücünün en iyi puan verdiği sokak (K17) ve ölçüme göre en
-düzgün sokak (K11) dahil: standardın sınıfları bu veride
+**Sonradan eklenen not (22 Aralık, standardın metni okununca):** Ek C bilgilendiricidir, sınır değer koymaz; toplu taşımada
+beklenen yaklaşık tepkileri üç eksenin toplam değeri için verir. Buradaki a_w yalnız dikey eksendir. Üç eksenin toplamı ve
+standardın ani tepeli titreşimde istediği ek ölçüler `iso_ek_olculer_20261201-02.md`'de; sonuç değişmiyor.
+
+**Okuma:** bütün sokaklar Ek C'nin en üst aralığında; sürücünün en iyi puan verdiği sokak (K17) ve ölçüme göre en
+düzgün sokak (K11) dahil: Ek C aralıkları bu veride
 sokakları ayırmıyor. Sayılar gövdenin yaşadığı titreşim olarak okunmamalı:
 
 - Telefon gidonda; standart ise koltuktan ya da ayaktan gövdeye iletilen titreşim için. Titreşim gidondan kollara,
@@ -152,8 +156,8 @@ sokakları ayırmıyor. Sayılar gövdenin yaşadığı titreşim olarak okunmam
   %45-%77; denetim ajanı önceden %65 bulmuştu). Wk bu bölgede 0,43'ten küçük; büyük
   bölümü telefonun ve gidonun kendi titreşimi olabilir. a_w'nin ham RMS'in yarısı kadar çıkması bundan.
 - El-kol titreşimi (ISO 5349, 8-1000 Hz) bu örneklemeyle hesaplanamaz.
-- Tezde bir paragraf yeter: "ISO 2631-1 ağırlıklı ivme hesaplandı; sokakların hepsi en üst sınıfta, ham RMS ile sıralama
-  aynı; telefon gidonda olduğu için standardın eşikleri doğrudan uygulanamaz."
+- Tezde bir paragraf yeter: "ISO 2631-1 ağırlıklı ivme hesaplandı; sokakların hepsi en üst aralıkta, ham RMS ile sıralama
+  aynı; telefon gidonda olduğu için standardın yaklaşık tepki aralıklarıyla doğrudan karşılaştırılamaz."
 
 ## Sınırlar
 
