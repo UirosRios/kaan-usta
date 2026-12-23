@@ -161,7 +161,7 @@ def sekil_sinyal():
     # A: bütün geçiş
     for i, (u, v) in enumerate(durma):
         ax.axvspan(u, v, color="#ededed", zorder=0, label="Durma (hız < 3 km/sa)" if i == 0 else None)
-    ax.plot(t, a, color=GRI, linewidth=0.45, zorder=1, label="Dikey sarsıntının büyüklüğü |d|")
+    ax.plot(t, a, color=GRI, linewidth=0.45, zorder=1, label="Dikey sarsıntının mutlak değeri |d|")
     ax.plot(izgara, sinir, color=MAVI, linewidth=1.2, zorder=2, label="Taban × 7,5")
     ax.axhline(p["tepe_ms2"], color="#333333", linewidth=0.9, linestyle=(0, (5, 3)), zorder=2,
                label="Tepe eşiği (30 m/s²)")

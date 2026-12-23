@@ -342,6 +342,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   yok; betikle yeniden üretilir. Dersler: aynı gpkg katmanı iki süzgeçle açılınca QGIS "unable to open database file" veriyor (ayrı katman
   yaz); aynı işlemde art arda dışa aktarımda altlık boş kalıyor (her harita ayrı işlem); yeniden açılan projede Arial için
   `addFontFamilyReplacement` gerekir. İl sınırları geoBoundaries (CC BY-SA 2.0), şekil yazısında anılır.
+  **Bölüm 2 taslak 6 (23 Aralık, özel depo):** ayrı ajan denetiminden sonra düzeltildi; Word / PDF verildi. Karar: bütün tez metnini Claude
+  yazar, Kaan düzenler, kullanıcı ve Kaan denetler. Bulgu: K11'de ilk GPS konumu 17. saniyede geldiği için ondan önceki bir sürücü
+  işareti (11,3 s) ile bir Claude noktası (10,4 s) aynı ilk konuma konmuş, 0 m ile eşleşmiş (10 m'deki 63 doğrunun biri; başka günlerde
+  örneği yok; sayılar değişmez, tezde 2.5.2'de yazılı). Bölüm 3'te Şekil 3.1: sürücü ve algoritma noktaları aynı sayfada iki harita.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
