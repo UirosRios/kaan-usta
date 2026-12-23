@@ -329,6 +329,11 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   `betikler/listeler.py` SEQ alanlarıyla kurup sayfa numaralarını dolu yazıyor (kullanıcının Word'ünde henüz görülmedi).
   **Danışman görüşmesi (23 Aralık):** istekler özel deponun `YAPILACAKLAR.md`'sinde; Bölüm 2'ye henüz işlenmedi. Ses kaydı ve
   dökümü hiçbir depoya konmaz. Hedef: tez bir haftada bitecek.
+  **Bölüm 2 taslak 5 (23 Aralık, özel depo):** yeni sıra (çalışma alanı ve sürüşler önce), 12 terim değişikliği (eğitim verisi, kod
+  dondurma, test sonrası incelemeler …; liste özel deponun CLAUDE.md'sinde), sadeleştirme, yeni Şekil 2.1 (`tez_sekilleri.py`), iki
+  kesit çizelgesi (sayılar `analiz/veri_ozeti.py`: artık başlangıç saati, sürülen yol ve toplam satırı da yazar). Tezde eğitim kesitleri E1-E8:
+  25 Kasım K01 Derici Zeynel Sk., K02 Mahmutbaba Sk., K03 İrfan Bey Sk. (kullanıcı söyledi, GPS iziyle eşleşti), 28 Kasım K01, K02, K05, K07, K10.
+  Test verisinde K11, E8 (Mühürdar Cd.) ile kesişir; K21'in başı E7'ye 12,6 m (kesişmez). Kod boşlukları silinen geçişler (`ON_KAYIT.md`).
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve

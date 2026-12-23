@@ -97,19 +97,26 @@ def ozet(baslik, gun_adlari, kayitlar, gps, isaret, claude, puan):
         f"- Cihaz: {tekil('cihaz')}; ivmeölçer: {tekil('sensor')}; scooter (kayıttaki): {tekil('scooter')}",
         f"- Uygulama sürümü: {tekil('surum')}; hava servisinin kaydı: {tekil('hava')}, {tekil('sicaklik')} °C",
         "",
-        "| Gün | Kesit | Ad (kayıttaki gibi) | Geçiş | Yön | Uzunluk ortanca (m) | Süre toplamı (sn) | "
-        "Ortalama hız (km/sa) | Sürücü işareti | Algoritma noktası |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Gün | Kesit | Ad (kayıttaki gibi) | Başlangıç | Geçiş | Yön | Uzunluk ortanca (m) | Sürülen yol (m) | "
+        "Süre toplamı (sn) | Ortalama hız (km/sa) | Sürücü işareti | Algoritma noktası |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
+    ortancalar = []
     for gun, kesit in kesitler:
         ks = [k for k in kayitlar if k["gun"] == gun and k["kesit"] == kesit]
         nolar = {k["kayit_no"] for k in ks}
         adlar = sorted({k["kesit_adi"] for k in ks if k["kesit_adi"]})
         yonler = ", ".join(sorted({k["yon"] for k in ks if k["yon"]}))
         hiz = sum(k["ort_hiz"] * k["sure_s"] for k in ks) / sum(k["sure_s"] for k in ks)
-        o.append(f"| {gun} | {kesit} | {' / '.join(adlar) or '-'} | {len(ks)} | {yonler} | "
-                 f"{sayi(statistics.median(k['uzunluk_m'] for k in ks), 0)} | {sayi(sum(k['sure_s'] for k in ks), 0)} | "
+        ortancalar.append(statistics.median(k["uzunluk_m"] for k in ks))
+        bas = min(k["baslangic"] for k in ks)[11:16].replace(":", ".")
+        o.append(f"| {gun} | {kesit} | {' / '.join(adlar) or '-'} | {bas} | {len(ks)} | {yonler} | "
+                 f"{sayi(ortancalar[-1], 0)} | {sayi(sum(k['uzunluk_m'] for k in ks), 0)} | "
+                 f"{sayi(sum(k['sure_s'] for k in ks), 0)} | "
                  f"{sayi(hiz)} | {sum(1 for n, _ in isaret if n in nolar)} | {sum(1 for n, _ in claude if n in nolar)} |")
+    hiz = sum(k["ort_hiz"] * k["sure_s"] for k in kayitlar) / sum(k["sure_s"] for k in kayitlar)
+    o.append(f"| Toplam | {len(kesitler)} | | | {len(kayitlar)} | | {sayi(sum(ortancalar), 0)} | {sayi(sum(uzun), 0)} | "
+             f"{sayi(sum(k['sure_s'] for k in kayitlar), 0)} | {sayi(hiz)} | {len(isaret)} | {len(claude)} |")
     o.append("")
     return o
 
@@ -118,7 +125,8 @@ def main():
     cikis = sys.argv[1] if len(sys.argv) > 1 else os.path.join(KOK, "veri", "veri_ozeti.md")
     satirlar = ["# Veri özeti: geliştirme ve test sürüşleri", "",
                 "`python3 analiz/veri_ozeti.py` üretir. Kaynak: gün klasörlerindeki ham, sürücü ve algoritma "
-                "dosyaları. Ortalama hız kesitte süreyle ağırlıklı; yön telefonun verdiği kesit yönüne göredir.", ""]
+                "dosyaları. Ortalama hız kesitte ve toplamda süreyle ağırlıklı; başlangıç, kesitin ilk kaydının "
+                "saati; yön telefonun verdiği kesit yönüne göredir.", ""]
     for baslik, klasor in KUMELER:
         satirlar += ozet(baslik, *kume_oku(klasor))
     with open(cikis, "w", encoding="utf-8") as f:
