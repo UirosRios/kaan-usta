@@ -346,7 +346,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   yazar, Kaan düzenler, kullanıcı ve Kaan denetler. Bulgu: K11'de ilk GPS konumu 17. saniyede geldiği için ondan önceki bir sürücü
   işareti (11,3 s) ile bir Claude noktası (10,4 s) aynı ilk konuma konmuş, 0 m ile eşleşmiş (10 m'deki 63 doğrunun biri; başka günlerde
   örneği yok; sayılar değişmez, tezde 2.5.2'de yazılı). Bölüm 3'te Şekil 3.1: sürücü ve algoritma noktaları aynı sayfada iki harita.
-  **Bölüm 3 planı ve şekilleri onaylandı (23 Aralık); bölümün tamamı taslak 1 olarak yazıldı (11 şekil, 5 çizelge; kullanıcı ve Kaan sonda okuyacak), sırada Bölüm 1:** metin özel depoda
+  **Bölüm 3 planı ve şekilleri onaylandı (23 Aralık); bölümün tamamı taslak 1 olarak yazıldı (11 şekil, 5 çizelge; kullanıcı ve Kaan sonda okuyacak):** metin özel depoda
   `taslak/03_bulgular.md`, sayılarını `betikler/bolum3_sayilar.py` bu depodaki raporlardan yeniden hesaplayıp denetler. Şekiller: plan özel deponun `taslak/00_iskelet.md`'sinde
   (11 şekil, 5 çizelge; önce plandaki sonuçlar 3.1-3.3, sonra test sonrası incelemeler 3.4-3.5), şekil yazıları
   `taslak/03_sekil_yazilari.md`. Haritalar (Şekil 3.1 işaret / nokta, 3.2 karşılaştırma, 3.5 konfor) `tez/haritalar/haritalar.py --sekil 3_`;
@@ -356,6 +356,13 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   aynı); −5…+3 dışındaki noktalar (%12) çizilmedi. Konfor belirleyenleri grafiği yerine Çizelge 3.5. QGIS dersi: geçici sembolden
   `symbolLayer(0).clone()` çökertiyor, sembol değişkende tutulur. Kılavuz şekil / çizelge yazısını en az 9 punto ister; şekil içi yazılar
   sayfada ~7-8 punto (açık soru).
+  **Bölüm 1 taslak 1 yazıldı (23 Aralık, özel depo `taslak/01_giris.md`), sırada Bölüm 4 (önce ana hat):** amaç 1, literatür 2 sayfa, 17
+  kaynak, alt başlıksız (danışmanın uzunluk sınırı). Raporda olmayan yeni kaynaklar: Qiao ve diğerleri 2025 (10.1088/1361-6501/adb641,
+  e-bisiklet, rastgele bölme), Shen ve diğerleri 2025 AutoIOT (10.1145/3680207.3723486: dil modelinin yazdığı sensör programları hazır veri
+  kümelerinde), Ji ve diğerleri 2024 HARGPT. Bu yüzden boşluk cümlesi dar: "dil modelinin yazdığı **çukur tespiti** algoritmasını kurulduğu
+  sokakların dışında sınayan çalışma bulunamadı"; dil modeliyle sensör algoritması yazdırmak yeni değil. Düzeltme: Wu 2020'deki 0,26
+  duyarlılık yeni yollarda değil, bütün veriyle eğitilen modelin şehir içi yol verisinde denenmesinden; rapordaki "GPT-4 ivmeölçer
+  sınıflarında başarısız" aktarımı (Hota) makalenin özetiyle uyuşmuyor, tezde kullanılmadı.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
