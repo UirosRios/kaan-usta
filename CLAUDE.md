@@ -346,7 +346,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   yazar, Kaan düzenler, kullanıcı ve Kaan denetler. Bulgu: K11'de ilk GPS konumu 17. saniyede geldiği için ondan önceki bir sürücü
   işareti (11,3 s) ile bir Claude noktası (10,4 s) aynı ilk konuma konmuş, 0 m ile eşleşmiş (10 m'deki 63 doğrunun biri; başka günlerde
   örneği yok; sayılar değişmez, tezde 2.5.2'de yazılı). Bölüm 3'te Şekil 3.1: sürücü ve algoritma noktaları aynı sayfada iki harita.
-  **Bölüm 3 planı onaylandı, şekilleri çizildi (23 Aralık; şekiller onay bekliyor):** plan özel deponun `taslak/00_iskelet.md`'sinde
+  **Bölüm 3 planı ve şekilleri onaylandı (23 Aralık); 3.1-3.3 taslak 1 yazıldı (onay bekliyor), sırada 3.4-3.5:** metin özel depoda
+  `taslak/03_bulgular.md`, sayılarını `betikler/bolum3_sayilar.py` bu depodaki raporlardan yeniden hesaplayıp denetler. Şekiller: plan özel deponun `taslak/00_iskelet.md`'sinde
   (11 şekil, 5 çizelge; önce plandaki sonuçlar 3.1-3.3, sonra test sonrası incelemeler 3.4-3.5), şekil yazıları
   `taslak/03_sekil_yazilari.md`. Haritalar (Şekil 3.1 işaret / nokta, 3.2 karşılaştırma, 3.5 konfor) `tez/haritalar/haritalar.py --sekil 3_`;
   grafikler (3.3, 3.4, 3.6-3.11) `tez/sekiller/bolum3_sekilleri.py` (grafikenv; hesap yok, `analiz/` fonksiyonları + CSV'ler, bilinen
