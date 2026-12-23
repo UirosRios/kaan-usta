@@ -3,7 +3,7 @@
 Kullanım (oturumdaki grafik ortamıyla): python tez/sekiller/tez_sekilleri.py [--sekil 2.1 2.4]
 Çıktı: tez/sekiller/sekil_2_1_akis.png, sekil_2_4_sinyal.png (300 dpi, 16 cm genişlik).
 
-Şekil 2.1: çalışmanın akışı. Şekil 2.4: bir geliştirme geçişinde (28 Kasım, K01 Hüseyinbey Sokak, gidiş,
+Şekil 2.1: çalışmanın aşamaları. Şekil 2.4: bir geliştirme geçişinde (28 Kasım, K01 Hüseyinbey Sokak, gidiş,
 20261128_004515) dikey sarsıntı, taban × 7,5, 30 m/s² eşiği, algoritmanın noktaları ve sürücünün işaretleri.
 Algoritma donmuş koddan (algoritma/tespit.py) yeniden çalıştırılır; noktalar Claude dosyasıyla aynı olmalı.
 """
@@ -42,58 +42,57 @@ plt.rcParams.update({"font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.
 
 # ---------------------------------------------------------------------------------------------------- Şekil 2.1
 def sekil_akis():
-    fig, ax = plt.subplots(figsize=(16 * CM, 9.4 * CM))
+    """Çalışmanın aşamaları: üst sıra eğitim, alt sıra test ve karşılaştırma (danışmanın 23 Aralık isteğiyle sade)."""
+    fig, ax = plt.subplots(figsize=(16 * CM, 10 * CM))
     ax.set_xlim(0, 16)
-    ax.set_ylim(0, 9.4)
+    ax.set_ylim(0, 10)
     ax.axis("off")
-    gen, yuk, fs = 4.8, 1.4, 7.2
-    sutunlar = [
-        ("Kasım: geliştirme", 2.55, [
-            ("Veri toplama uygulaması\n(Mikromobilite Veri Aracı 2.1)", False),
-            ("Geliştirme sürüşleri\n25 ve 28 Kasım\n19 geçiş, 51 işaret", False),
-            ("Algoritmanın kurulması ve\nayarı (büyük dil modeli,\nyalnız geliştirme verisi)", False),
-            ("Dondurma: Algoritma 1.0\n30 Kasım, GitHub", True),
-        ]),
-        ("1-2 Aralık: test", 8.0, [
-            ("Test sürüşü\n17 kesit, 31 geçiş", False),
-            ("Ham dosyalardan tahmin\n(donmuş algoritma)", False),
-            ("Tahminler ve ön kayıt\nnotu GitHub'a\n(aynı gece)", True),
-        ]),
-        ("18-19 Aralık: değerlendirme", 13.45, [
-            ("Sürücü dosyaları depoya\neklendi: 98 işaret,\n31 puan", False),
-            ("Karşılaştırma: 10 m,\nbire bir eşleştirme,\nşans düzeyi", False),
-            ("Keşif analizleri\n(bir kısmının kuralları\nönceden yazıldı)", False),
-        ]),
-    ]
-    ustler = [7.6, 5.8, 4.0, 2.2]
-    ok = dict(arrowstyle="-|>", mutation_scale=8, color="#444444", linewidth=0.8)
-    uclar = []
-    for baslik, x, kutular in sutunlar:
-        ax.text(x, 8.95, baslik, ha="center", va="center", fontsize=8.3, fontweight="bold", color=KOYU)
-        for i, (metin, muhur) in enumerate(kutular):
-            y = ustler[i]
-            ax.add_patch(FancyBboxPatch((x - gen / 2, y - yuk / 2), gen, yuk,
-                                        boxstyle="round,pad=0.02,rounding_size=0.16",
-                                        facecolor="#e8f1f8" if muhur else "#f3f3f3",
-                                        edgecolor=MAVI if muhur else "#777777", linewidth=1.4 if muhur else 0.7))
-            ax.text(x, y, metin, ha="center", va="center", fontsize=fs, color=KOYU, linespacing=1.2)
-            if i:
-                ax.add_patch(FancyArrowPatch((x, ustler[i - 1] - yuk / 2), (x, y + yuk / 2), **ok))
-        uclar.append((x, ustler[len(kutular) - 1], ustler[0]))
-    # sütunlar arası: son kutunun sağından boşluğa, yukarı, sonraki sütunun ilk kutusuna
-    for (xa, ya, _), (xb, _, yb) in zip(uclar, uclar[1:]):
-        xg = (xa + gen / 2 + xb - gen / 2) / 2 - 0.1
-        ax.plot([xa + gen / 2, xg, xg], [ya, ya, yb], color="#444444", linewidth=0.8, solid_joinstyle="miter")
-        ax.add_patch(FancyArrowPatch((xg, yb), (xb - gen / 2, yb), **ok))
-    # sürücü dosyalarının kapalı kaldığı süre
-    xs = (8.0 + gen / 2 + 13.45 - gen / 2) / 2 + 0.1
-    ax.plot([xs, xs], [1.05, 8.55], color="#444444", linewidth=0.9, linestyle=(0, (4, 3)), zorder=0)
-    ax.text(xs + 0.15, 1.15, "Sürücünün işaret ve puan dosyaları\nbu çizgiye kadar dil modeline verilmedi", ha="left",
-            va="top", fontsize=6.8, color="#333333")
-    ax.add_patch(FancyBboxPatch((0.2, 0.55), 0.42, 0.3, boxstyle="round,pad=0.01,rounding_size=0.06",
-                                facecolor="#e8f1f8", edgecolor=MAVI, linewidth=1.4))
-    ax.text(0.8, 0.7, "GitHub'a gönderilip mühürlenen adım", ha="left", va="center", fontsize=6.8,
-            color="#333333")
+    gen, yuk = 4.7, 1.9
+    x1, x2, x3 = 2.4, 8.0, 13.6
+    y_egitim, y_ust, y_alt = 8.05, 3.95, 1.0
+    y_orta = (y_ust + y_alt) / 2
+    cizgi = dict(color="#444444", linewidth=1.0)
+    ok = dict(arrowstyle="-|>", mutation_scale=10, shrinkA=0, shrinkB=0, **cizgi)
+
+    def kutu(x, y, baslik, alt, mavi=False):
+        ax.add_patch(FancyBboxPatch((x - gen / 2, y - yuk / 2), gen, yuk,
+                                    boxstyle="round,pad=0,rounding_size=0.16",
+                                    facecolor="#e4eff8" if mavi else "#f4f4f4",
+                                    edgecolor=MAVI if mavi else "#777777", linewidth=1.2 if mavi else 0.8))
+        ax.text(x, y + 0.52, baslik, ha="center", va="center", fontsize=8.5, fontweight="bold", color=KOYU)
+        ax.text(x, y - 0.26, alt, ha="center", va="center", fontsize=7.8, color="#333333", linespacing=1.25)
+
+    def ok_ciz(*noktalar):
+        xs, ys = zip(*noktalar)
+        if len(noktalar) > 2:
+            ax.plot(xs[:-1], ys[:-1], solid_joinstyle="miter", solid_capstyle="butt", **cizgi)
+        ax.add_patch(FancyArrowPatch(noktalar[-2], noktalar[-1], **ok))
+
+    ax.text(x1 - gen / 2, 9.5, "Eğitim", ha="left", va="center", fontsize=10, fontweight="bold", color=KOYU)
+    ax.text(x1 - gen / 2, 5.35, "Test ve karşılaştırma", ha="left", va="center", fontsize=10, fontweight="bold",
+            color=KOYU)
+
+    kutu(x1, y_egitim, "Eğitim sürüşleri", "sürüş verisi, sürücünün\nişaretleri ve puanları")
+    kutu(x2, y_egitim, "Büyük dil modeli", "algoritmayı eğitim\nverisiyle geliştirir", mavi=True)
+    kutu(x3, y_egitim, "Algoritma", "son hâli verilir, bundan\nsonra değiştirilmez", mavi=True)
+    kutu(x1, y_orta, "Test sürüşü", "başka sokaklarda,\naynı sürücüyle")
+    kutu(x2, y_ust, "Algoritmanın tahminleri", "yalnız sürüş verisinden\nçukurlar, konfor puanları", mavi=True)
+    kutu(x2, y_alt, "Sürücünün işaretleri", "hissettiği çukurlar\nve konfor puanları")
+    kutu(x3, y_orta, "Karşılaştırma", "ikisi birbirine\nne kadar yakın?")
+
+    g = gen / 2
+    ok_ciz((x1 + g, y_egitim), (x2 - g, y_egitim))
+    ok_ciz((x2 + g, y_egitim), (x3 - g, y_egitim))
+    # son hâli verilen algoritma test verisine uygulanır
+    y_ara = (y_egitim - yuk / 2 + y_ust + yuk / 2) / 2
+    ok_ciz((x3, y_egitim - yuk / 2), (x3, y_ara), (x2, y_ara), (x2, y_ust + yuk / 2))
+    # test sürüşünden iki kol, ikisi karşılaştırmada birleşir
+    xa, xb = (x1 + x2) / 2, (x2 + x3) / 2
+    for y in (y_ust, y_alt):
+        ok_ciz((x1 + g, y_orta), (xa, y_orta), (xa, y), (x2 - g, y))
+        ax.plot([x2 + g, xb, xb], [y, y, y_orta], solid_joinstyle="miter", solid_capstyle="butt", **cizgi)
+    ok_ciz((xb, y_orta), (x3 - g, y_orta))
+
     yol = os.path.join(CIKTI, "sekil_2_1_akis.png")
     fig.savefig(yol, dpi=300, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
