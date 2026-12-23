@@ -327,6 +327,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   `ON_KAYIT.md`'de öyle yazılı (mühürlü, değiştirilmez), tezde düzeltildi; "aynı cadde" yalnız K17 için doğru, sayılar değişmez.
   Word'de boş çıkan şekil / çizelge listelerinin nedeni Türkçe Windows'un liste ayracıydı (`TOC \t "Şekil Yazısı,1"`); özel depodaki
   `betikler/listeler.py` SEQ alanlarıyla kurup sayfa numaralarını dolu yazıyor (kullanıcının Word'ünde henüz görülmedi).
+  **Danışman görüşmesi (23 Aralık):** istekler özel deponun `YAPILACAKLAR.md`'sinde; Bölüm 2'ye henüz işlenmedi. Ses kaydı ve
+  dökümü hiçbir depoya konmaz. Hedef: tez bir haftada bitecek.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
