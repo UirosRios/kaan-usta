@@ -1,12 +1,14 @@
-"""Tezin Bölüm 2 haritaları (QGIS 4.2.3, başsız): Şekil 2.2 çalışma alanı, 2.3 eğitim verisi, 2.4 test verisi.
+"""Tezin haritaları (QGIS 4.2.3, başsız): Şekil 2.2 çalışma alanı, 2.3 eğitim verisi, 2.4 test verisi; Şekil 3.1 sürücünün
+işaretleri ve algoritmanın noktaları, 3.2 doğru / kaçırılan / fazladan noktalar, 3.5 konfor puanları.
 
-Kullanım (QGIS'in Python'uyla): haritalar.py <proje klasörü> [--png tez/sekiller]
+Kullanım (QGIS'in Python'uyla): haritalar.py <proje klasörü> [--png tez/sekiller] [--sekil 3_1 3_2]
 Proje klasörüne tez_haritalari.gpkg (veri), iller.geojson ve tez_haritalari.qgz yazılır; dosyalar yan yana durursa proje her
 bilgisayarda açılır. Sayfa boyu şeklin tezdeki boyudur (genişlik 15 cm), yazılar gerçek punto.
 
 Veri: veri/gelistirme ve veri/test'teki ham dosyalar (geçiş çizgileri, GPS noktaları) ve sürücünün işaret dosyaları.
 altlik.qlr.gz: kullanıcının QGIS projesindeki VersaTiles altlığı (OpenStreetMap verisi, dükkân sembolleri çıkarılmış).
 iller.geojson: geoBoundaries gbOpen TUR ADM1 (kaynağı OpenStreetMap, CC BY-SA 2.0).
+Bölüm 3: algoritmanın noktaları ve puanları *_claude.gpkg, eşleştirme *_karsilastirma.gpkg (10 m) dosyalarından.
 Kesit kodları Çizelge 2.1 ve 2.2'dekiyle aynıdır; etiketlerin yeri elle ayarlandı (ETIKET).
 """
 
@@ -59,7 +61,19 @@ ETIKET = {
             ("K25", "K25 Kağnı Sk.", 0.7, "K", 14), ("K28", "K28 Cemal Süreya Sk.", 0.4, "B", 19),
             ("K29", "K29 İlter Ertüzün Sk.", 0.32, "D", 11), ("K29", "K29 Dr. Şakirpaşa Sk.", 0.52, "B", 18),
             ("K30", "K30 Hacı Hüssam Sk.", 0.48, "K", 14), ("K31", "K31 Zuhal Sk.", 0.5, "K", 12)],
+    # Şekil 3.1 ve 3.5: küçük ölçek, yalnız kod; yerler hiçbir işareti, noktayı ya da izi örtmeyecek biçimde arandı
+    "3.1": [(k, k, o, y, u) for k, o, y, u in (
+        ("K11", 0.35, "B", 22), ("K12", 0.25, "D", 24), ("K13", 0.35, "B", 32), ("K14", 0.35, "B", 24), ("K15", 0.25, "B", 32),
+        ("K16", 0.05, "B", 18), ("K17", 0.55, "D", 24), ("K19", 0.6, "D", 20), ("K20", 0.5, "B", 22), ("K21", 0.5, "B", 34),
+        ("K22", 0.4, "B", 32), ("K24", 0.5, "D", 24), ("K25", 0.5, "B", 16), ("K28", 0.55, "B", 28), ("K29", 0.5, "D", 22),
+        ("K30", 0.45, "D", 24), ("K31", 0.5, "D", 18))],
 }
+# Bölüm 3: sınıf renkleri kullanıcının QGIS projesindeki gibi; puanlarda 1 (en kötü) en koyu, sarsıntı haritalarıyla aynı dil
+SONUC = [("dogru", "Doğru", "circle", "#1ec51f", 2.3, 63), ("kacirilan", "Kaçırılan", "triangle", "#ff9100", 2.8, 35),
+         ("fazladan", "Fazladan", "star", "#db1e2a", 3.1, 37)]
+PUAN_RENK = {1: "#08306b", 2: "#2979b9", 3: "#73b2d8", 4: "#c8dcf0", 5: "#ffffff"}
+PUAN_SAYI = {"surucu": [6, 14, 9, 2, 0], "algoritma": [8, 18, 2, 1, 2]}
+YALNIZ_KOD = ("2.2", "3.1")
 # altlıkta gösterilmeyen adlar: sürülen sokakların adı etikette, tezdeki yazımla
 ALTLIKTA_YOK = ("Rıza Paşa|Fırıldak|Gürbüz ?Türk|Cemal Süreya|K[ıi]laptancı|Mühürdar Karakolu|Leylek|Tuğlacı Emin ?bey|Ağabey|Murat ?Bey|"
                 "Neşe|Sivastopol|Kağnı|Şakir ?Paşa|İlter Ertüzün|Hacı Hüss?am|Zuhal|Derici Zeynel|Mahmut ?Baba|İrfan Bey|Hüseyin ?Bey|"
@@ -95,6 +109,33 @@ def veri_oku():
             for no, t, geom in c.execute("select kayit_no, t_s, geom from insan_cukurlar order by kayit_no, t_s"):
                 isaret.append((kume, kod[no], no, t, None, struct.unpack("<dd", geom[-16:])))
     return gecis, gps, isaret
+
+
+def bolum3_oku():
+    """Algoritmanın noktaları, 10 m'lik eşleştirmenin sonucu ve geçiş başına iki konfor puanı (test gecesi)."""
+    nokta, sonuc, puan = [], [], []
+    for gun in ("20261201", "20261202"):
+        taban = os.path.join(KOK, "veri", "test", gun, f"mikromobilite_{gun}")
+        ac = lambda ad: sqlite3.connect(f"file:{taban}_{ad}.gpkg?mode=ro", uri=True)
+        for no, kod, t, geom in ac("claude").execute("select kayit_no, kesit, t_s, geom from claude_cukurlar order by kayit_no, t_s"):
+            nokta.append((kod, no, t, struct.unpack("<dd", geom[-16:])))
+        c = ac("karsilastirma")
+        for no, kod, t, geom in c.execute("select kayit_no, kesit, insan_t_s, geom from eslesmeler where esik_m = 10"):
+            sonuc.append(("dogru", kod, no, t, cizgi_noktalari(geom)[0]))  # çizginin başı sürücünün işareti
+        for s, no, kod, t, geom in c.execute("select sonuc, kayit_no, kesit, t_s, geom from eslesmeyenler where esik_m = 10"):
+            sonuc.append((s, kod, no, t, struct.unpack("<dd", geom[-16:])))
+        surucu = dict(ac("insan").execute("select kayit_no, puan from insan_puanlar"))
+        algoritma = dict(ac("claude").execute("select kayit_no, puan from claude_puanlar"))
+        c = ac("ham")
+        for no, kod, yon in c.execute("select kayit_no, kesit, yon from kayitlar order by kayit_no").fetchall():
+            g = [(h, struct.unpack("<dd", b[-16:])) for h, b in
+                 c.execute("select hiz_kmh, geom from gps_noktalari where kayit_no = ? order by t_s", (no,))]
+            hareket = [i for i, (h, _) in enumerate(g) if h is not None and h >= 3]  # duruştaki konum titremesi çizilmez
+            puan.append((kod, no, yon, surucu[no], algoritma[no], [q for _, q in g[hareket[0]:hareket[-1] + 1]]))
+    say = lambda i: [sum(1 for p in puan if p[i] == k) for k in range(1, 6)]
+    assert (say(3), say(4)) == (PUAN_SAYI["surucu"], PUAN_SAYI["algoritma"]), (say(3), say(4))
+    assert [sum(1 for s in sonuc if s[0] == x[0]) for x in SONUC] == [x[5] for x in SONUC] and len(nokta) == 100
+    return nokta, sonuc, puan
 
 
 def etiket_noktasi(noktalar, oran, yan, uzaklik):
@@ -166,6 +207,14 @@ def gpkg_yaz(yol):
                [(n[1:5], [n[5]]) for n in gps if n[0] == kume])
         katman(kume + "_isaret", ogr.wkbPoint, [("kod", M), ("kayit_no", M), ("t_s", S)],
                [(n[1:4], [n[5]]) for n in isaret if n[0] == kume])
+    nokta, sonuc, puan = bolum3_oku()
+    katman("test_nokta", ogr.wkbPoint, [("kod", M), ("kayit_no", M), ("t_s", S)], [(n[:3], [n[3]]) for n in nokta])
+    for ad in [x[0] for x in SONUC]:
+        katman("test_" + ad, ogr.wkbPoint, [("kod", M), ("kayit_no", M), ("t_s", S)], [(s[1:4], [s[4]]) for s in sonuc if s[0] == ad])
+    for ad, i in (("surucu", 3), ("algoritma", 4)):
+        # kötü puanlı geçiş üstte çizilsin diye iyi puandan kötüye sıralı
+        katman("test_puan_" + ad, ogr.wkbLineString, [("kod", M), ("kayit_no", M), ("yon", M), ("puan", ogr.OFTInteger)],
+               [((*q[:3], q[i]), q[5]) for q in sorted(puan, key=lambda q: -q[i])])
     ilk = {}
     for kume, kod, _, yon, _, nokta in gecis:
         if kod not in ilk or (yon == "gidis" and ilk[kod][1] != "gidis"):
@@ -174,8 +223,8 @@ def gpkg_yaz(yol):
         satir = []
         for kod, metin, *yer in yerler:
             nokta, donus = etiket_noktasi(ilk[kod][2], *yer)
-            satir.append(((kod, metin.replace("~", "\n"), 0.0 if harita == "2.2" else donus), [nokta]))
-        assert {s[0][0] for s in satir} == {k for k in ilk if (ilk[k][0] == "test") == (harita == "2.4")}
+            satir.append(((kod, metin.replace("~", "\n"), 0.0 if harita in YALNIZ_KOD else donus), [nokta]))
+        assert {s[0][0] for s in satir} == {k for k in ilk if (ilk[k][0] == "test") == (harita in ("2.4", "3.1"))}
         katman("etiket_" + harita.replace(".", "_"), ogr.wkbPoint, [("kod", M), ("yazi", M), ("donus", S)], satir)
     katman("calisma_yeri", ogr.wkbPoint, [("ad", M)], [(("Çalışma alanı",), [(29.026, 40.9857)])])
     ds.Close()
@@ -319,10 +368,31 @@ def katmanlari_kur(p, klasor):
     for no in ETIKET:
         l = K["etiket_" + no] = katman_ekle(p, g + "etiket_" + no.replace(".", "_"), f"Kesit kodları (Şekil {no})")
         l.renderer().setSymbol(QgsMarkerSymbol.createSimple({"name": "circle", "size": "0", "color": "0,0,0,0", "outline_style": "no"}))
-        if no == "2.2":
+        if no in YALNIZ_KOD:
             etiketle(l, "kod", yazi(7.5, True), True)
         else:
             etiketle(l, "yazi", yazi(6.8, True, hale=0.6))
+    l = K["nokta_test"] = katman_ekle(p, g + "test_nokta", "Test: algoritmanın noktaları")
+    l.renderer().setSymbol(QgsMarkerSymbol.createSimple(
+        {"name": "star", "color": "#db1e2a", "size": "2.7", "outline_color": "#4d0a0f", "outline_width": "0.12"}))
+    engel(l, 0.6)
+    for ad, isim, sekil, renk, boy, _ in SONUC:
+        l = K[ad] = katman_ekle(p, g + "test_" + ad, f"Test: {isim.lower()} noktalar (10 m)")
+        l.renderer().setSymbol(QgsMarkerSymbol.createSimple({"name": sekil, "color": renk, "size": str(boy), "outline_color": "#232323",
+                                                            "outline_width": "0.12"}))
+        engel(l, 0.6)
+    for ad, isim in (("surucu", "Sürücünün"), ("algoritma", "Algoritmanın")):
+        l = K["puan_" + ad] = katman_ekle(p, g + "test_puan_" + ad, f"{isim} konfor puanı")
+        kat = []
+        for k, r in PUAN_RENK.items():
+            s, ic = cizgi("#26384a", 1.35), cizgi(r, 0.95)
+            s.appendSymbolLayer(ic.symbolLayer(0).clone())  # ic değişkende dursun: geçici nesne erken silinince QGIS çöküyor
+            for i in range(2):  # gidiş ve dönüş yan yana: yolculuk yönüne göre sağa
+                s.symbolLayer(i).setOffset(0.72)
+                s.symbolLayer(i).setOffsetUnit(RMM)
+            kat.append(QgsRendererCategory(k, s, str(k)))
+        l.setRenderer(QgsCategorizedSymbolRenderer("puan", kat))
+        engel(l, 2)
     l = K["iller"] = katman_ekle(p, os.path.join(klasor, "iller.geojson"), "İl sınırları")
     kat = [QgsRendererCategory("İstanbul", QgsFillSymbol.createSimple({"color": "#a9a9a4", "outline_color": "#6b6b66", "outline_width": "0.12"}), "İstanbul"),
            QgsRendererCategory(None, QgsFillSymbol.createSimple({"color": "#e9e8e4", "outline_color": "#b9b8b2", "outline_width": "0.12"}), "Komşu iller")]
@@ -332,6 +402,9 @@ def katmanlari_kur(p, klasor):
     for baslik, uyeler in (("Şekil 2.2 Çalışma alanı", ["etiket_2.2", "iz_egitim", "iz_test"]),
                            ("Şekil 2.3 Eğitim verisi", ["etiket_2.3", "isaret_egitim", "gps_egitim", "yol_egitim"]),
                            ("Şekil 2.4 Test verisi", ["etiket_2.4", "isaret_test", "gps_test", "yol_test"]),
+                           ("Şekil 3.1 İşaretler ve noktalar", ["etiket_3.1", "nokta_test"]),
+                           ("Şekil 3.2 Doğru, kaçırılan, fazladan", ["fazladan", "kacirilan", "dogru"]),
+                           ("Şekil 3.5 Konfor puanları", ["puan_surucu", "puan_algoritma"]),
                            ("İstanbul", ["yer", "iller"])):
         gr = kok.addGroup(baslik)
         for u in uyeler:
@@ -444,7 +517,7 @@ class Duzen:
         r.setBackgroundEnabled(False)
         return self.yerlestir(r, x, y, boy, boy)
 
-    def lejant(self, h, girdiler, x, y, sag=False, alt=False):
+    def lejant(self, h, girdiler, x, y, sag=False, alt=False, ust_baslik=None):
         l = QgsLayoutItemLegend(self.L)
         self.L.addLayoutItem(l)
         l.setSyncMode(Qgis.LegendSyncMode.Manual)
@@ -462,10 +535,12 @@ class Duzen:
         S = Qgis.LegendComponent
         for bilesen in (S.Title, S.Group, S.Subgroup, S.SymbolLabel):
             st = l.style(bilesen)
-            st.setTextFormat(yazi(7))
+            st.setTextFormat(yazi(8.5, True) if bilesen == S.Title else yazi(7))
             l.setStyle(bilesen, st)
         ust = QgsLegendStyle.Side.Top
-        l.rstyle(S.Title).setMargin(QgsLegendStyle.Side.Bottom, 0)
+        l.rstyle(S.Title).setMargin(QgsLegendStyle.Side.Bottom, 0.8 if ust_baslik else 0)
+        if ust_baslik:
+            l.setTitle(ust_baslik)
         l.rstyle(S.Subgroup).setMargin(ust, 1.2)
         l.rstyle(S.Symbol).setMargin(ust, 0.5)
         l.setSymbolWidth(4.5)
@@ -556,6 +631,49 @@ def duzenleri_kur(p, K, gecis, gps, isaret):
     D.yazi(ATIF, SOL + 0.6, 0.4 + boy - 3.8, 38, 3.2, yazi(6), zemin=(255, 255, 255, 235))
 
 
+def bolum3_duzenleri(p, K, gps):
+    test = [s[5] for s in gps if s[0] == "test"]
+    SOL, SAG = 5, 149.6
+    beyaz = (255, 255, 255, 235)
+
+    def ikili(ad, ust, alt):
+        """İki harita alt alta, aynı ölçekte ve aynı yerde: (başlık, katmanlar, lejant)."""
+        boy, bosluk = 101, 6.2
+        D = Duzen(p, ad, 150, 2 * boy + 2 * bosluk)
+        for i, (baslik, katmanlar, lejant) in enumerate((ust, alt)):
+            y = 0.4 + i * (boy + bosluk)
+            h = D.harita(baslik, (SOL, y, SAG - SOL, boy), merkez(p, test, dx=-88, dy=3), 4650,
+                         [K["etiket_3.1"], *(K[k] for k in katmanlar), K["altlik"]])
+            D.koordinat(h, 0.001, 3)
+            D.lejant(h, lejant, SOL, y, ust_baslik=baslik)
+            D.kuzey(h, SAG - 10.5, y + 1.2, 9.5)
+            D.olcek(h, 50, y + boy - 4.2, sol=SOL + 0.6)
+            D.yazi(ATIF, SOL + 0.6, y + boy - 3.8, 38, 3.2, yazi(6), zemin=beyaz)
+
+    yol = (K["yol_test"], "Sürülen güzergâh (31 geçiş)", None)
+    ikili("sekil_3_1_isaret_nokta",
+          ("(a) Sürücünün işaretleri", ["isaret_test", "yol_test"], [(K["isaret_test"], "Sürücü işareti (98 işaret)", None), yol]),
+          ("(b) Algoritmanın noktaları", ["nokta_test", "yol_test"], [(K["nokta_test"], "Algoritmanın noktası (100 nokta)", None), yol]))
+
+    def puan(ad):
+        uc = {0: " (en kötü)", 4: " (en iyi)"}
+        return (K["puan_" + ad], "Konfor puanı~(her çizgi bir geçiş)", [f"{i + 1}{uc.get(i, '')}: {n} geçiş" for i, n in enumerate(PUAN_SAYI[ad])])
+
+    ikili("sekil_3_5_konfor_haritasi", ("(a) Sürücünün puanı", ["puan_surucu"], [puan("surucu")]),
+          ("(b) Algoritmanın puanı", ["puan_algoritma"], [puan("algoritma")]))
+
+    # Şekil 3.2: Şekil 2.4 ile aynı yer ve ölçek
+    boy = 150
+    D = Duzen(p, "sekil_3_2_karsilastirma", 150, boy + 5.2)
+    h = D.harita("Test alanı", (SOL, 0.4, SAG - SOL, boy), merkez(p, test, dy=7), 3300,
+                 [K["etiket_2.4"], K["fazladan"], K["kacirilan"], K["dogru"], K["yol_test"], K["altlik"]])
+    D.koordinat(h, 0.001, 3)
+    D.lejant(h, [(K[x[0]], f"{x[1]}: " + (f"algoritmanın {x[5]} noktası" if x[0] == "fazladan" else f"{x[5]} sürücü işareti"), None) for x in SONUC] + [yol], SOL, 0.4)
+    D.kuzey(h, SAG - 12, 1.5)
+    D.olcek(h, 50, 0.4 + boy - 4.2, sol=SOL + 0.6)
+    D.yazi(ATIF, SOL + 0.6, 0.4 + boy - 3.8, 38, 3.2, yazi(6), zemin=beyaz)
+
+
 def png_temizle(yol):
     """QGIS'in PNG'ye yazdığı üst veriyi (yazar, proje bilgisi) siler."""
     b = open(yol, "rb").read()
@@ -603,9 +721,10 @@ def ciz(proje, duzen, hedef, dpi):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Tezin Bölüm 2 haritaları")
+    ap = argparse.ArgumentParser(description="Tezin haritaları")
     ap.add_argument("klasor")
     ap.add_argument("--png", help="PNG çıktı klasörü")
+    ap.add_argument("--sekil", nargs="*", help="yalnız bu şekiller, ör. 3_1 3_2")
     ap.add_argument("--dpi", type=int, default=300)
     ap.add_argument("--yalniz-veri", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--ciz", help=argparse.SUPPRESS)
@@ -628,12 +747,13 @@ def main():
         o.write(f.read())
     p = QgsProject.instance()
     p.setCrs(TM30)
-    p.setTitle("Tez haritaları (Bölüm 2)")
+    p.setTitle("Tez haritaları")
     yol = os.path.join(klasor, "tez_haritalari.qgz")
     p.setFileName(yol)
     K = katmanlari_kur(p, klasor)
     os.remove(os.path.join(klasor, "altlik.qlr"))
     duzenleri_kur(p, K, gecis, gps, isaret)
+    bolum3_duzenleri(p, K, gps)
     t = QgsCoordinateTransform(WGS, TM30, p)  # proje açılınca çalışma alanı görünsün
     p.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(
         t.transformBoundingBox(QgsRectangle(29.019, 40.978, 29.037, 40.993)), TM30))
@@ -642,6 +762,8 @@ def main():
     if s.png:
         # her harita, kaydedilen projeyi baştan açan ayrı işlemde: aynı işlemde art arda aktarınca altlık boş kalıyor
         for L in p.layoutManager().layouts():
+            if s.sekil and not any(L.name().startswith("sekil_" + x) for x in s.sekil):
+                continue
             subprocess.run([sys.executable, os.path.abspath(__file__), klasor, "--png", os.path.abspath(s.png),
                             "--dpi", str(s.dpi), "--ciz", L.name()], check=True)
     sys.stdout.flush()
