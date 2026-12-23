@@ -1,9 +1,10 @@
 """Tezin Bölüm 2 için yeni şekilleri (başlıksız; başlık tezde şekil yazısıdır).
 
-Kullanım (oturumdaki grafik ortamıyla): python tez/sekiller/tez_sekilleri.py [--sekil 2.1 2.4]
-Çıktı: tez/sekiller/sekil_2_1_akis.png, sekil_2_4_sinyal.png (300 dpi, 16 cm genişlik).
+Kullanım (oturumdaki grafik ortamıyla): python tez/sekiller/tez_sekilleri.py [--sekil 2.1 2.6]
+Çıktı: tez/sekiller/sekil_2_1_akis.png, sekil_2_6_sinyal.png (300 dpi, 16 cm genişlik).
 
-Şekil 2.1: çalışmanın aşamaları. Şekil 2.4: bir geliştirme geçişinde (28 Kasım, K01 Hüseyinbey Sokak, gidiş,
+Şekil 2.1: çalışmanın aşamaları. Haritalar (Şekil 2.2-2.4): tez/haritalar/haritalar.py.
+Şekil 2.6: bir eğitim geçişinde (28 Kasım, K01 Hüseyinbey Sokak, gidiş,
 20261128_004515) dikey sarsıntı, taban × 7,5, 30 m/s² eşiği, algoritmanın noktaları ve sürücünün işaretleri.
 Algoritma donmuş koddan (algoritma/tespit.py) yeniden çalıştırılır; noktalar Claude dosyasıyla aynı olmalı.
 """
@@ -99,7 +100,7 @@ def sekil_akis():
     return yol
 
 
-# ---------------------------------------------------------------------------------------------------- Şekil 2.4
+# ---------------------------------------------------------------------------------------------------- Şekil 2.6
 GUN = "veri/gelistirme/20261128"
 KAYIT = "20261128_004515"
 
@@ -227,22 +228,22 @@ def sekil_sinyal():
     bx.xaxis.set_major_formatter(VIRGUL)
     bx.yaxis.set_major_formatter(VIRGUL)
     bx.text(-0.075, 1.03, "B", transform=bx.transAxes, fontsize=11, fontweight="bold", va="bottom")
-    yol = os.path.join(CIKTI, "sekil_2_4_sinyal.png")
+    yol = os.path.join(CIKTI, "sekil_2_6_sinyal.png")
     fig.savefig(yol, dpi=300, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
-    print(f"Şekil 2.4: {KAYIT}; noktalar {[round(c['t_s'], 2) for c in secilen]}; işaretler {isaret}; "
+    print(f"Şekil 2.6: {KAYIT}; noktalar {[round(c['t_s'], 2) for c in secilen]}; işaretler {isaret}; "
           f"yakın bakış {round(tt, 2)} s, T {hedef['tepe']:.1f}, B {taban:.2f}, T/B {hedef['oran']:.1f}")
     return yol
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sekil", nargs="*", default=["2.1", "2.4"])
+    ap.add_argument("--sekil", nargs="*", default=["2.1", "2.6"])
     s = ap.parse_args().sekil
     os.makedirs(CIKTI, exist_ok=True)
     if "2.1" in s:
         print(sekil_akis())
-    if "2.4" in s:
+    if "2.6" in s:
         print(sekil_sinyal())
 
 

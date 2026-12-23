@@ -334,6 +334,14 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   kesit çizelgesi (sayılar `analiz/veri_ozeti.py`: artık başlangıç saati, sürülen yol ve toplam satırı da yazar). Tezde eğitim kesitleri E1-E8:
   25 Kasım K01 Derici Zeynel Sk., K02 Mahmutbaba Sk., K03 İrfan Bey Sk. (kullanıcı söyledi, GPS iziyle eşleşti), 28 Kasım K01, K02, K05, K07, K10.
   Test verisinde K11, E8 (Mühürdar Cd.) ile kesişir; K21'in başı E7'ye 12,6 m (kesişmez). Kod boşlukları silinen geçişler (`ON_KAYIT.md`).
+  **Bölüm 2 haritaları (23 Aralık, kullanıcı planı onayladı):** `tez/haritalar/haritalar.py` (QGIS 4.2.3, başsız) →
+  `tez/sekiller/sekil_2_2_calisma_alani.png` (eğitim / test sokakları iki renk, köşede İstanbul), `sekil_2_3_egitim.png` (A Moda,
+  B Söğütlüçeşme; konum noktaları + 51 işaret), `sekil_2_4_test.png` (aynı biçim, 98 işaret); telefon fotoğrafı Şekil 2.5, karar kuralı
+  `sekil_2_6_sinyal.png`. Kenarda WGS84 enlem / boylam, projeksiyon EPSG:5254, sayfa 15 cm. Sürülen sokakların adı kesit koduyla ve
+  tabeladaki yazımla (altlıktaki OSM yazımı gizli). Proje (`tez_haritalari.qgz` + `.gpkg` + `iller.geojson`) kullanıcıya verildi, depoda
+  yok; betikle yeniden üretilir. Dersler: aynı gpkg katmanı iki süzgeçle açılınca QGIS "unable to open database file" veriyor (ayrı katman
+  yaz); aynı işlemde art arda dışa aktarımda altlık boş kalıyor (her harita ayrı işlem); yeniden açılan projede Arial için
+  `addFontFamilyReplacement` gerekir. İl sınırları geoBoundaries (CC BY-SA 2.0), şekil yazısında anılır.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
