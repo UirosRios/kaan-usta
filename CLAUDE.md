@@ -363,6 +363,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   sokakların dışında sınayan çalışma bulunamadı"; dil modeliyle sensör algoritması yazdırmak yeni değil. Düzeltme: Wu 2020'deki 0,26
   duyarlılık yeni yollarda değil, bütün veriyle eğitilen modelin şehir içi yol verisinde denenmesinden; rapordaki "GPT-4 ivmeölçer
   sınıflarında başarısız" aktarımı (Hota) makalenin özetiyle uyuşmuyor, tezde kullanılmadı.
+  **Bölüm 1-3 okundu (25 Aralık):** kullanıcı ve Kaan 19 yeri değiştirdi, 20 bulgu yazdı; düzeltme planı özel depoda
+  `taslak/duzeltme_plani_2026-12-25.md`, **onay bekliyor**. Onaylanınca: önce Bölüm 1-3 düzeltmeleri, sonra Bölüm 4 ana hattı.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
