@@ -295,9 +295,17 @@ indiren çökük" açıklaması ayrı bir yöntemle sınandı: `yavas_hareket_20
         ("Doğru", grup("dogru")),
         ("Kaçırılan, hepsi", grup("kacirilan")),
         ("Kaçırılan, Claude yakında değil (C)", grup("kacirilan", ["C1", "C2", "C3", "C4"])),
+        ("Kaçırılan, tepe / zemin koşuluna takıldı (C2)", grup("kacirilan", ["C2"])),
+        ("Kaçırılan, tepe koşuluna takıldı (C1)", grup("kacirilan", ["C1"])),
         ("Fazladan, hepsi", grup("fazladan")),
         ("Fazladan, sürücü basmadı (C)", grup("fazladan", ["C1", "C2"])),
     ])}
+
+**Kaçırılanların iki türü (25 Aralık'ta eklendi, betimleme):** C2'de darbe doğru bulunanlara yakın sertlikte ama zemin
+daha sarsıntılı; C1'de araç yavaş ve darbe zayıf (zeminin düşük çıkması, ±5 sn'lik pencereye duruş anının da girmesinden
+olabilir, yolun düzgün olduğunu göstermez). Geçişin hareketli kısmının ilk ya da son 5 sn'sine düşen: C2'nin
+{sum(r["uc"] for r in grup("kacirilan", ["C2"]))} / {len(grup("kacirilan", ["C2"]))}'u, C1'in {sum(r["uc"] for r in grup("kacirilan", ["C1"]))} / {len(grup("kacirilan", ["C1"]))}'si. Tepe ve oran koşulları sınıfı tanımladığı için bu iki ölçüdeki farklar
+sınanmadı (aşağıdaki döngüsellik notu).
 
 ## Hangi farklar anlamlı?
 

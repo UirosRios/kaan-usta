@@ -55,8 +55,16 @@ indiren çökük" açıklaması ayrı bir yöntemle sınandı: `yavas_hareket_20
 | Doğru | 63 | 46,2 (37,8–56,3) | 4,6 (2,9–6,1) | 9,5 (8,4–13,2) | 15,6 (12,2–17,2) |
 | Kaçırılan, hepsi | 35 | 38,2 (30,4–45,8) | 6,2 (4,7–7,8) | 6,8 (5,6–7,3) | 15,3 (10,0–17,9) |
 | Kaçırılan, Claude yakında değil (C) | 27 | 37,9 (29,0–45,5) | 6,1 (4,6–7,8) | 6,8 (5,4–7,4) | 15,3 (9,9–17,9) |
+| Kaçırılan, tepe / zemin koşuluna takıldı (C2) | 19 | 43,8 (37,9–46,5) | 6,8 (5,5–8,5) | 6,4 (5,3–7,0) | 16,6 (13,1–18,2) |
+| Kaçırılan, tepe koşuluna takıldı (C1) | 7 | 27,8 (20,4–28,8) | 1,9 (1,5–4,6) | 10,5 (6,3–18,3) | 6,5 (4,2–11,0) |
 | Fazladan, hepsi | 37 | 38,2 (34,6–42,7) | 4,2 (2,7–5,1) | 9,2 (8,0–13,4) | 14,9 (12,6–16,4) |
 | Fazladan, sürücü basmadı (C) | 27 | 38,4 (34,6–43,1) | 4,3 (2,7–5,2) | 9,0 (7,9–13,1) | 14,9 (12,8–16,8) |
+
+**Kaçırılanların iki türü (25 Aralık'ta eklendi, betimleme):** C2'de darbe doğru bulunanlara yakın sertlikte ama zemin
+daha sarsıntılı; C1'de araç yavaş ve darbe zayıf (zeminin düşük çıkması, ±5 sn'lik pencereye duruş anının da girmesinden
+olabilir, yolun düzgün olduğunu göstermez). Geçişin hareketli kısmının ilk ya da son 5 sn'sine düşen: C2'nin
+1 / 19'u, C1'in 6 / 7'si. Tepe ve oran koşulları sınıfı tanımladığı için bu iki ölçüdeki farklar
+sınanmadı (aşağıdaki döngüsellik notu).
 
 ## Hangi farklar anlamlı?
 

@@ -14,7 +14,7 @@ bilinen sonuçlar (63 / 35 / 37 vb.) çizimden önce denetlenir. analiz/'deki gr
        grubunun tepe değeri ortanca olan örneği (beş kesitin gidişleri arasından, ornek_sec ile)
   3.8  tepe, tepe / taban ve hız (hoca_3)
   3.9  kaçırılan ve fazladan sarsıntıların şeması (sema_kacirilan_fazladan; ölçüm değil)
-  3.10 konfor indeksi ile puan, puanların dağılımı, gidiş / dönüş (konfor_puani)
+  3.10 düzeltilmiş sarsıntı (konfor indeksi) ile puan, puanların dağılımı, gidiş / dönüş (konfor_puani)
   3.11 (a) hız ve sarsıntı, (b) ağırlıklı ivme (konfor_hiz_iso)
 """
 
@@ -122,7 +122,7 @@ def sekil_3_3(v, cikti):
     izgara(ax)
     ogeler = [Line2D([], [], color=MAVI, linewidth=1.8, marker="o", markersize=5.5, label="Duyarlılık"),
               Line2D([], [], color=IKINCIL, linewidth=1.4, linestyle=(0, (4, 3)), marker="o", markersize=4.5,
-                     label="Şansla beklenen (noktalar rastgele konsaydı)"),
+                     label="Şansla beklenen (noktalar rastgele konulsaydı)"),
               Line2D([], [], color=KOYU, linestyle="none", marker="o", markersize=5.5,
                      label="Önceden belirlenen eşikler (5, 10, 15 m)"),
               Line2D([], [], color=KOYU, linestyle="none", marker="o", markersize=5.5, markerfacecolor="white",
@@ -136,8 +136,8 @@ def sekil_3_4(v, cikti):
     uzak = [o["mesafe"] for o in v.olay if o["sinif"] == "dogru"]
     gec = sorted(o["isaret"]["t_s"] - o["claude"]["t_s"] for o in v.olay if o["sinif"] == "dogru")
     n = len(uzak)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(16 * CM, 7.6 * CM), gridspec_kw=dict(width_ratios=[1, 1.25], wspace=0.24))
-    fig.subplots_adjust(left=0.07, right=0.99, top=0.91, bottom=0.15)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(16 * CM, 8.0 * CM), gridspec_kw=dict(width_ratios=[1, 1.25], wspace=0.24))
+    fig.subplots_adjust(left=0.07, right=0.99, top=0.915, bottom=0.19)
     bant = [(x, x + 2) for x in range(0, 10, 2)]
     say = [sum(lo <= d < hi or (hi == 10 and d == 10) for d in uzak) for lo, hi in bant]
     assert sum(say) == n
@@ -148,7 +148,7 @@ def sekil_3_4(v, cikti):
     a.set_xticks(range(0, 11, 2))
     a.set_xlim(-0.2, 10.2)
     a.set_ylim(0, max(say) * 1.22)
-    a.set_xlabel("İşaret ile nokta arasındaki uzaklık (m)")
+    a.set_xlabel("Sürücü işareti ile algoritma\nnoktası arasındaki uzaklık (m)")
     a.set_ylabel("Doğru çift sayısı")
     izgara(a)
     panel(a, "a", "Konum farkı")
@@ -185,7 +185,7 @@ def sekil_3_6(v, cikti):
     fig.subplots_adjust(left=0.085, right=0.99, top=0.945, bottom=0.12, hspace=0.52)
     yazi = {"dogru": ("63 sürücü işareti", "sürücü bu saniyede bastı"),
             "kacirilan": ("35 sürücü işareti", "sürücü bu saniyede bastı"),
-            "fazladan": ("algoritmanın 37 noktası", "algoritmanın noktası bu saniyede")}
+            "fazladan": ("37 algoritma noktası", "algoritma noktası bu saniyede")}
     for ax, k, harf in zip(eks, SIRA, "abc"):
         dizi, yildiz, disarida, n = {}, [], 0, 0
         for o in (o for o in olaylar if o["sinif"] == k):
@@ -220,10 +220,10 @@ def sekil_3_6(v, cikti):
                     arrowprops=dict(arrowstyle="-|>", color=KOYU, linewidth=0.9, mutation_scale=9, shrinkA=0, shrinkB=0))
         ax.text(0.13, 99, yazi[k][1], fontsize=7.8, va="center", ha="left")
         print(f"3.6 {k}: {n} daire, {sum(len(x) for x in dizi.values())} nokta, aralık dışında {disarida}")
-    eks[2].set_xlabel("Konum noktasının sırası (noktalar arasında yaklaşık 1 s var; n: o sıradaki nokta sayısı)")
-    fig.text(0.013, 0.53, "Bir önceki konum noktasından beri en büyük dikey sarsıntı (m/s²)", rotation=90, va="center",
+    eks[2].set_xlabel("GPS noktasının sırası (noktalar arasında yaklaşık 1 s var; n: o sıradaki GPS noktası sayısı)")
+    fig.text(0.013, 0.53, "Bir önceki GPS noktasından beri en büyük dikey sarsıntı (m/s²)", rotation=90, va="center",
              ha="center", fontsize=8)
-    ogeler = [Patch(facecolor="#9a9a9a", alpha=0.5, label="O sıradaki konum noktalarının ortancası"),
+    ogeler = [Patch(facecolor="#9a9a9a", alpha=0.5, label="O sıradaki GPS noktalarının ortancası"),
               Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), linewidth=0.9, label="Tepe eşiği (30 m/s²)"),
               Line2D([], [], marker="*", linestyle="none", markersize=9, color=RENK["dogru"], markeredgecolor="white",
                      markeredgewidth=0.5, label="Eşleşen algoritma noktası (kendi tepe değeri)"),
@@ -338,14 +338,14 @@ def sekil_3_7(v, cikti):
     ogeler = [Line2D([], [], marker="^", linestyle="none", markersize=8, color=hg.YESIL_ISARET, markeredgecolor=KOYU,
                      markeredgewidth=0.5, label="Sürücü işareti, eşleşen"),
               Line2D([], [], marker="*", linestyle="none", markersize=11.5, color=hg.YESIL_YILDIZ, markeredgecolor=KOYU,
-                     markeredgewidth=0.5, label="Algoritmanın noktası, eşleşen"),
+                     markeredgewidth=0.5, label="Algoritma noktası, eşleşen"),
               Line2D([], [], color=RENK["dogru"], linewidth=1.6, label="Eşleşen çift"),
               Line2D([], [], marker="^", linestyle="none", markersize=7.5, color="white", markeredgecolor=RENK["kacirilan"],
                      markeredgewidth=1.4, label="Sürücü işareti, kaçırılan"),
               Line2D([], [], marker="*", linestyle="none", markersize=11, color="white", markeredgecolor=RENK["fazladan"],
-                     markeredgewidth=1.4, label="Algoritmanın noktası, fazladan"),
+                     markeredgewidth=1.4, label="Algoritma noktası, fazladan"),
               Line2D([], [], color="#8a96a3", linewidth=1.2, marker="o", markersize=3, markerfacecolor="#3d4752",
-                     markeredgecolor="#3d4752", label="Geçişin konum noktaları; yanındaki\nsayı bir önceki noktadan beri "
+                     markeredgecolor="#3d4752", label="Geçişin GPS noktaları; yanındaki\nsayı bir önceki noktadan beri "
                      "en\nbüyük dikey sarsıntı (30 m/s² ve\nüstü koyu)"),
               Line2D([], [], color=IKINCIL, linestyle=(0, (4, 3)), linewidth=1, label="10 m'lik eşleştirme sınırı")]
     lej.legend(handles=ogeler, loc="upper left", bbox_to_anchor=(-0.06, 1.04), frameon=False, labelspacing=1.15)
@@ -499,7 +499,7 @@ def sekil_3_10(v, cikti):
     a.set_xlim(3.6, 16)
     a.set_ylim(0.5, 5.5)
     a.set_yticks(range(1, 6))
-    a.set_xlabel("Konfor indeksi (m/s², logaritmik eksen)")
+    a.set_xlabel("Düzeltilmiş sarsıntı (m/s², logaritmik eksen)")
     a.set_ylabel("Sürücünün puanı")
     izgara(a, "both")
     a.legend(handles=[Line2D([], [], marker="o", linestyle="", color=MAVI, markeredgecolor="white", markersize=5.5,
@@ -509,7 +509,7 @@ def sekil_3_10(v, cikti):
                       Line2D([], [], color=KOYU, linewidth=1.5, label="Algoritmanın\npuan doğrusu")],
              loc="upper right", bbox_to_anchor=(1.02, 1.02), frameon=True, facecolor="white", edgecolor="none",
              framealpha=1, handlelength=1.4, borderpad=0.3)
-    panel(a, "a", "Konfor indeksi ve sürücünün puanı")
+    panel(a, "a", "Düzeltilmiş sarsıntı ve sürücünün puanı")
 
     for i in range(1, 6):
         for j in range(1, 6):

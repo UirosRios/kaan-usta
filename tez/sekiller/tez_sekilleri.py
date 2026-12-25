@@ -166,9 +166,9 @@ def sekil_sinyal():
     ax.axhline(p["tepe_ms2"], color="#333333", linewidth=0.9, linestyle=(0, (5, 3)), zorder=2,
                label="Tepe eşiği (30 m/s²)")
     ax.scatter([c["t_s"] for c in secilen], [c["tepe"] for c in secilen], marker="*", s=120, color=KOYU,
-               edgecolor="white", linewidth=0.8, zorder=4, label="Algoritmanın noktası")
+               edgecolor="white", linewidth=0.8, zorder=4, label="Algoritma noktası")
     ax.scatter(isaret, [ust - 4] * len(isaret), marker="v", s=46, facecolor="white", edgecolor=KOYU,
-               linewidth=1.0, zorder=4, label="Sürücünün işareti")
+               linewidth=1.0, zorder=4, label="Sürücü işareti")
     ax.set_xlim(t0, t1)
     ax.set_ylim(0, ust)
     ax.set_xlabel("Kayıt başından geçen süre (s)")

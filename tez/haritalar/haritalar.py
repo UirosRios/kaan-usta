@@ -1,5 +1,5 @@
 """Tezin haritaları (QGIS 4.2.3, başsız): Şekil 2.2 çalışma alanı, 2.3 eğitim verisi, 2.4 test verisi; Şekil 3.1 sürücünün
-işaretleri ve algoritmanın noktaları, 3.2 doğru / kaçırılan / fazladan noktalar, 3.5 konfor puanları.
+işaretleri ve algoritma noktaları, 3.2 doğru / kaçırılan / fazladan noktalar, 3.5 konfor puanları.
 
 Kullanım (QGIS'in Python'uyla): haritalar.py <proje klasörü> [--png tez/sekiller] [--sekil 3_1 3_2]
 Proje klasörüne tez_haritalari.gpkg (veri), iller.geojson ve tez_haritalari.qgz yazılır; dosyalar yan yana durursa proje her
@@ -354,7 +354,7 @@ def katmanlari_kur(p, klasor):
         l = K["yol_" + kume] = katman_ekle(p, g + kume + "_gecis", f"{ad} güzergâhı (ince)")
         l.renderer().setSymbol(cizgi("#a47158", 0.2))
         engel(l, 2)
-        l = K["gps_" + kume] = katman_ekle(p, g + kume + "_gps", f"{ad}: konum noktaları")
+        l = K["gps_" + kume] = katman_ekle(p, g + kume + "_gps", f"{ad}: GPS noktaları")
         ar = []
         for a, b, r, e in SINIFLAR:
             s = QgsMarkerSymbol.createSimple({"name": "circle", "color": r, "size": "1.25", "outline_color": "#35506b",
@@ -372,7 +372,7 @@ def katmanlari_kur(p, klasor):
             etiketle(l, "kod", yazi(7.5, True), True)
         else:
             etiketle(l, "yazi", yazi(6.8, True, hale=0.6))
-    l = K["nokta_test"] = katman_ekle(p, g + "test_nokta", "Test: algoritmanın noktaları")
+    l = K["nokta_test"] = katman_ekle(p, g + "test_nokta", "Test: algoritma noktaları")
     l.renderer().setSymbol(QgsMarkerSymbol.createSimple(
         {"name": "star", "color": "#db1e2a", "size": "2.7", "outline_color": "#4d0a0f", "outline_width": "0.12"}))
     engel(l, 0.6)
@@ -609,8 +609,8 @@ def duzenleri_kur(p, K, gecis, gps, isaret):
     D.koordinat(b, 0.0005, 4, ("sag", "alt"))
     D.yazi("A: Moda", SOL + 0.3, 0.7, 14, 4, yazi(8, True), zemin=(255, 255, 255, 235))
     D.yazi("B: Söğütlüçeşme", bx + 0.3, 0.7, 25, 4, yazi(8, True), zemin=(255, 255, 255, 235))
-    D.lejant(h, [(K["isaret_egitim"], f"Sürücünün çukur işareti~({n['egitim', 'isaret']} işaret)", None),
-                 (K["gps_egitim"], f"Konum noktası: dikey sarsıntı (m/s²)~(saniyede bir, {n['egitim', 'gps']} nokta)", sinif),
+    D.lejant(h, [(K["isaret_egitim"], f"Sürücü işareti~({n['egitim', 'isaret']} işaret)", None),
+                 (K["gps_egitim"], f"GPS noktası: dikey sarsıntı (m/s²)~(saniyede bir, {n['egitim', 'gps']} nokta)", sinif),
                  (K["yol_egitim"], f"Sürülen güzergâh ({n['egitim', 'gecis']} geçiş)", None)], bx, b_boy + 9)
     D.kuzey(h, SOL + a_en - 11.5, 1.5)
     D.olcek(h, 50, 0.4 + boy - 4.2, sag=SOL + a_en - 0.6)
@@ -623,8 +623,8 @@ def duzenleri_kur(p, K, gecis, gps, isaret):
     h = D.harita("Test alanı", (SOL, 0.4, SAG - SOL, boy), merkez(p, yer(lambda s: s[0] == "test"), dy=7), 3300,
                  [K["etiket_2.4"], K["isaret_test"], K["gps_test"], K["yol_test"], K["altlik"]])
     D.koordinat(h, 0.001, 3)
-    D.lejant(h, [(K["isaret_test"], f"Sürücünün çukur işareti ({n['test', 'isaret']} işaret)", None),
-                 (K["gps_test"], f"Konum noktası: dikey sarsıntı (m/s²)~(saniyede bir, {n['test', 'gps']} nokta)", sinif),
+    D.lejant(h, [(K["isaret_test"], f"Sürücü işareti ({n['test', 'isaret']} işaret)", None),
+                 (K["gps_test"], f"GPS noktası: dikey sarsıntı (m/s²)~(saniyede bir, {n['test', 'gps']} nokta)", sinif),
                  (K["yol_test"], f"Sürülen güzergâh ({n['test', 'gecis']} geçiş)", None)], SOL, 0.4)
     D.kuzey(h, SAG - 12, 1.5)
     D.olcek(h, 50, 0.4 + boy - 4.2, sol=SOL + 0.6)
@@ -652,8 +652,8 @@ def bolum3_duzenleri(p, K, gps):
 
     yol = (K["yol_test"], "Sürülen güzergâh (31 geçiş)", None)
     ikili("sekil_3_1_isaret_nokta",
-          ("(a) Sürücünün işaretleri", ["isaret_test", "yol_test"], [(K["isaret_test"], "Sürücü işareti (98 işaret)", None), yol]),
-          ("(b) Algoritmanın noktaları", ["nokta_test", "yol_test"], [(K["nokta_test"], "Algoritmanın noktası (100 nokta)", None), yol]))
+          ("(a) Sürücü işaretleri", ["isaret_test", "yol_test"], [(K["isaret_test"], "Sürücü işareti (98 işaret)", None), yol]),
+          ("(b) Algoritma noktaları", ["nokta_test", "yol_test"], [(K["nokta_test"], "Algoritma noktası (100 nokta)", None), yol]))
 
     def puan(ad):
         uc = {0: " (en kötü)", 4: " (en iyi)"}
@@ -668,7 +668,7 @@ def bolum3_duzenleri(p, K, gps):
     h = D.harita("Test alanı", (SOL, 0.4, SAG - SOL, boy), merkez(p, test, dy=7), 3300,
                  [K["etiket_2.4"], K["fazladan"], K["kacirilan"], K["dogru"], K["yol_test"], K["altlik"]])
     D.koordinat(h, 0.001, 3)
-    D.lejant(h, [(K[x[0]], f"{x[1]}: " + (f"algoritmanın {x[5]} noktası" if x[0] == "fazladan" else f"{x[5]} sürücü işareti"), None) for x in SONUC] + [yol], SOL, 0.4)
+    D.lejant(h, [(K[x[0]], f"{x[1]}: " + (f"{x[5]} algoritma noktası" if x[0] == "fazladan" else f"{x[5]} sürücü işareti"), None) for x in SONUC] + [yol], SOL, 0.4)
     D.kuzey(h, SAG - 12, 1.5)
     D.olcek(h, 50, 0.4 + boy - 4.2, sol=SOL + 0.6)
     D.yazi(ATIF, SOL + 0.6, 0.4 + boy - 3.8, 38, 3.2, yazi(6), zemin=beyaz)
