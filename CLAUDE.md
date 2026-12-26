@@ -378,7 +378,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   `analiz/basit_esik.py` → `veri/test/basit_esik_20261201-02.md` + `.csv`, `degerlendirme_kurali_20261201-02.csv`; tezde 3.4.4
   (Şekil 3.10) ve 3.4.5 (Şekil 3.11), konfor şekilleri 3.12-3.13 oldu (hepsi `bolum3_sekilleri.py`). Eğitimden seçilen 36 m/s²: testte 79 / 19 / 115, F1 %54,1;
   algoritma %63,6; fark 9,5 puan (%95 2,2-16,6). Aynı 63 işaret için basit eşik 57, algoritma 37 fazladan. Aynı algoritma eğitim verisinde ve gevşek
-  eşleştirmeyle %88,7 / %98,0 görünürdü; 1 sn'lik pencerede hiç nokta koymayan kuralın doğruluğu %91,3. Sürücünün kendi
+  eşleştirmeyle %88,7 / %98,0 görünürdü; 1 sn'lik pencerede hiç nokta koymayan kuralın doğruluğu %91,3, algoritmanınki %88,0; 4 sn'lik
+  pencerede sıra tersine döner (%69,5 / %73,2), tezde ikisi de yazılı. Bağımsız denetimden sonra rapora eklendi: fark 40-46 m/s² eşiklerinde kesin değil (44'te 4,3 puan,
+  %95 −6,0 / 14,9). Bölüm 4.4'ün önerileri testte denendi (yalnız cümleyi doğru yazmak için, yeni sürümün ayarında KULLANILMAZ): oran koşulu 7,0-5,5'e
+  gevşetilince F1 %63,9-58,5, taban yalnız hareketli saniyelerden alınınca %59,8 → önerilmedi, yerine ön ve arka tekerlek ölçütü (Zang 2018). Sürücünün kendi
   tekrarı kıyası çıktı. **"Araç yavaş" açıklaması zayıf (kullanıcı sordu):** tepe koşuluna takılan 7 işaretin 4'ü < 7 km/sa; 5'i kalkıştan sonraki ilk 2,5
   sn'de, 1'i durmadan önce; 7 km/sa'in altında 10 işaretin 3'ü, üstünde 88'in 60'ı bulundu. Sonra (kullanıcı: "yavaş geçersem ivme de düşük"): `analiz/hiz_darbe.py` →
   `veri/test/hiz_darbe_20261201-02.md` + `.csv`: 98 işarette hız - darbe Spearman 0,55 (kesit farkı çıkınca 0,46; en yavaş / en hızlı üçte bir 35,8 / 48,5 m/s²), aynı yerden iki

@@ -5,6 +5,7 @@ Kurallar hesaptan önce ayrı bir commit'le gönderildi: `veri/test/basit_esik_k
 1. Basit eşik: çukur = |dikey| tepesi >= E, oran koşulu yok; geri kalan her şey algoritmayla aynı (`tespit.adaylar`). E yalnız
    eğitim verisinden, `ayar.py`'nin ızgarası ve ölçütüyle seçilir, testte bir kez çalıştırılır.
 2. Değerlendirme kuralı: aynı algoritma ve işaretler, farklı değerlendirme (gevşek eşleştirme, pencere doğruluğu).
+Kurallarda olmayıp bağımsız denetimden sonra eklenen: F1 farkının aralığı öteki basit eşiklerde de (yalnız raporda, ayrı çizelge).
 
 Kullanım: python3 analiz/basit_esik.py → veri/test/basit_esik_20261201-02.md + .csv, degerlendirme_kurali_20261201-02.csv
 Tez şekilleri: tez/sekiller/bolum3_sekilleri.py --sekil 3.10 3.11
@@ -139,7 +140,12 @@ def main():
     assert say(I, A) == (63, 35, 37) and len(kesitler) == 17, "algoritmanın test sonucu beklenen değil"
     egri = {v: say(I, sec(gunler, v)) for v in ayar.IZGARA_TEPE}
     en_iyi = min(egri, key=lambda v: (-f1(*egri[v]), -egri[v][0], v))
-    alt, ust, pay = f1_farki_araligi(kesit_sayilari(I, A, kesit), kesit_sayilari(I, B, kesit), kesitler)
+    a_kesit = kesit_sayilari(I, A, kesit)
+    alt, ust, pay = f1_farki_araligi(a_kesit, kesit_sayilari(I, B, kesit), kesitler)
+    # denetimden sonra eklendi: algoritmanın tepe eşiğinden (30) başlayarak her basit eşikte aynı yeniden örnekleme
+    aralik = {v: f1_farki_araligi(a_kesit, kesit_sayilari(I, sec(gunler, v), kesit), kesitler)[:2]
+              for v in ayar.IZGARA_TEPE if v >= ALGORITMA[0]}
+    assert aralik[E] == (alt, ust)
     fark = f1(*say(I, A)) - f1(*say(I, B))
     sans = {}
     for ad, nk in (("algoritma", A), ("basit", B)):
@@ -226,6 +232,17 @@ Testte bütün basit eşikler (10 m):
 
 {bas.replace("Kural", "E (m/s²)")}""")
     m += [satir(f"{v:.0f}", egri[v]) for v in ayar.IZGARA_TEPE]
+    belirsiz = [v for v, q in aralik.items() if q[0] <= 0]
+    m.append(f"""
+**Denetimden sonra eklendi (26 Aralık, kurallarda yoktu):** algoritma ile öteki basit eşiklerin F1 farkı, aynı yeniden örneklemeyle. {E:.0f} m/s²
+dışındaki eşikler teste bakılarak seçilmiş sayılır, yani basit eşiğin lehinedir. Algoritmanın F1 puanı hepsininkinden yüksek, ama aralık
+{", ".join(f"{v:.0f}" for v in belirsiz)} m/s²'de sıfırı içeriyor: bu eşiklerde farkın kesin olduğu söylenemez.
+
+| E (m/s²) | F1 farkı (puan) | %95 aralığı |
+|---|---|---|""")
+    a_f1 = f1(*say(I, A))
+    m += [f"| {v:.0f} | {sayi(100 * (a_f1 - f1(*egri[v])))} | {sayi(100 * q[0])} ile {sayi(100 * q[1])} |" for v, q in aralik.items()]
+    assert all(a_f1 > f1(*s) for s in egri.values())
     m.append("""
 ## 2. Değerlendirme kuralı başarıyı ne kadar değiştirir?
 
