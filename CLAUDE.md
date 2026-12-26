@@ -372,7 +372,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Bölüm 4'te de geçerli olanlar: çıkıştaki fazlalık sürücünün az basmasına "uyar" ("kaynaklanır" değil, p = 0,24); plandaki üç kesit (K11,
   K16, K17) birlikte çıkınca kappa 0,05, Spearman 0,06; en düşük düzeltilmiş sarsıntı K11'de (sürücü 3 vermiş); 27 fazladanda "sürücünün aynı
   darbeye ait basışı yok" ("yakında basmadı" değil, 2'sinde 10 m içinde işaret var); Şekil 3.7 (c) tipik değil. Yeni Word (v2) kullanıcıda,
-  Word'de kontrol ediliyor; sonra Bölüm 4'ün ana hattı (onay).
+  Word'de kontrol ediliyor. **Bölüm 4'ün ana hattı yazıldı (26 Aralık, özel depo `taslak/00_iskelet.md`), onay bekliyor**; açık karar: "%63 iyi mi?" için
+  iki kıyas (basit eşik, sürücünün kendi tekrarı; kurallar hesaptan önce) Bölüm 3.4.4'e eklensin mi.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
