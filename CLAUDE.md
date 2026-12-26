@@ -391,7 +391,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   sınandı (bir kesit çıkarma 7,7-11,1, jackknife 1,6-17,4, yer değiştirme p 0,030; `basit_esik` raporunda), tezde "benzer başka sokaklar … yaklaşık" (kesitler kurayla seçilmedi).
   **v6 (26 Aralık), sadeleştirme:** kullanıcı istatistik araçlarının çok yinelendiğini ve sonucun dil modelini değil sınamayı öne çıkardığını söyledi; dengeli plan
   (özel depoda `taslak/sadelestirme_plani_2026-12-26.md`) onaylandı ve işlendi. Bölüm 4'ün sırası: 4.1 Büyük Dil Modelinin Geliştirdiği Algoritma, 4.2 Çukur Tespiti,
-  4.3 Konfor Puanı, 4.4 Öneriler; Çizelge 2.7 ve 3.7 çıktı, 3.4.4 "Oran Koşulunun Katkısı" oldu; 64 sayfa. Sırada özet / abstract, önsöz, simge ve kısaltma listeleri.
+  4.3 Konfor Puanı, 4.4 Öneriler; Çizelge 2.7 ve 3.7 çıktı, 3.4.4 "Oran Koşulunun Katkısı" oldu; 64 sayfa.
+  **Özet / Abstract taslak 1 (26 Aralık):** özel depoda `taslak/00_ozet.md`; kullanıcı okuyacak. Sırada simge ve kısaltma listeleri, önsöz (Kaan'dan teşekkür bilgisi gerekli).
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
