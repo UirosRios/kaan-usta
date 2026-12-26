@@ -67,6 +67,12 @@ olabilir, yolun düzgün olduğunu göstermez). Geçişin hareketli kısmının 
 sınanmadı (aşağıdaki döngüsellik notu). C1'de hız 2,7-12,4 km/h; 7 işaretin 6'sında zemin penceresinin
 %22-54'ünde araç duruyordu. B sınıfındaki 5 işarette de basıştan önceki darbe oran koşulunun altında (5,6-6,9).
 
+**"Araç yavaş" açıklaması ne kadar geçerli? (26 Aralık'ta eklendi, betimleme; 7 km/h sınırı veriye bakılarak seçildi)** C1'deki 7 işaretin
+4'ünde araç çok yavaş (2,7-6,5 km/h), öteki 3'ünde hız 10-12 km/h. Bütün işaretlerde 7 km/h'in altında 10 işaretin 3'ü,
+üstünde 88 işaretin 60'ı bulunmuş; 7 km/h'in üstünde bulunma payı hızla düzenli değişmiyor. C1'deki basışların 5'i araç
+hareket ettikten sonraki 1,1-2,5 sn'de, 1'i durmadan 0,9 sn önce. Kesin olan, bu darbelerin 30 m/s²'nin altında ölçülmüş
+olması; hız yalnız bir kısmını açıklar.
+
 ## Hangi farklar anlamlı?
 
 Döngüsellik: doğru, kaçırılan ve fazladan algoritmanın kararıyla ayrıldığı için algoritmanın kullandığı ölçüler (tepe,

@@ -58,6 +58,7 @@ KACIRILAN_AD = {"A": "Claude darbeyi buldu ama nokta işaretten 10 m'den uzak",
                 "C2": "tepe 30'u aşıyor ama çevresinden belirgin ayrılmıyor (tepe / zemin < 7,5)",
                 "C3": "iki koşul tamam ama hız 3 km/h'in altında",
                 "C4": "diğer"}
+YAVAS_KMH = 7.0  # yalnız "araç yavaş" betimlemesi için (sonradan, veriye bakılarak)
 OLCU_AD = {"tepe": "tepe (m/s²)", "zemin": "zemin (m/s²)", "oran": "tepe / zemin", "hiz": "hız (km/h)"}
 FAZLADAN_AD = {"A": "sürücü bastı ama işaret 10 m'den uzak (kaçırılan olarak sayıldı)",
                "B": "sürücünün yakındaki basışı başka bir Claude noktasıyla eşleşti",
@@ -237,6 +238,17 @@ def main():
     c1_hiz = sorted(r["hiz"] for r in c1)
     c1_durus = [d for d in (sinyal[r["kayit_no"]].durus_payi(r["t_darbe"]) for r in c1) if d > 0]
     b_oran = sorted(r["oran"] for r in grup("kacirilan", ["B"]))
+    isaret = grup("dogru") + grup("kacirilan")
+    yavas = [r for r in isaret if r["hiz"] < YAVAS_KMH]
+    hizli = [r for r in isaret if r["hiz"] >= YAVAS_KMH]
+
+    def bulunan(rs):
+        return sum(r["grup"] == "dogru" for r in rs)
+    c1_yavas = [r for r in c1 if r["hiz"] < YAVAS_KMH]
+    kalkis = sorted(r["t_olay"] - sinyal[r["kayit_no"]].hareket[0] for r in c1)
+    kalkis = [x for x in kalkis if x < UC_S]
+    durus = [sinyal[r["kayit_no"]].hareket[1] - r["t_olay"] for r in c1]
+    durus = [x for x in durus if x < UC_S]
     assert b_oran[-1] < P["oran"], "B sınıfında oran koşulunu sağlayan darbe var: aşağıdaki cümle geçersiz"
 
     def say(g, adlar):
@@ -322,6 +334,12 @@ olabilir, yolun düzgün olduğunu göstermez). Geçişin hareketli kısmının 
 {sum(r["uc"] for r in grup("kacirilan", ["C2"]))} / {len(grup("kacirilan", ["C2"]))}'u, C1'in {sum(r["uc"] for r in grup("kacirilan", ["C1"]))} / {len(grup("kacirilan", ["C1"]))}'si. Tepe ve oran koşulları sınıfı tanımladığı için bu iki ölçüdeki farklar
 sınanmadı (aşağıdaki döngüsellik notu). C1'de hız {sayi(c1_hiz[0])}-{sayi(c1_hiz[-1])} km/h; {len(c1)} işaretin {len(c1_durus)}'sında zemin penceresinin
 %{100 * min(c1_durus):.0f}-{100 * max(c1_durus):.0f}'ünde araç duruyordu. B sınıfındaki {len(b_oran)} işarette de basıştan önceki darbe oran koşulunun altında ({sayi(b_oran[0])}-{sayi(b_oran[-1])}).
+
+**"Araç yavaş" açıklaması ne kadar geçerli? (26 Aralık'ta eklendi, betimleme; {YAVAS_KMH:.0f} km/h sınırı veriye bakılarak seçildi)** C1'deki {len(c1)} işaretin
+{len(c1_yavas)}'ünde araç çok yavaş ({sayi(min(r["hiz"] for r in c1_yavas))}-{sayi(max(r["hiz"] for r in c1_yavas))} km/h), öteki {len(c1) - len(c1_yavas)}'ünde hız 10-12 km/h. Bütün işaretlerde {YAVAS_KMH:.0f} km/h'in altında {len(yavas)} işaretin {bulunan(yavas)}'ü,
+üstünde {len(hizli)} işaretin {bulunan(hizli)}'ı bulunmuş; {YAVAS_KMH:.0f} km/h'in üstünde bulunma payı hızla düzenli değişmiyor. C1'deki basışların {len(kalkis)}'i araç
+hareket ettikten sonraki {sayi(kalkis[0])}-{sayi(kalkis[-1])} sn'de, {len(durus)}'i durmadan {sayi(durus[0])} sn önce. Kesin olan, bu darbelerin 30 m/s²'nin altında ölçülmüş
+olması; hız yalnız bir kısmını açıklar.
 
 ## Hangi farklar anlamlı?
 

@@ -1,0 +1,9 @@
+veri,eslestirme,esik_m,kesinlik,duyarlilik
+test,bire bir,10.0,0.63,0.642857
+test,gevşek,10.0,0.82,0.734694
+test,bire bir,15.0,0.66,0.673469
+test,gevşek,15.0,0.86,0.867347
+eğitim,bire bir,10.0,0.677419,0.823529
+eğitim,gevşek,10.0,0.887097,0.980392
+eğitim,bire bir,15.0,0.677419,0.823529
+eğitim,gevşek,15.0,0.887097,0.980392

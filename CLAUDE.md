@@ -372,8 +372,15 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Bölüm 4'te de geçerli olanlar: çıkıştaki fazlalık sürücünün az basmasına "uyar" ("kaynaklanır" değil, p = 0,24); plandaki üç kesit (K11,
   K16, K17) birlikte çıkınca kappa 0,05, Spearman 0,06; en düşük düzeltilmiş sarsıntı K11'de (sürücü 3 vermiş); 27 fazladanda "sürücünün aynı
   darbeye ait basışı yok" ("yakında basmadı" değil, 2'sinde 10 m içinde işaret var); Şekil 3.7 (c) tipik değil. Yeni Word (v2) kullanıcıda,
-  Word'de kontrol ediliyor. **Bölüm 4'ün ana hattı yazıldı (26 Aralık, özel depo `taslak/00_iskelet.md`), onay bekliyor**; açık karar: "%63 iyi mi?" için
-  iki kıyas (basit eşik, sürücünün kendi tekrarı; kurallar hesaptan önce) Bölüm 3.4.4'e eklensin mi.
+  Word'de kontrol ediliyor. **Bölüm 4'ün ana hattı (26 Aralık, özel depo `taslak/00_iskelet.md`) kullanıcının altı geri
+  bildirimiyle güncellendi, onay bekliyor** (ana mesaj başarıyı daha açık söyler; literatür oranlarının nasıl yükseldiği kendi verimizle, kimseyi suçlamadan;
+  algoritma tek geliştirme turunda kuruldu, yeni sürüm etkili olabilir). **Basit eşik kıyası (26 Aralık, keşif; kurallar önce, commit `0d7e9d0`):**
+  `analiz/basit_esik.py` → `veri/test/basit_esik_20261201-02.md` + `.csv`, `degerlendirme_kurali_20261201-02.csv`; şekil adayları
+  `tez/sekiller/taslak_basit_esik.png`, `taslak_degerlendirme_kurali.png` (`taslak_kiyas.py`). Eğitimden seçilen 36 m/s²: testte 79 / 19 / 115, F1 %54,1;
+  algoritma %63,6; fark 9,5 puan (%95 2,2-16,6). Aynı 63 işaret için basit eşik 57, algoritma 37 fazladan. Aynı algoritma eğitim verisinde ve gevşek
+  eşleştirmeyle %88,7 / %98,0 görünürdü; 1 sn'lik pencerede hiç nokta koymayan kuralın doğruluğu %91,3. Teze girmesi kullanıcının kararı. Sürücünün kendi
+  tekrarı kıyası çıktı. **"Araç yavaş" açıklaması zayıf (kullanıcı sordu):** tepe koşuluna takılan 7 işaretin 4'ü < 7 km/sa; 5'i kalkıştan sonraki ilk 2,5
+  sn'de, 1'i durmadan önce; 7 km/sa'in altında 10 işaretin 3'ü, üstünde 88'in 60'ı bulundu → 3.4.2 sonraki Word turunda düzeltilecek.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
