@@ -403,6 +403,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   `sunum/` (`plan.md`). Kaan düzeltip geri gönderirse kendi dosyası üzerinde düzeltilir. **v3 (26 Aralık):** kullanıcı ve Kaan v1'i PowerPoint'te düzeltti; asıl dosya artık o, yerinde
   düzeltilir (`sunum/yerinde.py`). "Sunum notları" Word'ü 3 sayfaya indi (kullanıcı: uzun, düz okunan metin istemiyor; maddeler ve kısa cevaplar). **v4 (26 Aralık):** yedek slaytlar (12-15) gösteride
   gizli; eşleştirme kuralının ne zaman belirlendiği sunumda hiç geçmez (kullanıcı; tezde yazılı, değişmez).
+  **v5 (26 Aralık):** kapağa Kaan'ın logosu eklendi (kullanıcı); PowerPoint'te konuşma notu yok (dosya önceden danışmana gidiyor), konuşma metni bastırılıp okunmak üzere Word'de.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
