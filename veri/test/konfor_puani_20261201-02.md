@@ -5,7 +5,7 @@ Keşif amaçlı, ön kayıtta yok. Kurallar sonuçlardan önce yazılıp ayrı c
 değerler: `konfor_puani_20261201-02.csv`. Algoritma 1.0 değişmedi; ortalama hız ve RMS donmuş kodla ham dosyadan yeniden
 hesaplandı, indeks ve ondalık puan 31 geçişin hepsinde Claude dosyasıyla aynı çıktı.
 
-**Bağımsız denetim (19 Aralık, Fable modelinde ayrı ajan, salt okuma):** ajan bütün sayıları kendi koduyla ham veriden
+**Bağımsız denetim (19 Aralık, ayrı bir yapay zekâ ajanı, salt okuma):** ajan bütün sayıları kendi koduyla ham veriden
 yeniden buldu, puan formülünü algoritmanın koduna bakmadan yazdı ve 50 geçişte aynı sonucu aldı. Yorumların bir kısmını
 abartılı ya da yanlış kurulmuş buldu; bu sürüm onun bulgularıyla düzeltildi. **Denetimden sonra eklenenler kurallarda
 yoktu (sonradan bakılan):** K17'siz ve 9A değerleri, sokakları blok olarak karıştıran ve iki yönlü p'ler, sokak bootstrap

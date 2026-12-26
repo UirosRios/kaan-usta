@@ -348,9 +348,9 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   örneği yok; sayılar değişmez, tezde 2.5.2'de yazılı). Bölüm 3'te Şekil 3.1: sürücü ve algoritma noktaları aynı sayfada iki harita.
   **Bölüm 3 planı ve şekilleri onaylandı (23 Aralık); bölümün tamamı taslak 1 olarak yazıldı (11 şekil, 5 çizelge; kullanıcı ve Kaan sonda okuyacak):** metin özel depoda
   `taslak/03_bulgular.md`, sayılarını `betikler/bolum3_sayilar.py` bu depodaki raporlardan yeniden hesaplayıp denetler. Şekiller: plan özel deponun `taslak/00_iskelet.md`'sinde
-  (11 şekil, 5 çizelge; önce plandaki sonuçlar 3.1-3.3, sonra test sonrası incelemeler 3.4-3.5), şekil yazıları
+  (bugün 13 şekil, 7 çizelge; önce plandaki sonuçlar 3.1-3.3, sonra test sonrası incelemeler 3.4-3.5), şekil yazıları
   `taslak/03_sekil_yazilari.md`. Haritalar (Şekil 3.1 işaret / nokta, 3.2 karşılaştırma, 3.5 konfor) `tez/haritalar/haritalar.py --sekil 3_`;
-  grafikler (3.3, 3.4, 3.6-3.11) `tez/sekiller/bolum3_sekilleri.py` (grafikenv; hesap yok, `analiz/` fonksiyonları + CSV'ler, bilinen
+  grafikler (3.3, 3.4, 3.6-3.13) `tez/sekiller/bolum3_sekilleri.py` (grafikenv; hesap yok, `analiz/` fonksiyonları + CSV'ler, bilinen
   sonuçlar çizimden önce denetlenir). Şekil 3.6 üç sade daire grafiğinin birleşimi: her çubuk bir önceki konum noktasından beri geçen
   süreyi özetlediği için yıldızlar yarım birim sağa, kendi çubuklarının üstüne alındı (eski grafiklerde yarım saniye solda duruyordu; değerler
   aynı); −5…+3 dışındaki noktalar (%12) çizilmedi. Konfor belirleyenleri grafiği yerine Çizelge 3.5. QGIS dersi: geçici sembolden
@@ -372,18 +372,18 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   Bölüm 4'te de geçerli olanlar: çıkıştaki fazlalık sürücünün az basmasına "uyar" ("kaynaklanır" değil, p = 0,24); plandaki üç kesit (K11,
   K16, K17) birlikte çıkınca kappa 0,05, Spearman 0,06; en düşük düzeltilmiş sarsıntı K11'de (sürücü 3 vermiş); 27 fazladanda "sürücünün aynı
   darbeye ait basışı yok" ("yakında basmadı" değil, 2'sinde 10 m içinde işaret var); Şekil 3.7 (c) tipik değil. Yeni Word (v2) kullanıcıda,
-  Word'de kontrol ediliyor. **Bölüm 4'ün ana hattı (26 Aralık, özel depo `taslak/00_iskelet.md`) kullanıcının altı geri
-  bildirimiyle güncellendi, onay bekliyor** (ana mesaj başarıyı daha açık söyler; literatür oranlarının nasıl yükseldiği kendi verimizle, kimseyi suçlamadan;
-  algoritma tek geliştirme turunda kuruldu, yeni sürüm etkili olabilir). **Basit eşik kıyası (26 Aralık, keşif; kurallar önce, commit `0d7e9d0`):**
-  `analiz/basit_esik.py` → `veri/test/basit_esik_20261201-02.md` + `.csv`, `degerlendirme_kurali_20261201-02.csv`; şekil adayları
-  `tez/sekiller/taslak_basit_esik.png`, `taslak_degerlendirme_kurali.png` (`taslak_kiyas.py`). Eğitimden seçilen 36 m/s²: testte 79 / 19 / 115, F1 %54,1;
+  Word'de kontrol ediliyor. **Bölüm 4 taslak 1 yazıldı (26 Aralık, özel depo `taslak/04_sonuclar_oneriler.md`, 4 sayfa; kullanıcı ana hattı ve
+  hız paragrafını onayladı, "başla" dedi).** Ana mesaj başarıyı açık söyler; literatür oranlarının nasıl yükseldiği kendi verimizle, kimseyi suçlamadan;
+  algoritma tek geliştirme turunda kuruldu, yeni sürüm etkili olabilir. **Basit eşik kıyası (26 Aralık, keşif; kurallar önce, commit `0d7e9d0`):**
+  `analiz/basit_esik.py` → `veri/test/basit_esik_20261201-02.md` + `.csv`, `degerlendirme_kurali_20261201-02.csv`; tezde 3.4.4
+  (Şekil 3.10) ve 3.4.5 (Şekil 3.11), konfor şekilleri 3.12-3.13 oldu (hepsi `bolum3_sekilleri.py`). Eğitimden seçilen 36 m/s²: testte 79 / 19 / 115, F1 %54,1;
   algoritma %63,6; fark 9,5 puan (%95 2,2-16,6). Aynı 63 işaret için basit eşik 57, algoritma 37 fazladan. Aynı algoritma eğitim verisinde ve gevşek
-  eşleştirmeyle %88,7 / %98,0 görünürdü; 1 sn'lik pencerede hiç nokta koymayan kuralın doğruluğu %91,3. Teze girmesi kullanıcının kararı. Sürücünün kendi
+  eşleştirmeyle %88,7 / %98,0 görünürdü; 1 sn'lik pencerede hiç nokta koymayan kuralın doğruluğu %91,3. Sürücünün kendi
   tekrarı kıyası çıktı. **"Araç yavaş" açıklaması zayıf (kullanıcı sordu):** tepe koşuluna takılan 7 işaretin 4'ü < 7 km/sa; 5'i kalkıştan sonraki ilk 2,5
   sn'de, 1'i durmadan önce; 7 km/sa'in altında 10 işaretin 3'ü, üstünde 88'in 60'ı bulundu. Sonra (kullanıcı: "yavaş geçersem ivme de düşük"): `analiz/hiz_darbe.py` →
   `veri/test/hiz_darbe_20261201-02.md` + `.csv`: 98 işarette hız - darbe Spearman 0,55 (kesit farkı çıkınca 0,46; en yavaş / en hızlı üçte bir 35,8 / 48,5 m/s²), aynı yerden iki
   kat hızlı geçişte %31 sert (%12-59); 7 işaretin 5'i eşiğe 3 m/s²'den yakın, ters yönde geçilen 6 yerin 3'ünde darbe yine zayıf → hız "olası nedenlerden biri", ilişkinin
-  veriden geldiği yazılır (cümle özel depoda). **Bölüm 4'e kullanıcı "başla" demeden başlanmaz.**
+  veriden geldiği yazılır (tezde 3.4.2).
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve

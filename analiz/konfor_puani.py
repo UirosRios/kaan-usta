@@ -1,7 +1,7 @@
 """Konfor puanı incelemesi (keşif, ön kayıtta yok): kıyas tabanı, sıralama mı ölçek mi, tutarlılık.
 
 Kurallar sonuçlardan önce yazıldı ve ayrı commit'le gönderildi: veri/test/konfor_puani_kurallar.md (commit 3ec780b).
-19 Aralık'ta bağımsız denetimden (Fable) sonra eklenenler (kurallarda yoktu, sonradan bakılan): K17'siz ve 9A değerleri,
+19 Aralık'ta bağımsız denetimden sonra eklenenler (kurallarda yoktu, sonradan bakılan): K17'siz ve 9A değerleri,
 sokakları blok olarak karıştıran ve iki yönlü p'ler, sokak bootstrap aralıkları, ln(indeks) tekrarlanabilirliği (ICC),
 K17'siz eğim, ham RMS farkı ile hız farkının ilişkisi.
 Algoritma 1.0 değişmez; hız ve RMS `tespit.hesapla` (donmuş kod) ile ham dosyadan yeniden hesaplanır ve indeksin Claude
@@ -370,7 +370,7 @@ Keşif amaçlı, ön kayıtta yok. Kurallar sonuçlardan önce yazılıp ayrı c
 değerler: `{os.path.basename(CIKTI)}.csv`. Algoritma 1.0 değişmedi; ortalama hız ve RMS donmuş kodla ham dosyadan yeniden
 hesaplandı, indeks ve ondalık puan {n} geçişin hepsinde Claude dosyasıyla aynı çıktı.
 
-**Bağımsız denetim (19 Aralık, Fable modelinde ayrı ajan, salt okuma):** ajan bütün sayıları kendi koduyla ham veriden
+**Bağımsız denetim (19 Aralık, ayrı bir yapay zekâ ajanı, salt okuma):** ajan bütün sayıları kendi koduyla ham veriden
 yeniden buldu, puan formülünü algoritmanın koduna bakmadan yazdı ve 50 geçişte aynı sonucu aldı. Yorumların bir kısmını
 abartılı ya da yanlış kurulmuş buldu; bu sürüm onun bulgularıyla düzeltildi. **Denetimden sonra eklenenler kurallarda
 yoktu (sonradan bakılan):** K17'siz ve 9A değerleri, sokakları blok olarak karıştıran ve iki yönlü p'ler, sokak bootstrap
