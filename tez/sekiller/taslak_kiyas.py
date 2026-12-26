@@ -14,7 +14,7 @@ from bolum3_sekilleri import CIKTI, CM, GRI, IKINCIL, KOYU, MAVI, RENK, STIL, TE
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-BEYAZ = dict(facecolor="white", edgecolor="none", pad=0.8)
+YESIL = "#00785A"  # doğru yeşilinin (#009E73) yazıda okunan koyusu
 
 
 def oku(ad):
@@ -68,7 +68,10 @@ def basit_esik(cikti):
     F = float(alg["f1"])
     assert all(float(x["f1"]) < F for x in egri), "algoritmaya yetişen basit eşik var: şekil yazısı geçersiz"
     d = [F / (2 - F) + (1 - F / (2 - F)) * k / 200 for k in range(201)]
-    bx.plot([100 * v for v in d], [100 * F * v / (2 * v - F) for v in d], color=MAVI, linewidth=1.1, linestyle=(0, (4, 3)), zorder=2)
+    ex, ey = [100 * v for v in d], [100 * F * v / (2 * v - F) for v in d]
+    bx.fill_between(ex, ey, 100, color=RENK["dogru"], alpha=0.14, linewidth=0, zorder=1)  # F1 puanı algoritmanınkinden yüksek bölge
+    bx.plot(ex, ey, color=YESIL, linewidth=1.2, linestyle=(0, (4, 3)), zorder=2)
+    bx.text(80, 86, "istenen bölge", fontsize=8.2, color=YESIL, ha="center", va="center", zorder=3)
     xs, ys = 100 * float(bas["duyarlilik"]), 100 * float(bas["kesinlik"])
     bx.scatter(xs, ys, s=52, color="white", edgecolor=KOYU, linewidth=1.5, zorder=5)
     bx.annotate(f"basit eşik\n({float(secilen):.0f} m/s²)", (xs, ys), xytext=(49, 27), fontsize=7.6, color=KOYU, ha="left",
@@ -88,7 +91,7 @@ def basit_esik(cikti):
     izgara(bx, "both")
     panel(bx, "b", "Bütün basit eşiklerle kıyas")
     bx.legend(handles=[Line2D([], [], color=GRI, linewidth=1.5, marker="o", markersize=3.5, label="Basit eşik, 10-60 m/s² (sayılar eşik)"),
-                       Line2D([], [], color=MAVI, linewidth=1.1, linestyle=(0, (4, 3)), label=f"F1 puanı %{sayi(100 * F, 0)} (üstü daha iyi)")],
+                       Line2D([], [], color=YESIL, linewidth=1.2, linestyle=(0, (4, 3)), label=f"F1 puanı %{sayi(100 * F, 0)} (yeşil alanda daha yüksek)")],
               loc="upper center", bbox_to_anchor=(0.46, -0.165), frameon=False, labelspacing=0.35)
     kaydet(fig, cikti, "taslak_basit_esik.png")
 
