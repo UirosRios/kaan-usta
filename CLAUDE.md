@@ -395,7 +395,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   **v7 (26 Aralık), ön sayfalar:** özet / abstract, simge ve kısaltma listeleri, önsöz taslağı eklendi (özel depoda `taslak/00_ozet.md`, `00_listeler.md`), "mikromobilite"
   1.1'de açıklandı. Eksik: telefon fotoğrafı (Şekil 2.5).
   **v8 (27 Aralık):** kullanıcı ve Kaan v7'yi topluca okudu (22 düzeltme, üç kalın cümle, önsözdeki adlar; adlar depoya yazılmaz), taslağa işlendi. İstekleri: Şekil 2.1'e
-  "Uygulamanın geliştirilmesi" kutusu (`tez_sekilleri.py`, aynı en-boy oranı), özete ana sonuç (duyarlılık %64,3, kesinlik %63,0; "doğruluk" değil). v8 kullanıcının Word
+  "Uygulamanın geliştirilmesi" kutusu (`tez_sekilleri.py`, aynı en-boy oranı). **v9:** özette sonuç sözle ("yaklaşık üçte ikisi"; yüzdeler denenip çıkarıldı, danışman öz sonuç istiyor). v8-v9 kullanıcının Word
   dosyası üzerinde yerinde düzeltildi; bundan sonra da öyle, taslak aynı anda güncellenir.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
