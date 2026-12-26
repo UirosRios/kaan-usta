@@ -5,7 +5,8 @@ Kurallar hesaptan önce ayrı bir commit'le gönderildi: `veri/test/basit_esik_k
 1. Basit eşik: çukur = |dikey| tepesi >= E, oran koşulu yok; geri kalan her şey algoritmayla aynı (`tespit.adaylar`). E yalnız
    eğitim verisinden, `ayar.py`'nin ızgarası ve ölçütüyle seçilir, testte bir kez çalıştırılır.
 2. Değerlendirme kuralı: aynı algoritma ve işaretler, farklı değerlendirme (gevşek eşleştirme, pencere doğruluğu).
-Kurallarda olmayıp bağımsız denetimden sonra eklenen: F1 farkının aralığı öteki basit eşiklerde de (yalnız raporda, ayrı çizelge).
+Kurallarda olmayıp sonradan eklenen (yalnız raporda, ayrı başlıklarla): F1 farkının aralığı öteki basit eşiklerde de (bağımsız
+denetimden sonra); aralığın bu kıyasa uygun olup olmadığının üç yolla sınanması (`saglamlik`, sürücünün sorusu üzerine).
 
 Kullanım: python3 analiz/basit_esik.py → veri/test/basit_esik_20261201-02.md + .csv, degerlendirme_kurali_20261201-02.csv
 Tez şekilleri: tez/sekiller/bolum3_sekilleri.py --sekil 3.10 3.11
@@ -103,6 +104,27 @@ def f1_farki_araligi(x, y, kesitler):
             sum(v > 0 for v in farklar) / ONYUKLEME)
 
 
+def saglamlik(x, y, kesitler):
+    """F1(x) − F1(y) için kesit bootstrap'ine karşı üç yol: her seferinde bir kesit dışarıda (en küçük, en büyük fark), jackknife + t
+    dağılımının %95 aralığı ve iki kuralın adını kesit kesit değiştirmenin bütün olasılıkları (iki yönlü p)."""
+    bos, n = (0, 0, 0), len(kesitler)
+    c = [(x.get(k, bos), y.get(k, bos)) for k in kesitler]
+
+    def fark(ciftler):
+        return f1(*(sum(a[i] for a, _ in ciftler) for i in range(3))) - f1(*(sum(b[i] for _, b in ciftler) for i in range(3)))
+    d0 = fark(c)
+    biri = [fark(c[:i] + c[i + 1:]) for i in range(n)]
+    ort = sum(biri) / n
+    hata = math.sqrt((n - 1) / n * sum((v - ort) ** 2 for v in biri))
+    assert n == 17  # t dağılımının 16 serbestlik derecesindeki %97,5 değeri: 2,120
+    # olasılıklar tek tek: her kesit için iki kuralın sayıları yer değiştirir ya da değiştirmez
+    toplamlar = [((0, 0, 0), (0, 0, 0))]
+    for a, b in c:
+        toplamlar = [(tuple(map(sum, zip(s, u))), tuple(map(sum, zip(r, v)))) for s, r in toplamlar for u, v in ((a, b), (b, a))]
+    p = sum(abs(f1(*s) - f1(*r)) >= abs(d0) - 1e-12 for s, r in toplamlar) / len(toplamlar)
+    return min(biri), max(biri), d0 - 2.120 * hata, d0 + 2.120 * hata, p, len(toplamlar)
+
+
 def pencere_dogrulugu(gunler, noktalar, w):
     """(olumlu uyum, olumsuz uyum, pencere, işaretli pencere). Hareketli kısmın dışındaki an en yakın uç pencereye sayılır."""
     tp = tn = toplam = isaretli = 0
@@ -147,6 +169,7 @@ def main():
               for v in ayar.IZGARA_TEPE if v >= ALGORITMA[0]}
     assert aralik[E] == (alt, ust)
     fark = f1(*say(I, A)) - f1(*say(I, B))
+    sag = saglamlik(a_kesit, kesit_sayilari(I, B, kesit), kesitler)
     sans = {}
     for ad, nk in (("algoritma", A), ("basit", B)):
         gg = [dict(g, dahil_c=[c for c in nk if c["kayit_no"] in g["gun"].kayitlar]) for g in gunler]
@@ -243,6 +266,15 @@ dışındaki eşikler teste bakılarak seçilmiş sayılır, yani basit eşiğin
     a_f1 = f1(*say(I, A))
     m += [f"| {v:.0f} | {sayi(100 * (a_f1 - f1(*egri[v])))} | {sayi(100 * q[0])} ile {sayi(100 * q[1])} |" for v, q in aralik.items()]
     assert all(a_f1 > f1(*s) for s in egri.values())
+    m.append(f"""
+**Sonradan eklendi (26 Aralık, sürücünün sorusu üzerine): güven aralığı bu kıyasa uygun mu?** İki kural aynı kesitlerde ölçüldüğü ve bir
+kesitteki işaretler birbirinden bağımsız olmadığı için kesitler yeniden örneklenir. {E:.0f} m/s²'deki {sayi(100 * fark)} puanlık fark üç yolla daha sınandı:
+
+- Her seferinde bir kesit dışarıda bırakılınca fark {sayi(100 * sag[0])} ile {sayi(100 * sag[1])} puan arasında: sonuç tek bir kesite bağlı değil.
+- Jackknife ve t dağılımıyla (16 serbestlik derecesi) %95 aralık {sayi(100 * sag[2])} ile {sayi(100 * sag[3])}: biraz daha geniş, yine sıfırın üstünde.
+- İki kuralın adı kesit kesit değiştirilince (bütün {sag[5]} olasılık) bu kadar büyük bir farkın payı p = {sayi(sag[4], 3)}.
+- Sınırlar: 17 kesit az, aralık yaklaşıktır. Kesitler kurayla değil gözle seçildi, aralık yalnız benzer sokaklar için okunur; başka sürücü,
+  telefon ya da geceyi kapsamaz.""")
     m.append("""
 ## 2. Değerlendirme kuralı başarıyı ne kadar değiştirir?
 
