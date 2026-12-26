@@ -380,7 +380,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   algoritma %63,6; fark 9,5 puan (%95 2,2-16,6). Aynı 63 işaret için basit eşik 57, algoritma 37 fazladan. Aynı algoritma eğitim verisinde ve gevşek
   eşleştirmeyle %88,7 / %98,0 görünürdü; 1 sn'lik pencerede hiç nokta koymayan kuralın doğruluğu %91,3. Teze girmesi kullanıcının kararı. Sürücünün kendi
   tekrarı kıyası çıktı. **"Araç yavaş" açıklaması zayıf (kullanıcı sordu):** tepe koşuluna takılan 7 işaretin 4'ü < 7 km/sa; 5'i kalkıştan sonraki ilk 2,5
-  sn'de, 1'i durmadan önce; 7 km/sa'in altında 10 işaretin 3'ü, üstünde 88'in 60'ı bulundu → 3.4.2 sonraki Word turunda düzeltilecek.
+  sn'de, 1'i durmadan önce; 7 km/sa'in altında 10 işaretin 3'ü, üstünde 88'in 60'ı bulundu. Sonra (kullanıcı: "yavaş geçersem ivme de düşük"): `analiz/hiz_darbe.py` →
+  `veri/test/hiz_darbe_20261201-02.md` + `.csv`: 98 işarette hız - darbe Spearman 0,55 (kesit farkı çıkınca 0,46; en yavaş / en hızlı üçte bir 35,8 / 48,5 m/s²), aynı yerden iki
+  kat hızlı geçişte %31 sert (%12-59); 7 işaretin 5'i eşiğe 3 m/s²'den yakın, ters yönde geçilen 6 yerin 3'ünde darbe yine zayıf → hız "olası nedenlerden biri", ilişkinin
+  veriden geldiği yazılır (cümle özel depoda). **Bölüm 4'e kullanıcı "başla" demeden başlanmaz.**
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve

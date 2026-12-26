@@ -64,8 +64,6 @@ def basit_esik(cikti):
                           (50, 3, 1.5, "left"), (56, 3, 0.5, "left")):
         i = [float(x["tepe_esigi"]) for x in egri].index(e)
         bx.text(X[i] + dx, Y[i] + dy, f"{e}", fontsize=7.4, color=IKINCIL, ha=ha, va="center")
-    def f1y(x):
-        return f"F1 %{sayi(100 * float(x['f1']), 0)}"
     # algoritmayla aynı F1 puanını veren noktalar: kesinlik = F·duyarlılık / (2·duyarlılık − F)
     F = float(alg["f1"])
     assert all(float(x["f1"]) < F for x in egri), "algoritmaya yetişen basit eşik var: şekil yazısı geçersiz"
@@ -73,19 +71,14 @@ def basit_esik(cikti):
     bx.plot([100 * v for v in d], [100 * F * v / (2 * v - F) for v in d], color=MAVI, linewidth=1.1, linestyle=(0, (4, 3)), zorder=2)
     xs, ys = 100 * float(bas["duyarlilik"]), 100 * float(bas["kesinlik"])
     bx.scatter(xs, ys, s=52, color="white", edgecolor=KOYU, linewidth=1.5, zorder=5)
-    bx.annotate(f"basit eşik\n({float(secilen):.0f} m/s²)\n{f1y(bas)}", (xs, ys), xytext=(47, 27), fontsize=7.6, color=KOYU, ha="left",
-                va="center", linespacing=1.15, arrowprops=dict(arrowstyle="-", color=KOYU, linewidth=0.6, shrinkB=4, relpos=(1, 0.62)))
+    bx.annotate(f"basit eşik\n({float(secilen):.0f} m/s²)", (xs, ys), xytext=(49, 27), fontsize=7.6, color=KOYU, ha="left",
+                va="center", linespacing=1.15, arrowprops=dict(arrowstyle="-", color=KOYU, linewidth=0.6, shrinkB=4, relpos=(1, 0.6)))
     xa, ya = 100 * float(alg["duyarlilik"]), 100 * float(alg["kesinlik"])
-    ayni = next(x for x in egri if x["dogru"] == alg["dogru"])  # aynı sayıda işareti bulan basit eşik
-    yb = 100 * float(ayni["kesinlik"])
-    bx.annotate("", (xa, ya - 1.6), xytext=(xa, yb + 1), arrowprops=dict(arrowstyle="-|>", color=MAVI, linewidth=1.1, mutation_scale=8))
     bx.scatter(xa, ya, s=135, marker="*", color=MAVI, edgecolor="white", linewidth=0.6, zorder=6)
-    bx.text(xa + 2.5, ya + 2.6, f"algoritma\n{f1y(alg)}", fontsize=8.2, color=MAVI, fontweight="bold", ha="left", va="bottom", linespacing=1.15)
-    bx.text(55.5, 86.5, f"aynı {alg['dogru']} işaret için\n{ayni['fazladan']} yerine {alg['fazladan']} fazladan", fontsize=7.4,
-            color=MAVI, ha="left", va="bottom", linespacing=1.25)
+    bx.text(xa + 2.5, ya + 2.6, "algoritma", fontsize=8.4, color=MAVI, fontweight="bold", ha="left", va="bottom")
     xr, yr = 100 * float(ras["duyarlilik"]), 100 * float(ras["kesinlik"])
     bx.scatter(xr, yr, s=38, marker="X", color=IKINCIL, zorder=5, linewidth=0)
-    bx.text(xr - 2.5, yr, f"rastgele\nnoktalar\n{f1y(ras)}", fontsize=7.6, color=IKINCIL, ha="right", va="center", linespacing=1.15)
+    bx.text(xr - 2.5, yr, "rastgele\nnoktalar", fontsize=7.6, color=IKINCIL, ha="right", va="center", linespacing=1.15)
     bx.set_xlim(0, 104)
     bx.set_ylim(0, 104)
     bx.set_xticks(range(0, 101, 20), [f"%{v}" for v in range(0, 101, 20)])
