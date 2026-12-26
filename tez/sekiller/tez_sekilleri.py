@@ -43,14 +43,15 @@ plt.rcParams.update({"font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.
 
 # ---------------------------------------------------------------------------------------------------- Şekil 2.1
 def sekil_akis():
-    """Çalışmanın aşamaları: üst sıra eğitim, alt sıra test ve karşılaştırma (danışmanın 23 Aralık isteğiyle sade)."""
+    """Çalışmanın aşamaları: solda uygulamanın geliştirilmesi (iki sürüşün verisini de o kaydeder), üst sıra eğitim, alt sıra test ve karşılaştırma
+    (danışmanın 23 Aralık isteğiyle sade; uygulama kutusu 27 Aralık'ta kullanıcının isteğiyle eklendi). En-boy oranı öncekiyle aynı."""
     fig, ax = plt.subplots(figsize=(16 * CM, 10 * CM))
     ax.set_xlim(0, 16)
     ax.set_ylim(0, 10)
     ax.axis("off")
-    gen, yuk = 4.7, 1.9
-    x1, x2, x3 = 2.4, 8.0, 13.6
-    y_egitim, y_ust, y_alt = 8.05, 3.95, 1.0
+    gen, yuk = 3.55, 2.6
+    x0, x1, x2, x3 = 1.8, 5.93, 10.07, 14.2
+    y_egitim, y_ust, y_alt = 7.8, 4.25, 1.33
     y_orta = (y_ust + y_alt) / 2
     cizgi = dict(color="#444444", linewidth=1.0)
     ok = dict(arrowstyle="-|>", mutation_scale=10, shrinkA=0, shrinkB=0, **cizgi)
@@ -60,8 +61,14 @@ def sekil_akis():
                                     boxstyle="round,pad=0,rounding_size=0.16",
                                     facecolor="#e4eff8" if mavi else "#f4f4f4",
                                     edgecolor=MAVI if mavi else "#777777", linewidth=1.2 if mavi else 0.8))
-        ax.text(x, y + 0.52, baslik, ha="center", va="center", fontsize=8.5, fontweight="bold", color=KOYU)
-        ax.text(x, y - 0.26, alt, ha="center", va="center", fontsize=7.8, color="#333333", linespacing=1.25)
+        # başlık ve açıklama tek blok olarak ortalanır (satır yükseklikleri cm)
+        nb, na = baslik.count("\n") + 1, alt.count("\n") + 1
+        hb, ha_, ara = 0.45, 0.43, 0.12
+        ust = y + (nb * hb + ara + na * ha_) / 2
+        ax.text(x, ust - nb * hb / 2, baslik, ha="center", va="center", fontsize=8.5, fontweight="bold", color=KOYU,
+                linespacing=1.0)
+        ax.text(x, ust - nb * hb - ara - na * ha_ / 2, alt, ha="center", va="center", fontsize=7.8, color="#333333",
+                linespacing=1.05)
 
     def ok_ciz(*noktalar):
         xs, ys = zip(*noktalar)
@@ -69,19 +76,22 @@ def sekil_akis():
             ax.plot(xs[:-1], ys[:-1], solid_joinstyle="miter", solid_capstyle="butt", **cizgi)
         ax.add_patch(FancyArrowPatch(noktalar[-2], noktalar[-1], **ok))
 
-    ax.text(x1 - gen / 2, 9.5, "Eğitim", ha="left", va="center", fontsize=10, fontweight="bold", color=KOYU)
-    ax.text(x1 - gen / 2, 5.35, "Test ve karşılaştırma", ha="left", va="center", fontsize=10, fontweight="bold",
-            color=KOYU)
+    for x, y, va, ad in ((x0, 9.38, "baseline", "Hazırlık"), (x1, 9.38, "baseline", "Eğitim"),
+                         (x1, y_orta + yuk / 2 + 0.15, "bottom", "Test ve\nkarşılaştırma")):
+        ax.text(x - gen / 2, y, ad, ha="left", va=va, fontsize=10, fontweight="bold", color=KOYU, linespacing=1.0)
 
-    kutu(x1, y_egitim, "Eğitim sürüşleri", "sürüş verisi, sürücünün\nişaretleri ve puanları")
+    kutu(x0, y_egitim, "Uygulamanın\ngeliştirilmesi", "sürüş verisini,\nişaretleri ve puanları\nkaydeder")
+    kutu(x1, y_egitim, "Eğitim sürüşleri", "sürüş verisi,\nsürücünün işaretleri\nve puanları")
     kutu(x2, y_egitim, "Büyük dil modeli", "algoritmayı eğitim\nverisiyle geliştirir", mavi=True)
-    kutu(x3, y_egitim, "Algoritma", "son hâli verilir, bundan\nsonra değiştirilmez", mavi=True)
+    kutu(x3, y_egitim, "Algoritma", "son hâli verilir,\nbundan sonra\ndeğiştirilmez", mavi=True)
     kutu(x1, y_orta, "Test sürüşü", "başka sokaklarda,\naynı sürücüyle")
-    kutu(x2, y_ust, "Algoritmanın tahminleri", "yalnız sürüş verisinden\nçukurlar, konfor puanları", mavi=True)
-    kutu(x2, y_alt, "Sürücünün işaretleri", "hissettiği çukurlar\nve konfor puanları")
+    kutu(x2, y_ust, "Algoritmanın\ntahminleri", "yalnız sürüş\nverisinden çukurlar,\nkonfor puanları", mavi=True)
+    kutu(x2, y_alt, "Sürücünün\nişaretleri", "hissettiği çukurlar\nve konfor puanları")
     kutu(x3, y_orta, "Karşılaştırma", "ikisi birbirine\nne kadar yakın?")
 
     g = gen / 2
+    ok_ciz((x0 + g, y_egitim), (x1 - g, y_egitim))
+    ok_ciz((x0, y_egitim - yuk / 2), (x0, y_orta), (x1 - g, y_orta))
     ok_ciz((x1 + g, y_egitim), (x2 - g, y_egitim))
     ok_ciz((x2 + g, y_egitim), (x3 - g, y_egitim))
     # son hâli verilen algoritma test verisine uygulanır

@@ -393,7 +393,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   (özel depoda `taslak/sadelestirme_plani_2026-12-26.md`) onaylandı ve işlendi. Bölüm 4'ün sırası: 4.1 Büyük Dil Modelinin Geliştirdiği Algoritma, 4.2 Çukur Tespiti,
   4.3 Konfor Puanı, 4.4 Öneriler; Çizelge 2.7 ve 3.7 çıktı, 3.4.4 "Oran Koşulunun Katkısı" oldu; 64 sayfa.
   **v7 (26 Aralık), ön sayfalar:** özet / abstract, simge ve kısaltma listeleri, önsöz taslağı eklendi (özel depoda `taslak/00_ozet.md`, `00_listeler.md`), "mikromobilite"
-  1.1'de açıklandı. Kullanıcı topluca kontrol edecek. Eksik: önsözdeki adlar (Kaan), telefon fotoğrafı (Şekil 2.5).
+  1.1'de açıklandı. Eksik: telefon fotoğrafı (Şekil 2.5).
+  **v8 (27 Aralık):** kullanıcı ve Kaan v7'yi topluca okudu (22 düzeltme, üç kalın cümle, önsözdeki adlar; adlar depoya yazılmaz), taslağa işlendi. İstekleri: Şekil 2.1'e
+  "Uygulamanın geliştirilmesi" kutusu (`tez_sekilleri.py`, aynı en-boy oranı), özete ana sonuç (duyarlılık %64,3, kesinlik %63,0; "doğruluk" değil). v8 kullanıcının Word
+  dosyası üzerinde yerinde düzeltildi; bundan sonra da öyle, taslak aynı anda güncellenir.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
