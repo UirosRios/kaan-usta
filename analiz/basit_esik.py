@@ -7,7 +7,7 @@ Kurallar hesaptan önce ayrı bir commit'le gönderildi: `veri/test/basit_esik_k
 2. Değerlendirme kuralı: aynı algoritma ve işaretler, farklı değerlendirme (gevşek eşleştirme, pencere doğruluğu).
 
 Kullanım: python3 analiz/basit_esik.py → veri/test/basit_esik_20261201-02.md + .csv, degerlendirme_kurali_20261201-02.csv
-Tez için taslak şekiller: tez/sekiller/taslak_kiyas.py
+Tez şekilleri: tez/sekiller/bolum3_sekilleri.py --sekil 3.10 3.11
 Yalnız standart kütüphane; donmuş kod (tespit, okuma, ortak) değiştirilmez, yalnız çağrılır.
 """
 

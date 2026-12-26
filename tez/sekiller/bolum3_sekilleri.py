@@ -14,8 +14,10 @@ bilinen sonuçlar (63 / 35 / 37 vb.) çizimden önce denetlenir. analiz/'deki gr
        grubunun tepe değeri ortanca olan örneği (beş kesitin gidişleri arasından, ornek_sec ile)
   3.8  tepe, tepe / taban ve hız (hoca_3)
   3.9  kaçırılan ve fazladan sarsıntıların şeması (sema_kacirilan_fazladan; ölçüm değil)
-  3.10 düzeltilmiş sarsıntı (konfor indeksi) ile puan, puanların dağılımı, gidiş / dönüş (konfor_puani)
-  3.11 (a) hız ve sarsıntı, (b) ağırlıklı ivme (konfor_hiz_iso)
+  3.10 algoritma, basit eşik ve rastgele noktalar (basit_esik)
+  3.11 aynı algoritmanın dört değerlendirmedeki görünen başarısı (basit_esik, 2. bölüm)
+  3.12 düzeltilmiş sarsıntı (konfor indeksi) ile puan, puanların dağılımı, gidiş / dönüş (konfor_puani)
+  3.13 (a) hız ve sarsıntı, (b) ağırlıklı ivme (konfor_hiz_iso)
 """
 
 import argparse
@@ -45,6 +47,7 @@ CIKTI = os.path.join(KOK, "tez", "sekiller")
 CM = 1 / 2.54
 KOYU, IKINCIL, IZGARA, GRI = "#1a1a1a", "#555555", "#e6e6e6", "#8c8c8c"
 MAVI = "#0072B2"
+YESIL = "#00785A"  # doğru yeşilinin (#009E73) çizgide okunan koyusu
 RENK = {"dogru": "#009E73", "kacirilan": "#E69F00", "fazladan": "#D55E00"}
 AD = {"dogru": "Doğru (TP)", "kacirilan": "Kaçırılan (FN)", "fazladan": "Fazladan (FP)"}
 SIRA = ["dogru", "kacirilan", "fazladan"]
@@ -458,7 +461,118 @@ def sekil_3_9(v, cikti):
 
 
 # ---------------------------------------------------------------------------------------------------- Şekil 3.10
+def test_csv(ad):
+    with open(os.path.join(TEST, ad), encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
 def sekil_3_10(v, cikti):
+    r = [x for x in test_csv("basit_esik_20261201-02.csv") if x["veri"] == "test"]
+    alg = next(x for x in r if x["kural"] == "algoritma")
+    ras = next(x for x in r if x["kural"] == "rastgele")
+    egri = [x for x in r if x["kural"] == "basit"]
+    eg = [x for x in test_csv("basit_esik_20261201-02.csv") if x["veri"] == "egitim" and x["kural"] == "basit"]
+    secilen = max(eg, key=lambda x: (float(x["f1"]), int(x["dogru"]), -float(x["tepe_esigi"])))["tepe_esigi"]
+    bas = next(x for x in egri if x["tepe_esigi"] == secilen)
+    assert (alg["dogru"], alg["kacirilan"], alg["fazladan"]) == ("63", "35", "37")
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(16 * CM, 9.6 * CM), gridspec_kw={"width_ratios": [1, 1.12]})
+    fig.subplots_adjust(left=0.115, right=0.985, top=0.935, bottom=0.235, wspace=0.27)
+
+    # (a) sayılar
+    satirlar = [("Rastgele\nnoktalar", ras), (f"Basit eşik\n({float(secilen):.0f} m/s²)", bas), ("Algoritma", alg)]
+    for y, (ad, x) in enumerate(satirlar):
+        sol = 0
+        for k in ("dogru", "kacirilan", "fazladan"):
+            n = float(x[k])
+            ax.barh(y, n - 1.2, left=sol, height=0.56, color=RENK[k], zorder=3)
+            ax.text(sol + (n - 1.2) / 2, y, f"{n:.0f}", ha="center", va="center", fontsize=8, color="white" if k != "kacirilan" else KOYU,
+                    fontweight="bold", zorder=4)
+            sol += n
+        ax.text(2, y + 0.42, f"F1 puanı %{sayi(100 * float(x['f1']), 0)}", ha="left", va="center", fontsize=7.6, color=IKINCIL)
+    ax.set_yticks(range(3), [ad for ad, _ in satirlar])
+    ax.set_ylim(-0.45, 2.62)
+    ax.set_xlim(0, 215)
+    ax.set_xlabel("İşaret ve nokta sayısı")
+    ax.tick_params(axis="y", length=0)
+    izgara(ax, "x")
+    panel(ax, "a", "Üç kuralın sonucu")
+    ax.legend(handles=[Patch(color=RENK["dogru"], label="Doğru"), Patch(color=RENK["kacirilan"], label="Kaçırılan"),
+                       Patch(color=RENK["fazladan"], label="Fazladan")], loc="upper center", bbox_to_anchor=(0.42, -0.165), ncol=3,
+              frameon=False, handlelength=1.1, columnspacing=1.1, handletextpad=0.5)
+
+    # (b) duyarlılık - kesinlik düzlemi
+    X, Y = [100 * float(x["duyarlilik"]) for x in egri], [100 * float(x["kesinlik"]) for x in egri]
+    bx.plot(X, Y, color=GRI, linewidth=1.5, zorder=2)
+    bx.scatter(X, Y, s=13, color=GRI, zorder=3)
+    for e, dx, dy, ha in ((20, -1.5, -5.2, "right"), (30, -3, -3.2, "right"), (40, -2.5, -4.4, "right"), (44, -3, -2.5, "right"),
+                          (50, 3, 1.5, "left"), (56, 3, 0.5, "left")):
+        i = [float(x["tepe_esigi"]) for x in egri].index(e)
+        bx.text(X[i] + dx, Y[i] + dy, f"{e}", fontsize=7.4, color=IKINCIL, ha=ha, va="center")
+    # algoritmayla aynı F1 puanını veren noktalar: kesinlik = F·duyarlılık / (2·duyarlılık − F)
+    F = float(alg["f1"])
+    assert all(float(x["f1"]) < F for x in egri), "algoritmaya yetişen basit eşik var: şekil yazısı geçersiz"
+    d = [F / (2 - F) + (1 - F / (2 - F)) * k / 200 for k in range(201)]
+    ex, ey = [100 * v for v in d], [100 * F * v / (2 * v - F) for v in d]
+    bx.fill_between(ex, ey, 100, color=RENK["dogru"], alpha=0.14, linewidth=0, zorder=1)  # F1 puanı algoritmanınkinden yüksek bölge
+    bx.plot(ex, ey, color=YESIL, linewidth=1.2, linestyle=(0, (4, 3)), zorder=2)
+    xs, ys = 100 * float(bas["duyarlilik"]), 100 * float(bas["kesinlik"])
+    bx.scatter(xs, ys, s=52, color="white", edgecolor=KOYU, linewidth=1.5, zorder=5)
+    bx.annotate(f"basit eşik\n({float(secilen):.0f} m/s²)", (xs, ys), xytext=(49, 27), fontsize=7.6, color=KOYU, ha="left",
+                va="center", linespacing=1.15, arrowprops=dict(arrowstyle="-", color=KOYU, linewidth=0.6, shrinkB=4, relpos=(1, 0.6)))
+    xa, ya = 100 * float(alg["duyarlilik"]), 100 * float(alg["kesinlik"])
+    bx.scatter(xa, ya, s=135, marker="*", color=MAVI, edgecolor="white", linewidth=0.6, zorder=6)
+    bx.text(xa + 2.5, ya + 2.6, "algoritma", fontsize=8.4, color=MAVI, fontweight="bold", ha="left", va="bottom")
+    xr, yr = 100 * float(ras["duyarlilik"]), 100 * float(ras["kesinlik"])
+    bx.scatter(xr, yr, s=38, marker="X", color=IKINCIL, zorder=5, linewidth=0)
+    bx.text(xr - 2.5, yr, "rastgele\nnoktalar", fontsize=7.6, color=IKINCIL, ha="right", va="center", linespacing=1.15)
+    bx.set_xlim(0, 104)
+    bx.set_ylim(0, 104)
+    bx.set_xticks(range(0, 101, 20), [f"%{v}" for v in range(0, 101, 20)])
+    bx.set_yticks(range(0, 101, 20), [f"%{v}" for v in range(0, 101, 20)])
+    bx.set_xlabel("Duyarlılık (bulunan işaretlerin payı)")
+    bx.set_ylabel("Kesinlik (doğru çıkan noktaların payı)", labelpad=2)
+    izgara(bx, "both")
+    panel(bx, "b", "Bütün basit eşiklerle kıyas")
+    bx.legend(handles=[Line2D([], [], color=GRI, linewidth=1.5, marker="o", markersize=3.5, label="Basit eşik, 10-60 m/s² (sayılar eşik)"),
+                       Line2D([], [], color=YESIL, linewidth=1.2, linestyle=(0, (4, 3)), label=f"F1 puanı %{sayi(100 * F, 0)} (yeşil alanda daha yüksek)")],
+              loc="upper center", bbox_to_anchor=(0.46, -0.165), frameon=False, labelspacing=0.35)
+    kaydet(fig, cikti, "sekil_3_10_basit_esik.png")
+
+
+# ---------------------------------------------------------------------------------------------------- Şekil 3.11
+def sekil_3_11(v, cikti):
+    r = {(x["veri"], x["eslestirme"]): x for x in test_csv("degerlendirme_kurali_20261201-02.csv") if x["esik_m"] == "10.0"}
+    satirlar = [(("eğitim", "gevşek"), "Kurulduğu sokaklarda,\ngevşek eşleştirme"), (("test", "gevşek"), "Yeni sokaklarda,\ngevşek eşleştirme"),
+                (("eğitim", "bire bir"), "Kurulduğu sokaklarda,\nbire bir eşleştirme"), (("test", "bire bir"), "Yeni sokaklarda,\nbire bir eşleştirme")]
+    fig, ax = plt.subplots(figsize=(16 * CM, 6.8 * CM))
+    fig.subplots_adjust(left=0.235, right=0.975, top=0.9, bottom=0.17)
+    for y, (k, ad) in enumerate(reversed(satirlar)):
+        x = r[k]
+        ke, du = 100 * float(x["kesinlik"]), 100 * float(x["duyarlilik"])
+        ax.plot([ke, du], [y, y], color="#c9c9c9", linewidth=2.2, zorder=2, solid_capstyle="round")
+        ax.scatter(ke, y, s=58, color=MAVI, zorder=4)
+        ax.scatter(du, y, s=58, color="white", edgecolor=MAVI, linewidth=1.7, zorder=4)
+        yakin = abs(ke - du) < 5
+        for deger, sag in ((ke, ke > du), (du, du >= ke)):
+            ax.text(deger + (1.5 if sag else -1.5), y, f"%{sayi(deger)}", ha="left" if sag else "right", va="center", fontsize=8.2, zorder=5)
+        assert not yakin or k == ("test", "bire bir")
+    ax.axhspan(-0.45, 0.45, color="#eaf3f9", zorder=0)
+    ax.text(99.5, 0, "bu çalışmanın sonucu", ha="right", va="center", fontsize=8, color=MAVI, fontweight="bold")
+    ax.set_yticks(range(4), [ad for _, ad in reversed(satirlar)])
+    ax.tick_params(axis="y", length=0)
+    ax.set_ylim(-0.5, 3.5)
+    ax.set_xlim(50, 104)
+    ax.set_xticks(range(50, 101, 10), [f"%{v}" for v in range(50, 101, 10)])
+    izgara(ax, "x")
+    ax.legend(handles=[Line2D([], [], color=MAVI, marker="o", linestyle="none", markersize=7, label="Kesinlik"),
+                       Line2D([], [], color=MAVI, marker="o", linestyle="none", markersize=7, markerfacecolor="white", markeredgewidth=1.6,
+                              label="Duyarlılık")], loc="lower left", bbox_to_anchor=(-0.01, 0.985), ncol=2, frameon=False)
+    ax.set_xlabel("Aynı algoritmanın görünen başarısı")
+    kaydet(fig, cikti, "sekil_3_11_degerlendirme.png")
+
+
+# ---------------------------------------------------------------------------------------------------- Şekil 3.12
+def sekil_3_12(v, cikti):
     from konfor_puani_grafik import GIRDI, P
     with open(GIRDI, encoding="utf-8") as f:
         satir = [dict(r, surucu=int(r["surucu"]), claude=int(r["claude"]), ondalik=float(r["ondalik"]),
@@ -565,11 +679,11 @@ def sekil_3_10(v, cikti):
                       yari("o", "full", GRI, 6, "Gidiş"), yari("o", "none", GRI, 6, "Dönüş"),
                       yari("o", "left", GRI, 6, "İki yönde aynı puan")],
              loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=5, frameon=False, columnspacing=1.8, handletextpad=0.3)
-    kaydet(fig, cikti, "sekil_3_10_konfor.png")
+    kaydet(fig, cikti, "sekil_3_12_konfor.png")
 
 
-# ---------------------------------------------------------------------------------------------------- Şekil 3.11
-def sekil_3_11(v, cikti):
+# ---------------------------------------------------------------------------------------------------- Şekil 3.13
+def sekil_3_13(v, cikti):
     import konfor_oneriler_grafik as kg
     test, gel = kg.oku()
     sok, gg = {}, {}
@@ -652,11 +766,11 @@ def sekil_3_11(v, cikti):
                       Line2D([], [], marker="o", linestyle="", markerfacecolor="white", markeredgecolor=GRI, markersize=5.5,
                              label=r"Etkin sarsıntı ($R$, ağırlıksız)")],
              loc="lower left", bbox_to_anchor=(0.06, 0.03), frameon=True, facecolor="white", edgecolor="none")
-    kaydet(fig, cikti, "sekil_3_11_hiz_iso.png")
+    kaydet(fig, cikti, "sekil_3_13_hiz_iso.png")
 
 
 SEKILLER = {"3.3": sekil_3_3, "3.4": sekil_3_4, "3.6": sekil_3_6, "3.7": sekil_3_7, "3.8": sekil_3_8, "3.9": sekil_3_9,
-            "3.10": sekil_3_10, "3.11": sekil_3_11}
+            "3.10": sekil_3_10, "3.11": sekil_3_11, "3.12": sekil_3_12, "3.13": sekil_3_13}
 
 
 def main():
