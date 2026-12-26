@@ -386,7 +386,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   sn'de, 1'i durmadan önce; 7 km/sa'in altında 10 işaretin 3'ü, üstünde 88'in 60'ı bulundu. Sonra (kullanıcı: "yavaş geçersem ivme de düşük"): `analiz/hiz_darbe.py` →
   `veri/test/hiz_darbe_20261201-02.md` + `.csv`: 98 işarette hız - darbe Spearman 0,55 (kesit farkı çıkınca 0,46; en yavaş / en hızlı üçte bir 35,8 / 48,5 m/s²), aynı yerden iki
   kat hızlı geçişte %31 sert (%12-59); 7 işaretin 5'i eşiğe 3 m/s²'den yakın, ters yönde geçilen 6 yerin 3'ünde darbe yine zayıf → hız "olası nedenlerden biri", ilişkinin
-  veriden geldiği yazılır (tezde 3.4.2).
+  veriden geldiği yazılır (tezde 3.4.2). **v4 (26 Aralık):** kullanıcı v3'ü okudu, 9 düzeltmesi işlendi; güven aralığı 2.5.6'da açıklandı
+  (bootstrap, Efron 1979; üç aralık da 10.000 tekrar, birim kesit); 28 kaynak. Sırada özet / abstract, önsöz, simge ve kısaltma listeleri.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
