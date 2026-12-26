@@ -44,7 +44,7 @@ plt.rcParams.update({"font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.
 # ---------------------------------------------------------------------------------------------------- Şekil 2.1
 def sekil_akis():
     """Çalışmanın aşamaları: solda uygulamanın geliştirilmesi (iki sürüşün verisini de o kaydeder), üst sıra eğitim, alt sıra test ve karşılaştırma
-    (danışmanın 23 Aralık isteğiyle sade; uygulama kutusu 27 Aralık'ta kullanıcının isteğiyle eklendi). En-boy oranı öncekiyle aynı."""
+    (danışmanın 23 Aralık isteğiyle sade; uygulama kutusu 26 Aralık'ta kullanıcının isteğiyle eklendi). En-boy oranı öncekiyle aynı."""
     fig, ax = plt.subplots(figsize=(16 * CM, 10 * CM))
     ax.set_xlim(0, 16)
     ax.set_ylim(0, 10)
