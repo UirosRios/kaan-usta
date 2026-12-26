@@ -31,8 +31,8 @@ def basit_esik(cikti):
     secilen = max(eg, key=lambda x: (float(x["f1"]), int(x["dogru"]), -float(x["tepe_esigi"])))["tepe_esigi"]
     bas = next(x for x in egri if x["tepe_esigi"] == secilen)
     assert (alg["dogru"], alg["kacirilan"], alg["fazladan"]) == ("63", "35", "37")
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(16 * CM, 9.2 * CM), gridspec_kw={"width_ratios": [1, 1.12]})
-    fig.subplots_adjust(left=0.115, right=0.985, top=0.93, bottom=0.215, wspace=0.27)
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(16 * CM, 9.6 * CM), gridspec_kw={"width_ratios": [1, 1.12]})
+    fig.subplots_adjust(left=0.115, right=0.985, top=0.935, bottom=0.235, wspace=0.27)
 
     # (a) sayılar
     satirlar = [("Rastgele\nnoktalar", ras), (f"Basit eşik\n({float(secilen):.0f} m/s²)", bas), ("Algoritma", alg)]
@@ -64,21 +64,28 @@ def basit_esik(cikti):
                           (50, 3, 1.5, "left"), (56, 3, 0.5, "left")):
         i = [float(x["tepe_esigi"]) for x in egri].index(e)
         bx.text(X[i] + dx, Y[i] + dy, f"{e}", fontsize=7.4, color=IKINCIL, ha=ha, va="center")
+    def f1y(x):
+        return f"F1 %{sayi(100 * float(x['f1']), 0)}"
+    # algoritmayla aynı F1 puanını veren noktalar: kesinlik = F·duyarlılık / (2·duyarlılık − F)
+    F = float(alg["f1"])
+    assert all(float(x["f1"]) < F for x in egri), "algoritmaya yetişen basit eşik var: şekil yazısı geçersiz"
+    d = [F / (2 - F) + (1 - F / (2 - F)) * k / 200 for k in range(201)]
+    bx.plot([100 * v for v in d], [100 * F * v / (2 * v - F) for v in d], color=MAVI, linewidth=1.1, linestyle=(0, (4, 3)), zorder=2)
     xs, ys = 100 * float(bas["duyarlilik"]), 100 * float(bas["kesinlik"])
     bx.scatter(xs, ys, s=52, color="white", edgecolor=KOYU, linewidth=1.5, zorder=5)
-    bx.annotate(f"basit eşik\n({float(secilen):.0f} m/s²)", (xs, ys), xytext=(xs + 3, ys + 9), fontsize=7.6, color=KOYU, ha="left",
-                va="bottom", arrowprops=dict(arrowstyle="-", color=KOYU, linewidth=0.6, shrinkB=4))
+    bx.annotate(f"basit eşik\n({float(secilen):.0f} m/s²)\n{f1y(bas)}", (xs, ys), xytext=(47, 27), fontsize=7.6, color=KOYU, ha="left",
+                va="center", linespacing=1.15, arrowprops=dict(arrowstyle="-", color=KOYU, linewidth=0.6, shrinkB=4, relpos=(1, 0.62)))
     xa, ya = 100 * float(alg["duyarlilik"]), 100 * float(alg["kesinlik"])
     ayni = next(x for x in egri if x["dogru"] == alg["dogru"])  # aynı sayıda işareti bulan basit eşik
     yb = 100 * float(ayni["kesinlik"])
     bx.annotate("", (xa, ya - 1.6), xytext=(xa, yb + 1), arrowprops=dict(arrowstyle="-|>", color=MAVI, linewidth=1.1, mutation_scale=8))
     bx.scatter(xa, ya, s=135, marker="*", color=MAVI, edgecolor="white", linewidth=0.6, zorder=6)
-    bx.text(xa + 2.5, ya + 3.5, "algoritma", fontsize=8.4, color=MAVI, fontweight="bold", ha="left", va="bottom")
-    bx.text(41, 87, f"aynı {alg['dogru']} işareti bulurken\n{ayni['fazladan']} yerine {alg['fazladan']} fazladan nokta", fontsize=7.4,
-            color=MAVI, ha="left", va="bottom", linespacing=1.3)
+    bx.text(xa + 2.5, ya + 2.6, f"algoritma\n{f1y(alg)}", fontsize=8.2, color=MAVI, fontweight="bold", ha="left", va="bottom", linespacing=1.15)
+    bx.text(55.5, 86.5, f"aynı {alg['dogru']} işaret için\n{ayni['fazladan']} yerine {alg['fazladan']} fazladan", fontsize=7.4,
+            color=MAVI, ha="left", va="bottom", linespacing=1.25)
     xr, yr = 100 * float(ras["duyarlilik"]), 100 * float(ras["kesinlik"])
     bx.scatter(xr, yr, s=38, marker="X", color=IKINCIL, zorder=5, linewidth=0)
-    bx.text(xr - 2.5, yr - 1, "rastgele\nnoktalar", fontsize=7.6, color=IKINCIL, ha="right", va="center", linespacing=1.1)
+    bx.text(xr - 2.5, yr, f"rastgele\nnoktalar\n{f1y(ras)}", fontsize=7.6, color=IKINCIL, ha="right", va="center", linespacing=1.15)
     bx.set_xlim(0, 104)
     bx.set_ylim(0, 104)
     bx.set_xticks(range(0, 101, 20), [f"%{v}" for v in range(0, 101, 20)])
@@ -87,8 +94,9 @@ def basit_esik(cikti):
     bx.set_ylabel("Kesinlik (doğru çıkan noktaların payı)", labelpad=2)
     izgara(bx, "both")
     panel(bx, "b", "Bütün basit eşiklerle kıyas")
-    bx.legend(handles=[Line2D([], [], color=GRI, linewidth=1.5, marker="o", markersize=3.5, label="Basit eşik, 10-60 m/s² (sayılar eşik)")],
-              loc="upper center", bbox_to_anchor=(0.5, -0.165), frameon=False)
+    bx.legend(handles=[Line2D([], [], color=GRI, linewidth=1.5, marker="o", markersize=3.5, label="Basit eşik, 10-60 m/s² (sayılar eşik)"),
+                       Line2D([], [], color=MAVI, linewidth=1.1, linestyle=(0, (4, 3)), label=f"F1 puanı %{sayi(100 * F, 0)} (üstü daha iyi)")],
+              loc="upper center", bbox_to_anchor=(0.46, -0.165), frameon=False, labelspacing=0.35)
     kaydet(fig, cikti, "taslak_basit_esik.png")
 
 
