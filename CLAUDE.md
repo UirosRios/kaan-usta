@@ -400,7 +400,8 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   dosya özel depoda), tezde boş yer kalmadı, 64 sayfa.
   **Bitirme sunumu v1 (26 Aralık):** değerlendirme ölçütleri (kullanıcı gönderdi): hazırlık ve organizasyon, sayfa sayısı 10 ± 5, süre 10 ± 5 dakika, net konu ve amaç, ikna edici cevaplar.
   11 slayt + 4 yedek PowerPoint, konuşma metni notlarda (~1050 sözcük, 10 dakika), ayrı "Sunum notları" Word'ü (süre planı, 32 olası soru ve cevabı). Kaynaklar, betikler ve kararlar özel depoda
-  `sunum/` (`plan.md`). Kaan düzeltip geri gönderirse kendi dosyası üzerinde düzeltilir.
+  `sunum/` (`plan.md`). Kaan düzeltip geri gönderirse kendi dosyası üzerinde düzeltilir. **v3 (26 Aralık):** kullanıcı ve Kaan v1'i PowerPoint'te düzeltti; asıl dosya artık o, yerinde
+  düzeltilir (`sunum/yerinde.py`). "Sunum notları" Word'ü 3 sayfaya indi (kullanıcı: uzun, düz okunan metin istemiyor; maddeler ve kısa cevaplar). Cevap bekleyen iki soru `sunum/plan.md`'de.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
