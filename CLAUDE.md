@@ -388,7 +388,10 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   kat hızlı geçişte %31 sert (%12-59); 7 işaretin 5'i eşiğe 3 m/s²'den yakın, ters yönde geçilen 6 yerin 3'ünde darbe yine zayıf → hız "olası nedenlerden biri", ilişkinin
   veriden geldiği yazılır (tezde 3.4.2). **v4 (26 Aralık):** kullanıcı v3'ü okudu, 9 düzeltmesi işlendi; güven aralığı 2.5.6'da açıklandı
   (bootstrap, Efron 1979; üç aralık da 10.000 tekrar, birim kesit); 28 kaynak. **v5:** kullanıcı aralığın uygun olup olmadığını sordu; üç yolla daha
-  sınandı (bir kesit çıkarma 7,7-11,1, jackknife 1,6-17,4, yer değiştirme p 0,030; `basit_esik` raporunda), tezde "benzer başka sokaklar … yaklaşık" (kesitler kurayla seçilmedi). Sırada özet / abstract, önsöz, simge ve kısaltma listeleri.
+  sınandı (bir kesit çıkarma 7,7-11,1, jackknife 1,6-17,4, yer değiştirme p 0,030; `basit_esik` raporunda), tezde "benzer başka sokaklar … yaklaşık" (kesitler kurayla seçilmedi).
+  **v6 (26 Aralık), sadeleştirme:** kullanıcı istatistik araçlarının çok yinelendiğini ve sonucun dil modelini değil sınamayı öne çıkardığını söyledi; dengeli plan
+  (özel depoda `taslak/sadelestirme_plani_2026-12-26.md`) onaylandı ve işlendi. Bölüm 4'ün sırası: 4.1 Büyük Dil Modelinin Geliştirdiği Algoritma, 4.2 Çukur Tespiti,
+  4.3 Konfor Puanı, 4.4 Öneriler; Çizelge 2.7 ve 3.7 çıktı, 3.4.4 "Oran Koşulunun Katkısı" oldu; 64 sayfa. Sırada özet / abstract, önsöz, simge ve kısaltma listeleri.
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve
