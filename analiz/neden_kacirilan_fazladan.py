@@ -90,6 +90,12 @@ class Sinyal:
                 "hiz": hiz,
                 "uc": t[i] - self.hareket[0] < UC_S or self.hareket[1] - t[i] < UC_S}
 
+    def durus_payi(self, t0):
+        """Tepenin ±5 sn'lik zemin penceresinde aracın durduğu (GPS hızı < 3 km/h) sürenin payı."""
+        y = P["taban_yari_s"]
+        anlar = [t0 - y + 2 * y * i / 100 for i in range(101)]
+        return sum((konum_at(self.kayit.gps, t)[2] or 0) < P["hareket_kmh"] for t in anlar) / len(anlar)
+
     def indeks(self, ts):
         """Dosyadaki (3 ondalığa yuvarlanmış) zamana en yakın örnek."""
         j = bisect.bisect_left(self.t, ts)
@@ -224,6 +230,15 @@ def main():
     def grup(g, sinif=None):
         return [r for r in satir if r["grup"] == g and (sinif is None or r["sinif"] in sinif)]
 
+    def sayi(x):
+        return f"{x:.1f}".replace(".", ",")
+
+    c1 = grup("kacirilan", ["C1"])
+    c1_hiz = sorted(r["hiz"] for r in c1)
+    c1_durus = [d for d in (sinyal[r["kayit_no"]].durus_payi(r["t_darbe"]) for r in c1) if d > 0]
+    b_oran = sorted(r["oran"] for r in grup("kacirilan", ["B"]))
+    assert b_oran[-1] < P["oran"], "B sınıfında oran koşulunu sağlayan darbe var: aşağıdaki cümle geçersiz"
+
     def say(g, adlar):
         rs = grup(g)
         out = ["| Sınıf | Açıklama | Sayı | Pay |", "|---|---|---|---|"]
@@ -305,7 +320,8 @@ indiren çökük" açıklaması ayrı bir yöntemle sınandı: `yavas_hareket_20
 daha sarsıntılı; C1'de araç yavaş ve darbe zayıf (zeminin düşük çıkması, ±5 sn'lik pencereye duruş anının da girmesinden
 olabilir, yolun düzgün olduğunu göstermez). Geçişin hareketli kısmının ilk ya da son 5 sn'sine düşen: C2'nin
 {sum(r["uc"] for r in grup("kacirilan", ["C2"]))} / {len(grup("kacirilan", ["C2"]))}'u, C1'in {sum(r["uc"] for r in grup("kacirilan", ["C1"]))} / {len(grup("kacirilan", ["C1"]))}'si. Tepe ve oran koşulları sınıfı tanımladığı için bu iki ölçüdeki farklar
-sınanmadı (aşağıdaki döngüsellik notu).
+sınanmadı (aşağıdaki döngüsellik notu). C1'de hız {sayi(c1_hiz[0])}-{sayi(c1_hiz[-1])} km/h; {len(c1)} işaretin {len(c1_durus)}'sında zemin penceresinin
+%{100 * min(c1_durus):.0f}-{100 * max(c1_durus):.0f}'ünde araç duruyordu. B sınıfındaki {len(b_oran)} işarette de basıştan önceki darbe oran koşulunun altında ({sayi(b_oran[0])}-{sayi(b_oran[-1])}).
 
 ## Hangi farklar anlamlı?
 

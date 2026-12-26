@@ -187,6 +187,16 @@ def sinama1(o, gecisler, sinyal, bilgi):
     return sonuc
 
 
+def rastgele_isaret_payi(o, gecisler, bilgi, adim=300):
+    """Olayın geçişinin son UC_S saniyesinde zamanda düzgün seçilen bir yerin 10 m'sinde ters yönden sürücü işareti bulunma
+    payı (25 Aralık'ta eklendi: sınama 1'deki işaret sayısının kıyası)."""
+    a, g = bilgi[o["kayit_no"]], gecisler[o["kayit_no"]]
+    isaretler = [konum_at(gecisler[no].gps, ts)[:2] for no, b in bilgi.items()
+                 if b["gun"] == a["gun"] and b["kesit"] == a["kesit"] and b["yon"] != a["yon"] for ts in b.get("isaret", [])]
+    yerler = [konum_at(g.gps, g.h1 - uf.UC_S * (1 - (j + 0.5) / adim))[:2] for j in range(adim)]
+    return sum(any(mesafe_yakin(e, b, *k) <= YARICAP_M for k in isaretler) for e, b in yerler) / adim
+
+
 def main():
     yalniz_tp = "--yalniz-tp" in sys.argv
     veriler = {v: yukle(v) for v in ("test", "gelistirme")}
@@ -287,6 +297,12 @@ def main():
                      cv.get("uzak"), cv.get("v_kmh"), cv.get("tepe")]
             w.writerow(["" if x is None else round(x, 2) if isinstance(x, float) else x for x in deger])
 
+    # Sonradan eklenen kıyas: çıkıştaki fazladanların ters yönde işaretli olması rastlantıdan ayrılıyor mu?
+    gec, _, _, bil, _ = veriler["test"]
+    ters = [r for r in grup("test", "fazladan", ("cikis",)) if r["s1"] is not None]
+    beklenen = sum(rastgele_isaret_payi(r, gec, bil) for r in ters)
+    isaretli = sum(r["s1"]["yer_isaret"] for r in ters)
+
     metin = f"""# Sokak girişi / çıkışındaki fazladan noktalar: fren mi, yoldaki bir nesne mi? (test gecesi 1-2 Aralık 2026)
 
 Keşif amaçlı, ön kayıtta yok. Kurallar sonuçlardan önce yazılıp ayrı bir commit'le gönderildi:
@@ -325,6 +341,7 @@ TP ve FP Claude noktaları ile TP ve FN sürücü işaretleri. Uçta: giriş ve 
 ## Okuma
 
 - **Sınama 1 zayıf kanıt.** Olumlu denetimde uçtaki 15 test TP'sinin yalnız 4'ü "yer" çıktı, 3'ü "evre"; bu sınama sürücünün onayladığı darbeleri de ayıramıyor. Uçtaki FP'lerde giriş ile çıkış ayrışıyor: çıkıştaki 8 FP'nin hiçbiri "evre" değil (2 yer, 5 ikisi, 1 hiçbiri), girişteki 5 FP'nin 3'ü "evre". Ters geçişte aynı yerin 10 m çevresinde sürücü işareti çıkıştaki 8 FP'nin 6'sında var, sokağın öbür ucunda 1'inde. Ama bu fark kısmen evreden geliyor: test gecesinde sürücü girişte 16, çıkışta 9 kez basmış.
+- **Rastgele yerle kıyas (25 Aralık'ta eklendi, kurallarda yok).** Aynı {len(ters)} geçişin son 5 sn'sinde rastgele bir yer seçilseydi, 10 m'sinde ters yönden sürücü işareti {len(ters)} yerin ortalama {sayi(beklenen)}'inde bulunurdu. Gözlenen {isaretli} bundan ayrılmıyor: ters yöndeki sürücü işareti, bu noktaların gerçek darbe olduğuna kanıt sayılmaz. "Birlikte" maddesinin bu kısmı geçersiz.
 - **Sınama 2.** Test gecesinde çıkıştaki 9 FP'nin 8'inde ön tekerlek izi var, uzak pencerede 4'ünde. Bu, TP'lerin örüntüsüne (%75 ve %33), yani iki tekerleğin bir nesneyi aşmasına benziyor. Geliştirmede çıkıştaki 6 FP'nin 5'inde iki pencerede de iz var, fark yok. Girişte yalnız 3 FP değerlendirilebildi; öbür ikisi kalkıştan sonraki ilk 1 m içinde.
 - **Uçlarda kim fazla? (sonradan bakıldı, kurallarda yok)** Algoritma uçlara belirgin fazla nokta koymuyor: test gecesinde Claude noktalarının %31'i uçta, hareket süresinin payı %28. Çıkışta Claude 15 nokta koymuş, sürücü 9 kez basmış; girişte ikisi de 16. Testteki çıkış fazlalığı daha çok sürücünün çıkışta az basmasından geliyor. Geliştirmede çıkışta Claude 12, sürücü 7.
 - **Birlikte.** Test gecesinde çıkıştaki fazladan noktalar frenlemenin kendisinden çok sokak ağzındaki gerçek darbelere uyuyor. İki tekerleğin izi var, ters yönde aynı yerde de darbe ve çoğunlukla sürücü işareti var; sürücü bu darbeleri dururken işaretlememiş. Girişteki birkaç nokta ise yere değil kalkışa bağlı görünüyor: sürücünün itmesi ya da ayağını basamağa koyması olabilir. Sayılar küçük ve geliştirme verisi çift vuruş kısmını doğrulamıyor, bu yüzden kesin hüküm verilemez.

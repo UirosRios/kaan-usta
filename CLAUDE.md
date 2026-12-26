@@ -32,7 +32,7 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
     `veri/test/uc_nedeni_20261201-02.md` + `.csv`. Sınama 1 (ters geçişte aynı yer / aynı evre, ≥ 30 m/s², 10 m):
     olumlu denetim zayıf (uçtaki 15 TP: 4 yer, 3 evre) → zayıf kanıt; test çıkış FP 8: 0 evre (2 yer, 5 ikisi, 1 hiçbiri),
     giriş FP 5: 3 evre; ters geçişte aynı yerde sürücü işareti çıkış FP'lerin 6 / 8'inde (öbür uçta 1 / 8; kısmen evre
-    etkisi). Sınama 2 (ön-arka tekerlek çift vuruşu: ana tepeden 0,70-1,05 m önce ≥ %40 tepe, denetim 1,40-1,75 m):
+    etkisi; **26 Aralık: rastgele bir yerde de 8'in 5,2'si beklenir, kanıt sayılmaz**, tezden çıkarıldı). Sınama 2 (ön-arka tekerlek çift vuruşu: ana tepeden 0,70-1,05 m önce ≥ %40 tepe, denetim 1,40-1,75 m):
     TP test 75 / 33, geliştirme 67 / 21 (iz gerçek); test çıkış FP 8 / 9 – 4 / 9 (nesneye benziyor), geliştirme çıkış
     5 / 6 – 5 / 6 (fark yok), giriş yalnız 3 değerlendirilebildi. Sonradan bakılan: Claude uçlara fazla nokta koymuyor
     (test %31 / süre %28; çıkışta Claude 15, sürücü 9; girişte 16 / 16). Okuma: çıkıştaki FP'ler frenden çok sokak
@@ -363,8 +363,16 @@ Bu dosya oturumlar arası kalıcı hafızadır: bulut oturumu her seferinde sıf
   sokakların dışında sınayan çalışma bulunamadı"; dil modeliyle sensör algoritması yazdırmak yeni değil. Düzeltme: Wu 2020'deki 0,26
   duyarlılık yeni yollarda değil, bütün veriyle eğitilen modelin şehir içi yol verisinde denenmesinden; rapordaki "GPT-4 ivmeölçer
   sınıflarında başarısız" aktarımı (Hota) makalenin özetiyle uyuşmuyor, tezde kullanılmadı.
-  **Bölüm 1-3 okundu (25 Aralık):** kullanıcı ve Kaan 19 yeri değiştirdi, 20 bulgu yazdı; düzeltme planı özel depoda
-  `taslak/duzeltme_plani_2026-12-25.md`, **onay bekliyor**. Onaylanınca: önce Bölüm 1-3 düzeltmeleri, sonra Bölüm 4 ana hattı.
+  **Bölüm 1-3 okundu ve düzeltildi (25-26 Aralık):** kullanıcı ve Kaan 19 yeri değiştirdi, 20 bulgu yazdı; plan onaylandı (özel depoda
+  `taslak/duzeltme_plani_2026-12-25.md`) ve işlendi (Bölüm 1 taslak 2, Bölüm 2 taslak 7, Bölüm 3 taslak 2; 11 şekil, 7 çizelge). Yeni adlar:
+  sürücü işareti, algoritma noktası, GPS noktası, düzeltilmiş sarsıntı ("konfor indeksi" değil); şekil ve haritaların yazıları da
+  yenilendi. Ek analizler alt bölümü (3.2.4) kaldırıldı, 2.5.1'de iki cümle kaldı. `neden_kacirilan_fazladan` raporuna kaçırılanların iki türü
+  eklendi (oran koşuluna takılan 19: tepe 43,8, taban 6,8; tepe koşuluna takılan 7: hız 6,5 km/sa). "Yolun iki yanı" açıklaması yanlış:
+  sokaklar tek şeritli, sürücü ortadan ya da uygun yerden gider. Ayrı ajan denetimi (26 Aralık): sayı hatası yok, 15 anlam düzeltmesi;
+  Bölüm 4'te de geçerli olanlar: çıkıştaki fazlalık sürücünün az basmasına "uyar" ("kaynaklanır" değil, p = 0,24); plandaki üç kesit (K11,
+  K16, K17) birlikte çıkınca kappa 0,05, Spearman 0,06; en düşük düzeltilmiş sarsıntı K11'de (sürücü 3 vermiş); 27 fazladanda "sürücünün aynı
+  darbeye ait basışı yok" ("yakında basmadı" değil, 2'sinde 10 m içinde işaret var); Şekil 3.7 (c) tipik değil. Yeni Word (v2) kullanıcıda,
+  Word'de kontrol ediliyor; sonra Bölüm 4'ün ana hattı (onay).
   **Tez başlığı (kullanıcı seçti, 19 Aralık):** "MİKROMOBİLİTE SÜRÜŞLERİNDE ÇUKUR TESPİTİ VE KONFOR PUANLAMASI İÇİN BÜYÜK
   DİL MODELİYLE GELİŞTİRİLEN ALGORİTMANIN DEĞERLENDİRİLMESİ"; kapakta yıl 2026. "LLM algoritması" denmez: algoritma kurala
   dayalı, sabit koddur; Claude (büyük dil modeli) tasarladı, yazdı, geliştirme verisiyle ayarladı (model adı Materyal ve

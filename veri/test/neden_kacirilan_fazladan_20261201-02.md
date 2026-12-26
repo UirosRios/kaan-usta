@@ -64,7 +64,8 @@ indiren çökük" açıklaması ayrı bir yöntemle sınandı: `yavas_hareket_20
 daha sarsıntılı; C1'de araç yavaş ve darbe zayıf (zeminin düşük çıkması, ±5 sn'lik pencereye duruş anının da girmesinden
 olabilir, yolun düzgün olduğunu göstermez). Geçişin hareketli kısmının ilk ya da son 5 sn'sine düşen: C2'nin
 1 / 19'u, C1'in 6 / 7'si. Tepe ve oran koşulları sınıfı tanımladığı için bu iki ölçüdeki farklar
-sınanmadı (aşağıdaki döngüsellik notu).
+sınanmadı (aşağıdaki döngüsellik notu). C1'de hız 2,7-12,4 km/h; 7 işaretin 6'sında zemin penceresinin
+%22-54'ünde araç duruyordu. B sınıfındaki 5 işarette de basıştan önceki darbe oran koşulunun altında (5,6-6,9).
 
 ## Hangi farklar anlamlı?
 
